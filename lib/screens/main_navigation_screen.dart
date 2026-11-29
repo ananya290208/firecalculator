@@ -9,6 +9,7 @@ import 'calculator_screen.dart';
 import 'comparison_screen.dart';
 import 'dashboard_screen.dart';
 import 'debt_bucket_screen.dart';
+import 'drps_screen.dart';
 import 'insurance_screen.dart';
 import 'liabilities_emi_screen.dart';
 import 'milestone_expenses_screen.dart';
@@ -84,6 +85,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         return 'Saved Combinations';
       case 8:
         return 'Insurance & Risk Stack';
+      case 9:
+        return 'DRPS Readiness Scorecard';
       default:
         return 'Module';
     }
@@ -160,6 +163,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             _buildLockedFeatureBullet('SWP-to-SIP Simulation & 3-Year Debt Transition Bucket'),
             _buildLockedFeatureBullet('10-Year Multi-Horizon Trajectory Matrix'),
             _buildLockedFeatureBullet('Scenario Comparison Engine (Save up to 5 Models)'),
+            _buildLockedFeatureBullet('Insurance Protection Stack (Life, Health, Critical Illness)'),
+            _buildLockedFeatureBullet('DRPS Readiness Scorecard (100-Point Desi Audit)'),
             const SizedBox(height: 14),
             Container(
               padding: const EdgeInsets.all(10),
@@ -243,6 +248,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             onNavigateToDebtBucket: () => _onDestinationSelected(5),
             onNavigateToSchedule: () => _onDestinationSelected(6),
             onNavigateToInsurance: () => _onDestinationSelected(8),
+            onNavigateToDrps: () => _onDestinationSelected(9),
           ),
           CalculatorScreen(
             controller: widget.controller,
@@ -273,6 +279,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             onNavigateToCalculator: () => _onDestinationSelected(1),
           ),
           InsuranceScreen(
+            controller: widget.controller,
+            onNavigateToCalculator: () => _onDestinationSelected(1),
+          ),
+          DrpsScreen(
             controller: widget.controller,
             onNavigateToCalculator: () => _onDestinationSelected(1),
           ),
@@ -390,6 +400,15 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                           : const Icon(Icons.health_and_safety_rounded),
                       label: isDemo ? 'Insurance 🔒' : 'Insurance',
                     ),
+                    NavigationDestination(
+                      icon: isDemo
+                          ? const Icon(Icons.lock_outline_rounded, color: Colors.grey)
+                          : const Icon(Icons.speed_outlined),
+                      selectedIcon: isDemo
+                          ? const Icon(Icons.lock_rounded, color: Colors.grey)
+                          : const Icon(Icons.speed_rounded),
+                      label: isDemo ? 'DRPS Score 🔒' : 'DRPS Score',
+                    ),
                   ],
                 ),
               );
@@ -399,11 +418,15 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             return Scaffold(
               body: Row(
                 children: [
-                  NavigationRail(
-                    extended: isDesktop,
-                    selectedIndex: _currentIndex,
-                    onDestinationSelected: _onDestinationSelected,
-                    backgroundColor: Colors.white,
+                  SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                      child: IntrinsicHeight(
+                        child: NavigationRail(
+                          extended: isDesktop,
+                          selectedIndex: _currentIndex,
+                          onDestinationSelected: _onDestinationSelected,
+                          backgroundColor: Colors.white,
                     leading: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       child: Column(
@@ -573,99 +596,93 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                           style: isDemo ? const TextStyle(color: Colors.grey) : null,
                         ),
                       ),
+                      NavigationRailDestination(
+                        icon: isDemo
+                            ? const Icon(Icons.lock_outline_rounded, color: Colors.grey)
+                            : const Icon(Icons.speed_outlined),
+                        selectedIcon: isDemo
+                            ? const Icon(Icons.lock_rounded, color: Colors.grey)
+                            : const Icon(Icons.speed_rounded),
+                        label: Text(
+                          isDemo ? 'DRPS Readiness 🔒' : 'DRPS Readiness',
+                          style: isDemo ? const TextStyle(color: Colors.grey) : null,
+                        ),
+                      ),
                     ],
-                    trailing: isDemo
-                        ? Expanded(
-                            child: Align(
-                              alignment: Alignment.bottomCenter,
-                              child: Padding(
-                                padding: const EdgeInsets.only(bottom: 16),
-                                child: isDesktop
-                                    ? FilledButton.icon(
-                                        style: FilledButton.styleFrom(
-                                          backgroundColor: AppTheme.primaryNavy,
-                                          foregroundColor: Colors.white,
-                                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                                        ),
-                                        icon: const Icon(Icons.login_rounded, size: 16),
-                                        label: const Text(
-                                          'Sign In / Register',
-                                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-                                        ),
-                                        onPressed: () => widget.authService?.exitDemoMode(),
-                                      )
-                                    : IconButton(
-                                        tooltip: 'Sign In / Register (Exit Demo)',
-                                        icon: const Icon(Icons.login_rounded, color: AppTheme.primaryNavy),
-                                        onPressed: () => widget.authService?.exitDemoMode(),
-                                      ),
-                              ),
-                            ),
-                          )
-                        : (kIsWeb
-                            ? (widget.authService != null
-                                ? Expanded(
-                                    child: Align(
-                                      alignment: Alignment.bottomCenter,
-                                      child: Padding(
-                                        padding: const EdgeInsets.only(bottom: 16),
-                                        child: isDesktop
-                                            ? TextButton.icon(
-                                                style: TextButton.styleFrom(
-                                                  foregroundColor: AppTheme.textMuted,
-                                                  padding: const EdgeInsets.symmetric(
-                                                      horizontal: 14, vertical: 8),
-                                                ),
-                                                icon: const Icon(Icons.logout_rounded, size: 16),
-                                                label: const Text('Log Out',
-                                                    style: TextStyle(
-                                                        fontWeight: FontWeight.w600,
-                                                        fontSize: 13)),
-                                                onPressed: () => _confirmLogout(context),
-                                              )
-                                            : IconButton(
-                                                icon: const Icon(Icons.logout_rounded,
-                                                    color: AppTheme.textMuted),
-                                                tooltip: 'Log Out',
-                                                onPressed: () => _confirmLogout(context),
-                                              ),
-                                      ),
-                                    ),
-                                  )
-                                : null)
-                            : Expanded(
-                                child: Align(
-                                  alignment: Alignment.bottomCenter,
-                                  child: Padding(
-                                    padding: const EdgeInsets.only(bottom: 16),
-                                    child: isDesktop
-                                        ? TextButton.icon(
-                                            style: TextButton.styleFrom(
-                                              foregroundColor: Colors.redAccent,
-                                              padding: const EdgeInsets.symmetric(
-                                                  horizontal: 16, vertical: 8),
-                                            ),
-                                            icon: const Icon(
-                                                Icons.power_settings_new_rounded,
-                                                size: 18),
-                                            label: const Text('Exit App',
-                                                style: TextStyle(
-                                                    fontWeight: FontWeight.w700,
-                                                    fontSize: 13)),
-                                            onPressed: () => showExitDialog(context),
-                                          )
-                                        : IconButton(
-                                            icon: const Icon(
-                                                Icons.power_settings_new_rounded,
-                                                color: Colors.redAccent),
-                                            tooltip: 'Exit App',
-                                            onPressed: () => showExitDialog(context),
-                                          ),
+                    trailing: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      child: isDemo
+                          ? (isDesktop
+                              ? FilledButton.icon(
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: AppTheme.primaryNavy,
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                   ),
-                                ),
-                              )),
+                                  icon: const Icon(Icons.login_rounded, size: 16),
+                                  label: const Text(
+                                    'Sign In / Register',
+                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                                  ),
+                                  onPressed: () => widget.authService?.exitDemoMode(),
+                                )
+                              : IconButton(
+                                  tooltip: 'Sign In / Register (Exit Demo)',
+                                  icon: const Icon(Icons.login_rounded, color: AppTheme.primaryNavy),
+                                  onPressed: () => widget.authService?.exitDemoMode(),
+                                ))
+                          : (kIsWeb
+                              ? (widget.authService != null
+                                  ? (isDesktop
+                                      ? TextButton.icon(
+                                          style: TextButton.styleFrom(
+                                            foregroundColor: AppTheme.textMuted,
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 14, vertical: 8),
+                                          ),
+                                          icon: const Icon(Icons.logout_rounded, size: 16),
+                                          label: const Text('Log Out',
+                                              style: TextStyle(
+                                                  fontWeight: FontWeight.w600,
+                                                  fontSize: 13)),
+                                          onPressed: () => _confirmLogout(context),
+                                        )
+                                      : IconButton(
+                                          icon: const Icon(Icons.logout_rounded,
+                                              color: AppTheme.textMuted),
+                                          tooltip: 'Log Out',
+                                          onPressed: () => _confirmLogout(context),
+                                        ))
+                                  : null)
+                              : (isDesktop
+                                  ? TextButton.icon(
+                                      style: TextButton.styleFrom(
+                                        foregroundColor: Colors.redAccent,
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 16, vertical: 8),
+                                      ),
+                                      icon: const Icon(
+                                          Icons.power_settings_new_rounded,
+                                          size: 18),
+                                      label: const Text('Exit App',
+                                          style: TextStyle(
+                                              fontWeight: FontWeight.w700,
+                                              fontSize: 13)),
+                                      onPressed: () => showExitDialog(context),
+                                    )
+                                  : IconButton(
+                                      icon: const Icon(
+                                          Icons.power_settings_new_rounded,
+                                          color: Colors.redAccent),
+                                      tooltip: 'Exit App',
+                                      onPressed: () => showExitDialog(context),
+                                    ))),
+                    ),
                   ),
+                ),
+              ),
+            ),
                   const VerticalDivider(thickness: 1, width: 1, color: AppTheme.borderLight),
                   Expanded(
                     child: Column(

@@ -343,4 +343,50 @@ void main() {
     expect(find.textContaining('2C. DISABILITY & CRITICAL ILLNESS'), findsOneWidget);
     expect(find.textContaining('3. CUSTOMIZE YOUR EXACT INSURANCE BLUEPRINT'), findsOneWidget);
   });
+
+  testWidgets('DRPS Readiness Scorecard screen loads, displays gauge, 6 pillars, and reacts to toggles', (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final historyService = HistoryService();
+    await historyService.loadHistory();
+    final controller = FireCalculatorController(historyService: historyService);
+
+    // Desktop view
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() => tester.view.resetPhysicalSize());
+
+    await tester.pumpWidget(FireCalculatorApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    // Verify DRPS Readiness destination in NavigationRail
+    expect(find.text('DRPS Readiness'), findsOneWidget);
+
+    // Tap DRPS Readiness tab
+    await tester.tap(find.text('DRPS Readiness'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+
+    // Verify DRPS Screen elements
+    expect(find.text('DRPS READINESS SCORECARD'), findsOneWidget);
+    expect(find.text('100-POINT AUDIT'), findsOneWidget);
+    expect(find.text('Preparedness Score'), findsOneWidget);
+    expect(find.text('Top Actions to Reach 90+'), findsOneWidget);
+
+    // Verify all 6 pillars are rendered
+    expect(find.text('Pillar 1: Net Unencumbered Corpus & SWR'), findsOneWidget);
+    expect(find.text('Pillar 2: Sequence-of-Returns & Bucket Liquidity'), findsOneWidget);
+    expect(find.text('Pillar 3: Three-Layer Healthcare Defense'), findsOneWidget);
+    expect(find.text('Pillar 4: Debt & Household Claims Ring-Fence'), findsOneWidget);
+    expect(find.text('Pillar 5: Longevity, Inflation & Spousal Horizon'), findsOneWidget);
+    expect(find.text('Pillar 6: Estate, Nomination & Purpose Hygiene'), findsOneWidget);
+
+    // Verify interactive toggle updates controller
+    final nominationsTile = find.textContaining('All MF/EPF/Bank nominations & Will updated');
+    expect(nominationsTile, findsOneWidget);
+    await tester.ensureVisible(nominationsTile);
+    await tester.pumpAndSettle();
+    await tester.tap(nominationsTile);
+    await tester.pumpAndSettle();
+
+    expect(controller.drpsInputs.hasUpdatedNominationsAndWill, true);
+  });
 }

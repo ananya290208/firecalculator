@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/foundation.dart';
 import '../models/dashboard_models.dart';
+import '../models/drps_models.dart';
 import '../models/fire_inputs.dart';
 import '../models/fire_results.dart';
 import '../models/insurance_models.dart';
@@ -10,6 +11,7 @@ import '../models/milestone_expense_models.dart';
 import '../models/physical_assets_models.dart';
 import '../models/scenario_item.dart';
 import '../services/dashboard_service.dart';
+import '../services/drps_service.dart';
 import '../services/fire_calculator_service.dart';
 import '../services/history_service.dart';
 import '../services/insurance_service.dart';
@@ -35,6 +37,9 @@ class FireCalculatorController extends ChangeNotifier {
   InsuranceInputs _insuranceInputs = const InsuranceInputs();
   late InsuranceResults _insuranceResults;
   final InsuranceService _insuranceService = InsuranceService();
+
+  DrpsInputs _drpsInputs = const DrpsInputs();
+  late DrpsResults _drpsResults;
 
   late ComprehensiveFireSummary _dashboardSummary;
 
@@ -66,7 +71,42 @@ class FireCalculatorController extends ChangeNotifier {
   InsuranceInputs get insuranceInputs => _insuranceInputs;
   InsuranceResults get insuranceResults => _insuranceResults;
 
+  DrpsInputs get drpsInputs => _drpsInputs;
+  DrpsResults get drpsResults => _drpsResults;
+
   ComprehensiveFireSummary get dashboardSummary => _dashboardSummary;
+
+  void updateDrpsInputs(DrpsInputs newInputs) {
+    _drpsInputs = newInputs;
+    _recalculate();
+    notifyListeners();
+  }
+
+  void updateDrpsField({
+    double? manualRingFencedGoals,
+    double? manualDebtBucketBalance,
+    bool? hasIndependentHealthCover,
+    bool? hasSuperTopUp25L,
+    bool? hasDedicatedMedicalBuffer,
+    bool? hasRingFencedMilestones,
+    bool? hasSpousalLongevityModeled,
+    bool? hasUpdatedNominationsAndWill,
+    bool? hasPostFirePurposePlan,
+  }) {
+    _drpsInputs = _drpsInputs.copyWith(
+      manualRingFencedGoals: manualRingFencedGoals,
+      manualDebtBucketBalance: manualDebtBucketBalance,
+      hasIndependentHealthCover: hasIndependentHealthCover,
+      hasSuperTopUp25L: hasSuperTopUp25L,
+      hasDedicatedMedicalBuffer: hasDedicatedMedicalBuffer,
+      hasRingFencedMilestones: hasRingFencedMilestones,
+      hasSpousalLongevityModeled: hasSpousalLongevityModeled,
+      hasUpdatedNominationsAndWill: hasUpdatedNominationsAndWill,
+      hasPostFirePurposePlan: hasPostFirePurposePlan,
+    );
+    _recalculate();
+    notifyListeners();
+  }
 
   void updateInsuranceInputs(InsuranceInputs newInputs) {
     _insuranceInputs = newInputs;
@@ -440,6 +480,14 @@ class FireCalculatorController extends ChangeNotifier {
       fireResults: _results,
       emiInputs: _emiInputs,
       emiResults: _emiResults,
+      milestoneSummary: _milestoneSummary,
+    );
+    _drpsResults = DrpsService.calculate(
+      drpsInputs: _drpsInputs,
+      fireInputs: _inputs,
+      fireResults: _results,
+      emiResults: _emiResults,
+      physicalResults: _physicalAssetsResults,
       milestoneSummary: _milestoneSummary,
     );
   }

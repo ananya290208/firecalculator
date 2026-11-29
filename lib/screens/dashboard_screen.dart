@@ -20,6 +20,7 @@ class DashboardScreen extends StatefulWidget {
   final VoidCallback onNavigateToDebtBucket;
   final VoidCallback onNavigateToSchedule;
   final VoidCallback? onNavigateToInsurance;
+  final VoidCallback? onNavigateToDrps;
 
   const DashboardScreen({
     super.key,
@@ -31,6 +32,7 @@ class DashboardScreen extends StatefulWidget {
     required this.onNavigateToDebtBucket,
     required this.onNavigateToSchedule,
     this.onNavigateToInsurance,
+    this.onNavigateToDrps,
   });
 
   @override
@@ -1377,6 +1379,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     avatar: const Icon(Icons.health_and_safety_rounded, size: 16, color: Color(0xFF047857)),
                     label: const Text('Insurance & Risk Stack'),
                     onPressed: widget.onNavigateToInsurance,
+                  ),
+                if (widget.onNavigateToDrps != null)
+                  ActionChip(
+                    avatar: const Icon(Icons.speed_rounded, size: 16, color: Color(0xFF0F766E)),
+                    label: const Text('DRPS Readiness Score'),
+                    onPressed: widget.onNavigateToDrps,
                   ),
               ],
             ),
