@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import '../models/dashboard_models.dart';
 import '../models/fire_inputs.dart';
 import '../models/fire_results.dart';
+import '../models/insurance_models.dart';
 import '../models/liabilities_emi_models.dart';
 import '../models/milestone_expense_models.dart';
 import '../models/physical_assets_models.dart';
@@ -11,6 +12,7 @@ import '../models/scenario_item.dart';
 import '../services/dashboard_service.dart';
 import '../services/fire_calculator_service.dart';
 import '../services/history_service.dart';
+import '../services/insurance_service.dart';
 import '../services/liabilities_emi_service.dart';
 import '../services/physical_assets_service.dart';
 
@@ -29,6 +31,10 @@ class FireCalculatorController extends ChangeNotifier {
 
   List<MilestoneExpenseGoal> _milestoneGoals = [];
   late MilestoneExpensesSummary _milestoneSummary;
+
+  InsuranceInputs _insuranceInputs = const InsuranceInputs();
+  late InsuranceResults _insuranceResults;
+  final InsuranceService _insuranceService = InsuranceService();
 
   late ComprehensiveFireSummary _dashboardSummary;
 
@@ -57,7 +63,58 @@ class FireCalculatorController extends ChangeNotifier {
   List<MilestoneExpenseGoal> get milestoneGoals => List.unmodifiable(_milestoneGoals);
   MilestoneExpensesSummary get milestoneSummary => _milestoneSummary;
 
+  InsuranceInputs get insuranceInputs => _insuranceInputs;
+  InsuranceResults get insuranceResults => _insuranceResults;
+
   ComprehensiveFireSummary get dashboardSummary => _dashboardSummary;
+
+  void updateInsuranceInputs(InsuranceInputs newInputs) {
+    _insuranceInputs = newInputs;
+    _recalculate();
+    notifyListeners();
+  }
+
+  void updateInsuranceField({
+    int? selfAge,
+    int? spouseAge,
+    bool? hasSpouse,
+    int? numberOfChildren,
+    bool? hasDependentParents,
+    int? selectedHorizonYears,
+    ExpenseScenarioType? expenseScenario,
+    double? existingTermLifeCover,
+    double? existingHealthBaseCover,
+    double? existingSuperTopUpCover,
+    double? existingCriticalIllnessCover,
+    double? existingPersonalAccidentCover,
+    double? manualOutstandingLoans,
+    double? manualDependentMilestones,
+    double? outOfPocketMedicalBuffer,
+    double? baseHealthFloaterTarget,
+    double? superTopUpTarget,
+  }) {
+    _insuranceInputs = _insuranceInputs.copyWith(
+      selfAge: selfAge,
+      spouseAge: spouseAge,
+      hasSpouse: hasSpouse,
+      numberOfChildren: numberOfChildren,
+      hasDependentParents: hasDependentParents,
+      selectedHorizonYears: selectedHorizonYears,
+      expenseScenario: expenseScenario,
+      existingTermLifeCover: existingTermLifeCover,
+      existingHealthBaseCover: existingHealthBaseCover,
+      existingSuperTopUpCover: existingSuperTopUpCover,
+      existingCriticalIllnessCover: existingCriticalIllnessCover,
+      existingPersonalAccidentCover: existingPersonalAccidentCover,
+      manualOutstandingLoans: manualOutstandingLoans,
+      manualDependentMilestones: manualDependentMilestones,
+      outOfPocketMedicalBuffer: outOfPocketMedicalBuffer,
+      baseHealthFloaterTarget: baseHealthFloaterTarget,
+      superTopUpTarget: superTopUpTarget,
+    );
+    _recalculate();
+    notifyListeners();
+  }
 
   void updateInputs(FireInputs newInputs, {bool autoSave = true}) {
     if (_inputs == newInputs) return;
@@ -376,6 +433,14 @@ class FireCalculatorController extends ChangeNotifier {
       physicalInputs: _physicalAssetsInputs,
       physicalResults: _physicalAssetsResults,
       milestoneGoals: _milestoneGoals,
+    );
+    _insuranceResults = _insuranceService.calculateInsuranceStack(
+      insuranceInputs: _insuranceInputs,
+      fireInputs: _inputs,
+      fireResults: _results,
+      emiInputs: _emiInputs,
+      emiResults: _emiResults,
+      milestoneSummary: _milestoneSummary,
     );
   }
 

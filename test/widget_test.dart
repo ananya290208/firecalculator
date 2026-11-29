@@ -308,4 +308,38 @@ void main() {
 
     expect(find.text('FIRE & Net Worth Dashboard'), findsOneWidget);
   });
+
+  testWidgets('Insurance Protection & Risk Stack screen loads and renders 4-horizon matrix and sizing cards', (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final historyService = HistoryService();
+    await historyService.loadHistory();
+    final controller = FireCalculatorController(historyService: historyService);
+
+    // Set screen size large enough for NavigationRail desktop layout
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() => tester.view.resetPhysicalSize());
+
+    await tester.pumpWidget(FireCalculatorApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    // Verify Insurance & Risk is available in NavigationRail
+    expect(find.text('Insurance & Risk'), findsOneWidget);
+
+    // Tap Insurance & Risk tab
+    await tester.tap(find.text('Insurance & Risk'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+
+    // Verify Insurance Screen elements
+    expect(find.text('INSURANCE & RISK PROTECTION STACK'), findsOneWidget);
+    expect(find.textContaining('1. FIRE HORIZON VS. REQUIRED INSURANCE PROTECTION MATRIX'), findsOneWidget);
+    expect(find.text('Today (Year 0)'), findsOneWidget);
+    expect(find.text('3-Year Horizon'), findsOneWidget);
+    expect(find.text('6-Year Horizon'), findsOneWidget);
+    expect(find.text('7-Year Horizon'), findsOneWidget);
+    expect(find.textContaining('2A. TERM LIFE COVER FORMULA (DYNAMIC STEP-DOWN)'), findsOneWidget);
+    expect(find.textContaining('2B. HEALTH INSURANCE ARCHITECTURE (BASE + SUPER TOP-UP)'), findsOneWidget);
+    expect(find.textContaining('2C. DISABILITY & CRITICAL ILLNESS'), findsOneWidget);
+    expect(find.textContaining('3. CUSTOMIZE YOUR EXACT INSURANCE BLUEPRINT'), findsOneWidget);
+  });
 }

@@ -9,6 +9,7 @@ import 'calculator_screen.dart';
 import 'comparison_screen.dart';
 import 'dashboard_screen.dart';
 import 'debt_bucket_screen.dart';
+import 'insurance_screen.dart';
 import 'liabilities_emi_screen.dart';
 import 'milestone_expenses_screen.dart';
 import 'schedule_matrix_screen.dart';
@@ -81,6 +82,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         return 'Schedule & Matrix';
       case 7:
         return 'Saved Combinations';
+      case 8:
+        return 'Insurance & Risk Stack';
       default:
         return 'Module';
     }
@@ -239,6 +242,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             onNavigateToSwpSip: () => _onDestinationSelected(4),
             onNavigateToDebtBucket: () => _onDestinationSelected(5),
             onNavigateToSchedule: () => _onDestinationSelected(6),
+            onNavigateToInsurance: () => _onDestinationSelected(8),
           ),
           CalculatorScreen(
             controller: widget.controller,
@@ -265,6 +269,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             onNavigateToCalculator: () => _onDestinationSelected(1),
           ),
           ComparisonScreen(
+            controller: widget.controller,
+            onNavigateToCalculator: () => _onDestinationSelected(1),
+          ),
+          InsuranceScreen(
             controller: widget.controller,
             onNavigateToCalculator: () => _onDestinationSelected(1),
           ),
@@ -372,6 +380,15 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                               child: const Icon(Icons.compare_arrows_rounded),
                             ),
                       label: isDemo ? 'Compare 🔒' : 'Compare',
+                    ),
+                    NavigationDestination(
+                      icon: isDemo
+                          ? const Icon(Icons.lock_outline_rounded, color: Colors.grey)
+                          : const Icon(Icons.health_and_safety_outlined),
+                      selectedIcon: isDemo
+                          ? const Icon(Icons.lock_rounded, color: Colors.grey)
+                          : const Icon(Icons.health_and_safety_rounded),
+                      label: isDemo ? 'Insurance 🔒' : 'Insurance',
                     ),
                   ],
                 ),
@@ -541,6 +558,18 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                               ),
                         label: Text(
                           isDemo ? 'Saved Combinations 🔒' : 'Saved Combinations ($historyCount)',
+                          style: isDemo ? const TextStyle(color: Colors.grey) : null,
+                        ),
+                      ),
+                      NavigationRailDestination(
+                        icon: isDemo
+                            ? const Icon(Icons.lock_outline_rounded, color: Colors.grey)
+                            : const Icon(Icons.health_and_safety_outlined),
+                        selectedIcon: isDemo
+                            ? const Icon(Icons.lock_rounded, color: Colors.grey)
+                            : const Icon(Icons.health_and_safety_rounded),
+                        label: Text(
+                          isDemo ? 'Insurance & Risk 🔒' : 'Insurance & Risk',
                           style: isDemo ? const TextStyle(color: Colors.grey) : null,
                         ),
                       ),
