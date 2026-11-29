@@ -153,5 +153,85 @@ void main() {
       await auth.logout();
       expect(auth.isDemoMode, false);
     });
+
+    test('Full-fledged registration validates name, email format, password length, and duplicate emails', () async {
+      final auth = AuthService();
+      await auth.init();
+
+      // Empty name
+      final errEmptyName = await auth.register(
+        name: ' ',
+        email: 'user@example.com',
+        password: 'password123',
+      );
+      expect(errEmptyName, contains('full name'));
+
+      // Invalid email
+      final errInvalidEmail = await auth.register(
+        name: 'Vikram',
+        email: 'invalid-email',
+        password: 'password123',
+      );
+      expect(errInvalidEmail, contains('valid email'));
+
+      // Short password (< 6 chars)
+      final errShortPassword = await auth.register(
+        name: 'Vikram',
+        email: 'vikram@example.com',
+        password: '123',
+      );
+      expect(errShortPassword, contains('at least 6 characters'));
+
+      // Successful registration
+      final successErr = await auth.register(
+        name: 'Vikram Nair',
+        email: 'vikram@example.com',
+        password: 'securePassword2025',
+      );
+      expect(successErr, isNull);
+      expect(auth.isRegistered, true);
+      expect(auth.isLoggedIn, true);
+      expect(auth.userName, 'Vikram Nair');
+      expect(auth.userEmail, 'vikram@example.com');
+
+      // Duplicate registration with same email
+      final duplicateErr = await auth.register(
+        name: 'Vikram Another',
+        email: 'vikram@example.com',
+        password: 'newPassword123',
+      );
+      expect(duplicateErr, contains('already exists'));
+
+      // Multi-user support: second user registration
+      final user2Err = await auth.register(
+        name: 'Ananya Deshmukh',
+        email: 'ananya.d@aananya.in',
+        password: 'mySecretPass2025',
+      );
+      expect(user2Err, isNull);
+      expect(auth.userName, 'Ananya Deshmukh');
+
+      // Logout and test login for first user
+      await auth.logout();
+      expect(auth.isLoggedIn, false);
+
+      final loginUser1 = await auth.login(
+        email: 'vikram@example.com',
+        password: 'securePassword2025',
+      );
+      expect(loginUser1, isNull);
+      expect(auth.isLoggedIn, true);
+      expect(auth.userName, 'Vikram Nair');
+
+      // Logout and test login for second user
+      await auth.logout();
+      final loginUser2 = await auth.login(
+        email: 'ananya.d@aananya.in',
+        password: 'mySecretPass2025',
+      );
+      expect(loginUser2, isNull);
+      expect(auth.isLoggedIn, true);
+      expect(auth.userName, 'Ananya Deshmukh');
+    });
   });
 }

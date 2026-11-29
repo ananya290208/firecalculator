@@ -1256,6 +1256,9 @@ class _AuthScreenState extends State<AuthScreen> {
                 if (val == null || val.trim().isEmpty) {
                   return 'Please enter your email or username';
                 }
+                if (!_isLogin && (!val.contains('@') || !val.contains('.'))) {
+                  return 'Please enter a valid email address';
+                }
                 return null;
               },
             ),
@@ -1268,6 +1271,7 @@ class _AuthScreenState extends State<AuthScreen> {
               style: const TextStyle(fontSize: 12),
               decoration: InputDecoration(
                 labelText: 'Password',
+                hintText: _isLogin ? null : 'Min. 6 characters',
                 isDense: true,
                 contentPadding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -1294,8 +1298,8 @@ class _AuthScreenState extends State<AuthScreen> {
                 if (val == null || val.isEmpty) {
                   return 'Please enter your password';
                 }
-                if (!_isLogin && val.length < 4) {
-                  return 'Password must be at least 4 characters';
+                if (!_isLogin && val.length < 6) {
+                  return 'Password must be at least 6 characters';
                 }
                 return null;
               },
@@ -1417,57 +1421,81 @@ class _AuthScreenState extends State<AuthScreen> {
                       ),
                     )
                   : Text(
-                      _isLogin ? 'Sign In to FIRE Simulator' : 'Create Account',
+                      _isLogin ? 'Sign In to FIRE Simulator' : 'Register & Launch Platform',
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
 
-            // Demo Credentials 1-Click Helper Pill
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: AppTheme.borderLight),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.key_rounded,
-                      size: 13, color: AppTheme.textMuted),
-                  const SizedBox(width: 6),
-                  const Expanded(
-                    child: Text(
-                      'Demo: ananya / FireCalc@2025',
-                      style: TextStyle(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.textMuted,
-                      ),
-                    ),
+            // Mode switch helper button
+            Center(
+              child: TextButton(
+                onPressed: () {
+                  setState(() {
+                    _isLogin = !_isLogin;
+                    _errorMessage = null;
+                  });
+                },
+                child: Text(
+                  _isLogin
+                      ? "Don't have an account yet? Create Account"
+                      : "Already have an account? Sign In",
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.primaryNavy,
                   ),
-                  InkWell(
-                    onTap: _fillDemoCredentials,
-                    borderRadius: BorderRadius.circular(4),
-                    child: const Padding(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 4),
+
+            // Demo Credentials 1-Click Helper Pill (shown in login mode)
+            if (_isLogin)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8FAFC),
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: AppTheme.borderLight),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.key_rounded,
+                        size: 13, color: AppTheme.textMuted),
+                    const SizedBox(width: 6),
+                    const Expanded(
                       child: Text(
-                        'Auto-fill',
+                        'Demo: ananya / FireCalc@2025',
                         style: TextStyle(
                           fontSize: 10.5,
-                          fontWeight: FontWeight.w700,
-                          color: AppTheme.primaryGreen,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.textMuted,
                         ),
                       ),
                     ),
-                  ),
-                ],
+                    InkWell(
+                      onTap: _fillDemoCredentials,
+                      borderRadius: BorderRadius.circular(4),
+                      child: const Padding(
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                        child: Text(
+                          'Auto-fill',
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.primaryGreen,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
           ],
         ),
       ),
