@@ -4,6 +4,7 @@ import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
 import 'auth_screen.dart';
 import 'main_navigation_screen.dart';
+import 'patent_filing_screen.dart';
 
 enum WebsiteTab {
   fireCalculator,
@@ -452,8 +453,11 @@ class _WebsiteShellState extends State<WebsiteShell> {
     switch (_activeTab) {
       case WebsiteTab.fireCalculator:
         return _buildFireCalculatorContent();
-      case WebsiteTab.financialPlanning:
       case WebsiteTab.patentFiling:
+        return PatentFilingScreen(
+          onNavigateToCalculator: () => _onTabSelected(WebsiteTab.fireCalculator),
+        );
+      case WebsiteTab.financialPlanning:
       case WebsiteTab.aboutUs:
         return _buildUnderConstructionContent(_activeTab);
     }

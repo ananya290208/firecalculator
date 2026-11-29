@@ -299,11 +299,12 @@ void main() {
     await tester.tap(find.text('Stay on this Page'));
     await tester.pumpAndSettle();
 
-    expect(find.text('MODULE IN DEVELOPMENT'), findsOneWidget);
-    expect(find.text('Return to FIRE Calculator'), findsOneWidget);
+    expect(find.text('Patent Filing & IP Docketing Suite'), findsOneWidget);
+    expect(find.textContaining('OFFICIAL STATUTORY IPO FILING FEE CALCULATOR'), findsOneWidget);
+    expect(find.text('Back to FIRE Calculator'), findsAtLeastNWidgets(1));
 
-    // Tap Return to FIRE Calculator on under construction screen
-    await tester.tap(find.text('Return to FIRE Calculator'));
+    // Tap Back to FIRE Calculator on patent filing screen
+    await tester.tap(find.text('Back to FIRE Calculator').first);
     await tester.pumpAndSettle();
 
     expect(find.text('FIRE & Net Worth Dashboard'), findsOneWidget);
