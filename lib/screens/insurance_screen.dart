@@ -4,7 +4,6 @@ import '../models/insurance_models.dart';
 import '../theme/app_theme.dart';
 import '../utils/currency_formatter.dart';
 import '../widgets/currency_input_field.dart';
-import '../widgets/pinned_dashboard_header.dart';
 
 class InsuranceScreen extends StatefulWidget {
   final FireCalculatorController controller;
@@ -32,22 +31,18 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
         return Scaffold(
           backgroundColor: AppTheme.bgLight,
           body: SafeArea(
-            child: Column(
-              children: [
-                PinnedDashboardHeader(controller: widget.controller),
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 20),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 1120),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _buildHeroHeader(results, inputs),
-                            const SizedBox(height: 18),
-                            _buildHorizonMatrixSection(results),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: 16, vertical: 20),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1120),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildHeroHeader(results, inputs),
+                      const SizedBox(height: 18),
+                      _buildHorizonMatrixSection(results),
                             const SizedBox(height: 20),
                             _buildTermLifeStepDownSection(results, inputs),
                             const SizedBox(height: 20),
@@ -63,11 +58,8 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
                     ),
                   ),
                 ),
-              ],
-            ),
-          ),
-        );
-      },
+              );
+            },
     );
   }
 
