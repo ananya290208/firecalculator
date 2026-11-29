@@ -271,8 +271,9 @@ void main() {
     expect(find.text('PORTAL'), findsOneWidget);
     expect(find.text('FIRE Calculator'), findsOneWidget);
     expect(find.text('Financial Planning'), findsOneWidget);
-    expect(find.text('Patent Filing'), findsOneWidget);
     expect(find.text('About Us'), findsOneWidget);
+    // Patent Filing tab is hidden for now per user request
+    expect(find.text('Patent Filing'), findsNothing);
 
     // Click Financial Planning tab -> triggers Under Construction popup
     await tester.tap(find.text('Financial Planning'));
@@ -288,23 +289,22 @@ void main() {
 
     expect(find.text('FIRE & Net Worth Dashboard'), findsOneWidget);
 
-    // Click Patent Filing tab -> triggers Under Construction popup
-    await tester.tap(find.text('Patent Filing'));
+    // Click About Us tab -> triggers Under Construction popup
+    await tester.tap(find.text('About Us'));
     await tester.pumpAndSettle();
 
     expect(find.text('Under Construction'), findsOneWidget);
-    expect(find.textContaining('The Patent Filing module is currently under active construction'), findsOneWidget);
+    expect(find.textContaining('The About Us module is currently under active construction'), findsOneWidget);
 
     // Dismiss dialog with Stay on this Page
     await tester.tap(find.text('Stay on this Page'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Patent Filing & IP Docketing Suite'), findsOneWidget);
-    expect(find.textContaining('OFFICIAL STATUTORY IPO FILING FEE CALCULATOR'), findsOneWidget);
-    expect(find.text('Back to FIRE Calculator'), findsAtLeastNWidgets(1));
+    expect(find.text('MODULE IN DEVELOPMENT'), findsOneWidget);
+    expect(find.text('Return to FIRE Calculator'), findsOneWidget);
 
-    // Tap Back to FIRE Calculator on patent filing screen
-    await tester.tap(find.text('Back to FIRE Calculator').first);
+    // Tap Return to FIRE Calculator on under construction screen
+    await tester.tap(find.text('Return to FIRE Calculator'));
     await tester.pumpAndSettle();
 
     expect(find.text('FIRE & Net Worth Dashboard'), findsOneWidget);

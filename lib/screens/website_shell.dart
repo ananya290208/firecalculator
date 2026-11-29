@@ -14,6 +14,16 @@ enum WebsiteTab {
 }
 
 extension WebsiteTabDetails on WebsiteTab {
+  /// Whether this tab is visible in the top banner navigation
+  bool get isVisible {
+    switch (this) {
+      case WebsiteTab.patentFiling:
+        return false; // Made invisible for now per user request
+      default:
+        return true;
+    }
+  }
+
   String get title {
     switch (this) {
       case WebsiteTab.fireCalculator:
@@ -309,14 +319,17 @@ class _WebsiteShellState extends State<WebsiteShell> {
           // Brand Logo & Title
           _buildBrandHeader(),
           const SizedBox(width: 16),
-          // Four Navigation Tabs (never overflows horizontally)
+          // Navigation Tabs (never overflows horizontally)
           Expanded(
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               reverse: false,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
-                children: WebsiteTab.values.map((tab) => _buildTabItem(tab)).toList(),
+                children: WebsiteTab.values
+                    .where((tab) => tab.isVisible)
+                    .map((tab) => _buildTabItem(tab))
+                    .toList(),
               ),
             ),
           ),
@@ -343,7 +356,10 @@ class _WebsiteShellState extends State<WebsiteShell> {
           padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Row(
             mainAxisSize: MainAxisSize.min,
-            children: WebsiteTab.values.map((tab) => _buildTabItem(tab)).toList(),
+            children: WebsiteTab.values
+                .where((tab) => tab.isVisible)
+                .map((tab) => _buildTabItem(tab))
+                .toList(),
           ),
         ),
       ],
