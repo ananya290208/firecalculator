@@ -134,11 +134,13 @@ class _WebsiteShellState extends State<WebsiteShell> {
           uri.queryParameters['module']?.toLowerCase() ??
           '';
 
-      if (host.contains('goodhabits') ||
-          path.contains('habits') ||
-          fragment.contains('habits') ||
+      if (host.contains('goodhabit') ||
+          path.contains('habit') ||
+          fragment.contains('habit') ||
           queryParam == 'habits' ||
-          queryParam == 'goodhabits') {
+          queryParam == 'habit' ||
+          queryParam == 'goodhabits' ||
+          queryParam == 'goodhabit') {
         _activeTab = WebsiteTab.habitTracker;
       }
     } catch (_) {}
