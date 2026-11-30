@@ -11,24 +11,24 @@ extension DrpsTierDetails on DrpsTier {
   String get title {
     switch (this) {
       case DrpsTier.fortress:
-        return 'Desi FIRE Fortress';
+        return 'Fortress Ready';
       case DrpsTier.substantiallyPrepared:
-        return 'Substantially Prepared';
+        return 'On Track — Minor Hardening';
       case DrpsTier.partiallyShielded:
-        return 'Partially Shielded';
+        return 'Accumulation Heavy';
       case DrpsTier.highFragility:
-        return 'High Fragility';
+        return 'Needs Redesign';
     }
   }
 
   String get subtitle {
     switch (this) {
       case DrpsTier.fortress:
-        return 'Bulletproof Ready (Score 90–100)';
+        return 'Bulletproof Ready (Score 85–100)';
       case DrpsTier.substantiallyPrepared:
-        return 'Resilient with Minor Gaps (Score 75–89)';
+        return 'Resilient with Minor Gaps (Score 70–84)';
       case DrpsTier.partiallyShielded:
-        return 'Vulnerable to Shocks (Score 50–74)';
+        return 'Vulnerable to Shocks (Score 50–69)';
       case DrpsTier.highFragility:
         return 'Under-Prepared (Score < 50)';
     }

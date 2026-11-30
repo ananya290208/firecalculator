@@ -1,5 +1,3 @@
-import 'dart:math';
-
 enum ExpenseScenarioType {
   base, // ₹1.25 Lakh / mo baseline
   upper, // ₹2.00 Lakh / mo upper target

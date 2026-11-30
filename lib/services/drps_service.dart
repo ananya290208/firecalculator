@@ -103,9 +103,9 @@ class DrpsService {
     final double totalScore = double.parse(rawTotal.clamp(0.0, 100.0).toStringAsFixed(1));
 
     DrpsTier tier;
-    if (totalScore >= 90.0) {
+    if (totalScore >= 85.0) {
       tier = DrpsTier.fortress;
-    } else if (totalScore >= 75.0) {
+    } else if (totalScore >= 70.0) {
       tier = DrpsTier.substantiallyPrepared;
     } else if (totalScore >= 50.0) {
       tier = DrpsTier.partiallyShielded;

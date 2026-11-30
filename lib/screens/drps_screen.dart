@@ -1,10 +1,11 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../controllers/fire_calculator_controller.dart';
 import '../models/drps_models.dart';
 import '../theme/app_theme.dart';
-import '../utils/currency_formatter.dart';
 import '../widgets/currency_input_field.dart';
+import '../widgets/drps_pillar_chart.dart';
 
 class DrpsScreen extends StatefulWidget {
   final FireCalculatorController controller;
@@ -58,6 +59,8 @@ class _DrpsScreenState extends State<DrpsScreen> {
                                     children: [
                                       _buildGaugeCard(results),
                                       const SizedBox(height: 18),
+                                      DrpsPillarChart(results: results),
+                                      const SizedBox(height: 18),
                                       _buildActionItemsCard(results),
                                     ],
                                   ),
@@ -91,6 +94,8 @@ class _DrpsScreenState extends State<DrpsScreen> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 _buildGaugeCard(results),
+                                const SizedBox(height: 18),
+                                DrpsPillarChart(results: results),
                                 const SizedBox(height: 18),
                                 _buildActionItemsCard(results),
                                 const SizedBox(height: 18),
@@ -195,8 +200,204 @@ class _DrpsScreenState extends State<DrpsScreen> {
                     height: 1.3,
                   ),
                 ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFF1E293B),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 6),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6),
+                          side: const BorderSide(color: Color(0xFF334155)),
+                        ),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      icon: const Icon(Icons.download_rounded, size: 14),
+                      label: const Text('Export CSV',
+                          style: TextStyle(fontSize: 11)),
+                      onPressed: () {
+                        final csv = widget.controller.exportScenarioCsv();
+                        _showDataDialog(
+                          title: 'Exported FIRE & DRPS CSV',
+                          content: csv,
+                          isJson: false,
+                        );
+                      },
+                    ),
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFF1E293B),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 6),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6),
+                          side: const BorderSide(color: Color(0xFF334155)),
+                        ),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      icon: const Icon(Icons.code_rounded, size: 14),
+                      label: const Text('Export JSON',
+                          style: TextStyle(fontSize: 11)),
+                      onPressed: () {
+                        final json = widget.controller.exportScenarioJson();
+                        _showDataDialog(
+                          title: 'Exported Scenario JSON',
+                          content: json,
+                          isJson: true,
+                        );
+                      },
+                    ),
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppTheme.primaryGreen,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 6),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      icon: const Icon(Icons.upload_file_rounded, size: 14),
+                      label: const Text('Import Scenario',
+                          style: TextStyle(
+                              fontSize: 11, fontWeight: FontWeight.bold)),
+                      onPressed: () => _showImportDialog(),
+                    ),
+                  ],
+                ),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showDataDialog({
+    required String title,
+    required String content,
+    required bool isJson,
+  }) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(title,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+        content: SizedBox(
+          width: 550,
+          child: SingleChildScrollView(
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0F172A),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: SelectableText(
+                content,
+                style: const TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: 11,
+                  color: Color(0xFFE2E8F0),
+                  height: 1.4,
+                ),
+              ),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Close'),
+          ),
+          FilledButton.icon(
+            style: FilledButton.styleFrom(backgroundColor: AppTheme.primaryNavy),
+            icon: const Icon(Icons.copy_rounded, size: 14),
+            label: const Text('Copy to Clipboard'),
+            onPressed: () {
+              Clipboard.setData(ClipboardData(text: content));
+              Navigator.pop(ctx);
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                      '${isJson ? 'JSON' : 'CSV'} copied to clipboard!'),
+                  duration: const Duration(seconds: 2),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showImportDialog() {
+    final textController = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Import FIRE & DRPS Scenario',
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+        content: SizedBox(
+          width: 550,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Paste previously exported scenario JSON below:',
+                style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: textController,
+                maxLines: 8,
+                style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
+                decoration: InputDecoration(
+                  hintText: '{\n  "version": "1.0",\n  "fireInputs": { ... }\n}',
+                  filled: true,
+                  fillColor: const Color(0xFFF8FAFC),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: AppTheme.borderLight),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          FilledButton.icon(
+            style: FilledButton.styleFrom(backgroundColor: AppTheme.primaryGreen),
+            icon: const Icon(Icons.check_rounded, size: 16),
+            label: const Text('Apply Scenario'),
+            onPressed: () {
+              final text = textController.text.trim();
+              if (text.isEmpty) return;
+              final success = widget.controller.importScenarioJson(text);
+              Navigator.pop(ctx);
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(success
+                      ? 'Scenario imported successfully!'
+                      : 'Failed to import: invalid JSON format.'),
+                  backgroundColor: success
+                      ? const Color(0xFF047857)
+                      : const Color(0xFFDC2626),
+                  duration: const Duration(seconds: 2),
+                ),
+              );
+            },
           ),
         ],
       ),

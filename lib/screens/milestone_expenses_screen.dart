@@ -602,7 +602,6 @@ class _MilestoneExpensesScreenState extends State<MilestoneExpensesScreen> {
         final summary = widget.controller.dashboardSummary;
         final goals = widget.controller.milestoneGoals;
         final totalMilestones = summary.totalMilestoneExpenses;
-        final monthlySipNeeded = summary.milestoneMonthlySipNeeded;
         final targetRetirementYears = summary.targetYears;
 
         return Scaffold(

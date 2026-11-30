@@ -9,9 +9,9 @@ import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/currency_formatter.dart';
 import '../widgets/currency_input_field.dart';
+import '../widgets/drps_mini_badge.dart';
 import '../widgets/exit_dialog.dart';
 import '../widgets/metric_badge.dart';
-import '../widgets/milestone_expenses_section.dart';
 import '../widgets/projection_chart.dart';
 import '../widgets/stat_card.dart';
 
@@ -20,6 +20,7 @@ class CalculatorScreen extends StatefulWidget {
   final VoidCallback onNavigateToComparison;
   final VoidCallback? onNavigateToLiabilities;
   final VoidCallback? onNavigateToMilestones;
+  final VoidCallback? onNavigateToDrps;
   final AuthService? authService;
 
   const CalculatorScreen({
@@ -28,6 +29,7 @@ class CalculatorScreen extends StatefulWidget {
     required this.onNavigateToComparison,
     this.onNavigateToLiabilities,
     this.onNavigateToMilestones,
+    this.onNavigateToDrps,
     this.authService,
   });
 
@@ -223,6 +225,11 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                                     crossAxisAlignment: CrossAxisAlignment.stretch,
                                     children: [
                                       _buildHeroCard(results, emiResults: emiResults, summary: summary, isMobile: false),
+                                      const SizedBox(height: 14),
+                                      DrpsMiniBadge(
+                                        results: widget.controller.drpsResults,
+                                        onNavigateToDrps: widget.onNavigateToDrps,
+                                      ),
                                       const SizedBox(height: 16),
                                       Card(
                                         child: Padding(
@@ -295,6 +302,11 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
 
                           // ⭐️ TOTAL PROJECTED CORPUS Banner HIGHLIGHTED ON TOP OF SECTION 1
                           _buildHeroCard(results, emiResults: emiResults, summary: summary, isMobile: isMobile),
+                          const SizedBox(height: 12),
+                          DrpsMiniBadge(
+                            results: widget.controller.drpsResults,
+                            onNavigateToDrps: widget.onNavigateToDrps,
+                          ),
                           const SizedBox(height: 20),
 
                           // Section 1: Inputs & Assumptions
@@ -466,6 +478,22 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             label: const Text('7-Year Stress-Test (₹2.00L)'),
             avatar: const Icon(Icons.shield_outlined, size: 14),
             onPressed: () => widget.controller.updateInputs(FireInputs.sevenYearStressTest()),
+          ),
+          const SizedBox(width: 6),
+          ActionChip(
+            label: const Text('₹1.25L/mo Exp'),
+            onPressed: () => widget.controller.updateField(currentMonthlyExpenses: 125000),
+          ),
+          const SizedBox(width: 6),
+          ActionChip(
+            label: const Text('₹2.00L/mo Exp'),
+            onPressed: () => widget.controller.updateField(currentMonthlyExpenses: 200000),
+          ),
+          const SizedBox(width: 6),
+          ActionChip(
+            label: const Text('14% Equity Return'),
+            avatar: const Icon(Icons.trending_up_rounded, size: 14),
+            onPressed: () => widget.controller.updateField(expectedMFReturn: 0.14),
           ),
         ],
       ),

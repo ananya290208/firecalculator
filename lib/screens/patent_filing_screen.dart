@@ -22,9 +22,6 @@ class _PatentFilingScreenState extends State<PatentFilingScreen> {
   int _extraPages = 0; // Pages beyond 30
   int _extraClaims = 0; // Claims beyond 10
 
-  // Filter state for Active Docket
-  String _selectedDocketFilter = 'ALL';
-
   // Calculate official statutory IPO fees (e-filing mode)
   double get _form1FilingFee => _isNaturalPersonOrStartup ? 1600.0 : 8000.0;
   double get _form9EarlyPubFee =>

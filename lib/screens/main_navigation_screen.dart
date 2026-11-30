@@ -255,6 +255,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             onNavigateToComparison: () => _onDestinationSelected(7),
             onNavigateToLiabilities: () => _onDestinationSelected(2),
             onNavigateToMilestones: () => _onDestinationSelected(3),
+            onNavigateToDrps: () => _onDestinationSelected(9),
             authService: widget.authService,
           ),
           LiabilitiesEmiScreen(

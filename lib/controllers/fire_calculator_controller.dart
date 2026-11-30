@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/foundation.dart';
 import '../models/dashboard_models.dart';
+import '../models/debt_bucket_models.dart';
 import '../models/drps_models.dart';
 import '../models/fire_inputs.dart';
 import '../models/fire_results.dart';
@@ -10,13 +11,18 @@ import '../models/liabilities_emi_models.dart';
 import '../models/milestone_expense_models.dart';
 import '../models/physical_assets_models.dart';
 import '../models/scenario_item.dart';
+import '../models/swp_sip_models.dart';
 import '../services/dashboard_service.dart';
+import '../services/debt_bucket_service.dart';
 import '../services/drps_service.dart';
 import '../services/fire_calculator_service.dart';
 import '../services/history_service.dart';
 import '../services/insurance_service.dart';
 import '../services/liabilities_emi_service.dart';
+import '../services/persistence_service.dart';
 import '../services/physical_assets_service.dart';
+import '../services/swp_sip_service.dart';
+import '../state/fire_state.dart';
 
 class FireCalculatorController extends ChangeNotifier {
   final HistoryService historyService;
@@ -40,6 +46,12 @@ class FireCalculatorController extends ChangeNotifier {
 
   DrpsInputs _drpsInputs = const DrpsInputs();
   late DrpsResults _drpsResults;
+
+  SwpSipInputs _swpSipInputs = const SwpSipInputs();
+  late SwpSipComparisonResults _swpSipResults;
+
+  DebtBucketInputs _debtBucketInputs = const DebtBucketInputs();
+  late DebtBucketResults _debtBucketResults;
 
   late ComprehensiveFireSummary _dashboardSummary;
 
@@ -74,7 +86,25 @@ class FireCalculatorController extends ChangeNotifier {
   DrpsInputs get drpsInputs => _drpsInputs;
   DrpsResults get drpsResults => _drpsResults;
 
+  SwpSipInputs get swpSipInputs => _swpSipInputs;
+  SwpSipComparisonResults get swpSipResults => _swpSipResults;
+
+  DebtBucketInputs get debtBucketInputs => _debtBucketInputs;
+  DebtBucketResults get debtBucketResults => _debtBucketResults;
+
   ComprehensiveFireSummary get dashboardSummary => _dashboardSummary;
+
+  void updateSwpSipInputs(SwpSipInputs newInputs) {
+    _swpSipInputs = newInputs;
+    _recalculate();
+    notifyListeners();
+  }
+
+  void updateDebtBucketInputs(DebtBucketInputs newInputs) {
+    _debtBucketInputs = newInputs;
+    _recalculate();
+    notifyListeners();
+  }
 
   void updateDrpsInputs(DrpsInputs newInputs) {
     _drpsInputs = newInputs;
@@ -106,6 +136,77 @@ class FireCalculatorController extends ChangeNotifier {
     );
     _recalculate();
     notifyListeners();
+  }
+
+  String exportScenarioJson() {
+    return PersistenceService.exportToJson(
+      FireState(
+        fireInputs: _inputs,
+        fireResults: _results,
+        swpSipInputs: _swpSipInputs,
+        swpSipResults: _swpSipResults,
+        debtBucketInputs: _debtBucketInputs,
+        debtBucketResults: _debtBucketResults,
+        liabilitiesInputs: _emiInputs,
+        liabilitiesResults: _emiResults,
+        drpsInputs: _drpsInputs,
+        drpsResults: _drpsResults,
+        physicalInputs: _physicalAssetsInputs,
+        physicalResults: _physicalAssetsResults,
+        milestoneSummary: _milestoneSummary,
+        milestoneGoals: _milestoneGoals,
+        insuranceInputs: _insuranceInputs,
+        insuranceResults: _insuranceResults,
+        dashboardSummary: _dashboardSummary,
+      ),
+    );
+  }
+
+  String exportScenarioCsv() {
+    return PersistenceService.exportToCsv(
+      FireState(
+        fireInputs: _inputs,
+        fireResults: _results,
+        swpSipInputs: _swpSipInputs,
+        swpSipResults: _swpSipResults,
+        debtBucketInputs: _debtBucketInputs,
+        debtBucketResults: _debtBucketResults,
+        liabilitiesInputs: _emiInputs,
+        liabilitiesResults: _emiResults,
+        drpsInputs: _drpsInputs,
+        drpsResults: _drpsResults,
+        physicalInputs: _physicalAssetsInputs,
+        physicalResults: _physicalAssetsResults,
+        milestoneSummary: _milestoneSummary,
+        milestoneGoals: _milestoneGoals,
+        insuranceInputs: _insuranceInputs,
+        insuranceResults: _insuranceResults,
+        dashboardSummary: _dashboardSummary,
+      ),
+    );
+  }
+
+  bool importScenarioJson(String jsonString) {
+    final parsed = PersistenceService.importFromJson(jsonString);
+    if (parsed == null) return false;
+    if (parsed['fireInputs'] != null) {
+      _inputs = parsed['fireInputs'] as FireInputs;
+    }
+    if (parsed['liabilitiesInputs'] != null) {
+      _emiInputs = parsed['liabilitiesInputs'] as LiabilitiesEmiInputs;
+    }
+    if (parsed['swpSipInputs'] != null) {
+      _swpSipInputs = parsed['swpSipInputs'] as SwpSipInputs;
+    }
+    if (parsed['debtBucketInputs'] != null) {
+      _debtBucketInputs = parsed['debtBucketInputs'] as DebtBucketInputs;
+    }
+    if (parsed['drpsInputs'] != null) {
+      _drpsInputs = parsed['drpsInputs'] as DrpsInputs;
+    }
+    _recalculate();
+    notifyListeners();
+    return true;
   }
 
   void updateInsuranceInputs(InsuranceInputs newInputs) {
@@ -415,6 +516,8 @@ class FireCalculatorController extends ChangeNotifier {
   }
 
   void resetToBlank() {
+    _swpSipInputs = const SwpSipInputs();
+    _debtBucketInputs = const DebtBucketInputs();
     _physicalAssetsInputs = const PhysicalAssetsInputs();
     _emiInputs = const LiabilitiesEmiInputs();
     _milestoneGoals = [];
@@ -482,6 +585,8 @@ class FireCalculatorController extends ChangeNotifier {
       emiResults: _emiResults,
       milestoneSummary: _milestoneSummary,
     );
+    _swpSipResults = SwpSipService.calculate(_swpSipInputs);
+    _debtBucketResults = DebtBucketService.calculate(_debtBucketInputs);
     _drpsResults = DrpsService.calculate(
       drpsInputs: _drpsInputs,
       fireInputs: _inputs,

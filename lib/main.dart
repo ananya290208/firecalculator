@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'controllers/fire_calculator_controller.dart';
 import 'screens/website_shell.dart';
 import 'services/auth_service.dart';
@@ -18,9 +19,11 @@ void main() async {
     autoRecordInitial: historyService.combinations.isEmpty,
   );
 
-  runApp(FireCalculatorApp(
-    controller: controller,
-    authService: authService,
+  runApp(ProviderScope(
+    child: FireCalculatorApp(
+      controller: controller,
+      authService: authService,
+    ),
   ));
 }
 
