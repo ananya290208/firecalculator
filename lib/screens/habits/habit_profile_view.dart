@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../models/habit_models.dart';
+import '../../models/user_model.dart';
 import '../../services/auth_service.dart';
 import '../../services/habit_service.dart';
 import '../../theme/app_theme.dart';
@@ -23,18 +23,19 @@ class _HabitProfileViewState extends State<HabitProfileView> {
   @override
   Widget build(BuildContext context) {
     final service = widget.habitService;
-    final profile = service.currentProfile;
-    final effectiveAuth = widget.authService;
+    final auth = widget.authService;
+    final currentUser = service.currentUser;
+    final allUsers = auth?.allUsers ?? [];
 
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 760),
+          constraints: const BoxConstraints(maxWidth: 780),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // 1. Profile Header Card
+              // 1. Current Active User Profile Card
               Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
@@ -55,7 +56,7 @@ class _HabitProfileViewState extends State<HabitProfileView> {
                       radius: 36,
                       backgroundColor: const Color(0xFFDCFCE7),
                       child: Text(
-                        profile.avatarInitials,
+                        currentUser.avatarInitials,
                         style: const TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
@@ -71,7 +72,7 @@ class _HabitProfileViewState extends State<HabitProfileView> {
                           Row(
                             children: [
                               Text(
-                                profile.name,
+                                currentUser.name,
                                 style: const TextStyle(
                                   fontSize: 20,
                                   fontWeight: FontWeight.w800,
@@ -83,17 +84,17 @@ class _HabitProfileViewState extends State<HabitProfileView> {
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 8, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFF1F5F9),
+                                  color: const Color(0xFFF0FDF4),
                                   borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                      color: const Color(0xFFBBF7D0)),
                                 ),
-                                child: Text(
-                                  profile.id.startsWith('persona_')
-                                      ? 'Demo Persona'
-                                      : 'Registered User',
-                                  style: const TextStyle(
+                                child: const Text(
+                                  'Active User',
+                                  style: TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.w700,
-                                    color: AppTheme.textMuted,
+                                    color: Color(0xFF15803D),
                                   ),
                                 ),
                               ),
@@ -101,7 +102,9 @@ class _HabitProfileViewState extends State<HabitProfileView> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            profile.email,
+                            currentUser.email.isNotEmpty
+                                ? currentUser.email
+                                : 'Local Profile',
                             style: const TextStyle(
                               fontSize: 13,
                               color: AppTheme.textMuted,
@@ -109,7 +112,9 @@ class _HabitProfileViewState extends State<HabitProfileView> {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            profile.bio,
+                            currentUser.bio.isNotEmpty
+                                ? currentUser.bio
+                                : 'Building daily habits and tracking financial independence.',
                             style: const TextStyle(
                               fontSize: 13,
                               color: Color(0xFF475569),
@@ -120,7 +125,7 @@ class _HabitProfileViewState extends State<HabitProfileView> {
                       ),
                     ),
                     OutlinedButton.icon(
-                      onPressed: () => _showEditProfileDialog(profile),
+                      onPressed: () => _showEditProfileDialog(currentUser),
                       icon: const Icon(Icons.edit_outlined, size: 16),
                       label: const Text('Edit'),
                       style: OutlinedButton.styleFrom(
@@ -140,7 +145,7 @@ class _HabitProfileViewState extends State<HabitProfileView> {
               Container(
                 padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFDFBF7), // Warm Neutral Zen Surface
+                  color: const Color(0xFFFDFBF7),
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: const Color(0xFFE2E8F0)),
                 ),
@@ -167,7 +172,7 @@ class _HabitProfileViewState extends State<HabitProfileView> {
                           ],
                         ),
                         InkWell(
-                          onTap: () => _showEditWhyDialog(profile),
+                          onTap: () => _showEditWhyDialog(currentUser),
                           child: const Text(
                             'Edit Why →',
                             style: TextStyle(
@@ -181,9 +186,11 @@ class _HabitProfileViewState extends State<HabitProfileView> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      '"${profile.myWhy}"',
+                      currentUser.myWhy.isNotEmpty
+                          ? '"${currentUser.myWhy}"'
+                          : '"Compound interest applies to habits as well as wealth. Showing up every single day transforms identity."',
                       style: const TextStyle(
-                        fontSize: 15,
+                        fontSize: 14.5,
                         fontStyle: FontStyle.italic,
                         fontWeight: FontWeight.w600,
                         color: AppTheme.textDark,
@@ -195,7 +202,7 @@ class _HabitProfileViewState extends State<HabitProfileView> {
               ),
               const SizedBox(height: 22),
 
-              // 3. Dev / Demo Persona Switcher Card
+              // 3. Unified User Management Directory
               Container(
                 padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
@@ -206,139 +213,170 @@ class _HabitProfileViewState extends State<HabitProfileView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Row(
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Icon(Icons.switch_account_rounded,
-                            size: 18, color: Color(0xFF0F766E)),
-                        SizedBox(width: 8),
-                        Text(
-                          'DEV PERSONA SWITCHER',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            color: AppTheme.textMuted,
-                            letterSpacing: 0.8,
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'USER MANAGEMENT & CHALLENGE DIRECTORY',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppTheme.textMuted,
+                                  letterSpacing: 0.8,
+                                ),
+                              ),
+                              SizedBox(height: 2),
+                              Text(
+                                'Unified across FIRE Calculator & Habit Challenges',
+                                style: TextStyle(
+                                    fontSize: 12, color: AppTheme.textMuted),
+                              ),
+                            ],
                           ),
+                        ),
+                        const SizedBox(width: 8),
+                        FilledButton.icon(
+                          onPressed: _showAddUserDialog,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: const Color(0xFF16A34A),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 8),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                          icon: const Icon(Icons.person_add_rounded, size: 16),
+                          label: const Text('Add Member',
+                              style: TextStyle(fontSize: 12)),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'Switch personas instantly to test multi-user team feeds, encouragement high-fives, and shared challenge leaderboards:',
-                      style: TextStyle(fontSize: 12.5, color: AppTheme.textMuted),
-                    ),
                     const SizedBox(height: 14),
 
-                    // Persona Selection Chips
-                    ...service.allPersonas.map((persona) {
-                      final isSelected =
-                          service.activePersonaId == persona.id;
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        child: InkWell(
-                          onTap: () => service.switchPersona(persona.id),
-                          borderRadius: BorderRadius.circular(10),
-                          child: Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? const Color(0xFFF0FDF4)
-                                  : const Color(0xFFF8FAFC),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: isSelected
-                                    ? const Color(0xFF16A34A)
-                                    : AppTheme.borderLight,
-                                width: isSelected ? 1.5 : 1,
-                              ),
+                    // List of registered platform users
+                    if (allUsers.isEmpty) ...[
+                      const Text(
+                        'No other registered users in directory. Click "Add Member" to register peers for group challenges.',
+                        style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                      ),
+                    ] else ...[
+                      ...allUsers.map((user) {
+                        final bool isCurrent = user.id == currentUser.id;
+
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: isCurrent
+                                ? const Color(0xFFF0FDF4)
+                                : const Color(0xFFF8FAFC),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: isCurrent
+                                  ? const Color(0xFF16A34A)
+                                  : AppTheme.borderLight,
+                              width: isCurrent ? 1.5 : 1,
                             ),
-                            child: Row(
-                              children: [
-                                CircleAvatar(
-                                  radius: 16,
-                                  backgroundColor: isSelected
-                                      ? const Color(0xFF16A34A)
-                                      : const Color(0xFFE2E8F0),
-                                  child: Text(
-                                    persona.avatarInitials,
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w800,
-                                      color: isSelected
-                                          ? Colors.white
-                                          : AppTheme.textDark,
-                                    ),
+                          ),
+                          child: Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 16,
+                                backgroundColor: isCurrent
+                                    ? const Color(0xFF16A34A)
+                                    : const Color(0xFFE2E8F0),
+                                child: Text(
+                                  user.avatarInitials,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w800,
+                                    color: isCurrent
+                                        ? Colors.white
+                                        : AppTheme.textDark,
                                   ),
                                 ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        persona.name,
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w700,
-                                          color: isSelected
-                                              ? const Color(0xFF15803D)
-                                              : AppTheme.textDark,
-                                        ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      user.name,
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w700,
+                                        color: isCurrent
+                                            ? const Color(0xFF15803D)
+                                            : AppTheme.textDark,
                                       ),
+                                    ),
+                                    Text(
+                                      user.email,
+                                      style: const TextStyle(
+                                        fontSize: 11.5,
+                                        color: AppTheme.textMuted,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              if (isCurrent) ...[
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFDCFCE7),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: const Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(Icons.check_circle_rounded,
+                                          size: 13, color: Color(0xFF16A34A)),
+                                      SizedBox(width: 4),
                                       Text(
-                                        persona.bio,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          fontSize: 11.5,
-                                          color: AppTheme.textMuted,
+                                        'Active',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                          color: Color(0xFF15803D),
                                         ),
                                       ),
                                     ],
                                   ),
                                 ),
-                                if (isSelected) ...[
-                                  const Icon(Icons.check_circle_rounded,
-                                      color: Color(0xFF16A34A), size: 20),
-                                ],
+                              ] else ...[
+                                OutlinedButton(
+                                  onPressed: () {
+                                    auth?.switchActiveUser(user.id);
+                                  },
+                                  style: OutlinedButton.styleFrom(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 4),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                  ),
+                                  child: const Text('Switch Account',
+                                      style: TextStyle(fontSize: 11.5)),
+                                ),
                               ],
-                            ),
+                            ],
                           ),
-                        ),
-                      );
-                    }),
-
-                    // Optional Sync with signed in AuthService user
-                    if (effectiveAuth != null && effectiveAuth.isLoggedIn) ...[
-                      const SizedBox(height: 6),
-                      OutlinedButton.icon(
-                        onPressed: () {
-                          service.syncWithAuthUser(
-                            name: effectiveAuth.userName,
-                            email: effectiveAuth.userEmail,
-                          );
-                        },
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 10),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                        icon: const Icon(Icons.sync_rounded, size: 16),
-                        label: Text(
-                          'Switch to signed-in account (${effectiveAuth.userName})',
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                      ),
+                        );
+                      }),
                     ],
                   ],
                 ),
               ),
               const SizedBox(height: 22),
 
-              // 4. Data Management & Settings
+              // 4. Data Backup & Reset
               Container(
                 padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
@@ -383,7 +421,7 @@ class _HabitProfileViewState extends State<HabitProfileView> {
                           icon: const Icon(Icons.restart_alt_rounded,
                               size: 16, color: Colors.red),
                           label: const Text(
-                            'Reset All Data',
+                            'Wipe Habit Data Clean',
                             style: TextStyle(color: Colors.red),
                           ),
                         ),
@@ -400,60 +438,67 @@ class _HabitProfileViewState extends State<HabitProfileView> {
     );
   }
 
-  void _showEditProfileDialog(HabitUserProfile profile) {
-    final nameCtrl = TextEditingController(text: profile.name);
-    final bioCtrl = TextEditingController(text: profile.bio);
-    final whyCtrl = TextEditingController(text: profile.myWhy);
+  void _showAddUserDialog() {
+    final nameCtrl = TextEditingController();
+    final emailCtrl = TextEditingController();
+    final whyCtrl = TextEditingController();
 
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: const Text('Edit Profile',
+        title: const Text('Add Member to Directory',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Display Name:',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 6),
-              TextField(
-                controller: nameCtrl,
-                decoration: InputDecoration(
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Full Name:',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            TextField(
+              controller: nameCtrl,
+              decoration: InputDecoration(
+                hintText: 'e.g. Rahul Sharma',
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
                 ),
+                contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12, vertical: 10),
               ),
-              const SizedBox(height: 12),
-              const Text('Bio / Tagline:',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 6),
-              TextField(
-                controller: bioCtrl,
-                decoration: InputDecoration(
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
+            ),
+            const SizedBox(height: 12),
+            const Text('Email Address:',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            TextField(
+              controller: emailCtrl,
+              keyboardType: TextInputType.emailAddress,
+              decoration: InputDecoration(
+                hintText: 'rahul@example.com',
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
                 ),
+                contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12, vertical: 10),
               ),
-              const SizedBox(height: 12),
-              const Text('My Why (Core Motivation):',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 6),
-              TextField(
-                controller: whyCtrl,
-                maxLines: 2,
-                decoration: InputDecoration(
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
+            ),
+            const SizedBox(height: 12),
+            const Text('Personal Motivation (My Why):',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            TextField(
+              controller: whyCtrl,
+              decoration: InputDecoration(
+                hintText: 'e.g. Daily morning running and mobility.',
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
                 ),
+                contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12, vertical: 10),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
         actions: [
           TextButton(
@@ -462,10 +507,76 @@ class _HabitProfileViewState extends State<HabitProfileView> {
           ),
           FilledButton(
             onPressed: () {
-              widget.habitService.updateProfile(
+              final name = nameCtrl.text.trim();
+              final email = emailCtrl.text.trim();
+              if (name.isNotEmpty && email.isNotEmpty) {
+                widget.authService?.createDirectoryMember(
+                  name: name,
+                  email: email,
+                  myWhy: whyCtrl.text.trim(),
+                );
+                Navigator.pop(ctx);
+              }
+            },
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFF16A34A),
+            ),
+            child: const Text('Add Member'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showEditProfileDialog(AppUser user) {
+    final nameCtrl = TextEditingController(text: user.name);
+    final bioCtrl = TextEditingController(text: user.bio);
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        title: const Text('Edit Profile',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Display Name:',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            TextField(
+              controller: nameCtrl,
+              decoration: InputDecoration(
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            const Text('Bio / Tagline:',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            TextField(
+              controller: bioCtrl,
+              decoration: InputDecoration(
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              widget.authService?.updateCurrentUserProfile(
                 name: nameCtrl.text.trim(),
                 bio: bioCtrl.text.trim(),
-                myWhy: whyCtrl.text.trim(),
               );
               Navigator.pop(ctx);
             },
@@ -479,8 +590,8 @@ class _HabitProfileViewState extends State<HabitProfileView> {
     );
   }
 
-  void _showEditWhyDialog(HabitUserProfile profile) {
-    final whyCtrl = TextEditingController(text: profile.myWhy);
+  void _showEditWhyDialog(AppUser user) {
+    final whyCtrl = TextEditingController(text: user.myWhy);
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -514,9 +625,7 @@ class _HabitProfileViewState extends State<HabitProfileView> {
           ),
           FilledButton(
             onPressed: () {
-              widget.habitService.updateProfile(
-                name: profile.name,
-                bio: profile.bio,
+              widget.authService?.updateCurrentUserProfile(
                 myWhy: whyCtrl.text.trim(),
               );
               Navigator.pop(ctx);
@@ -573,10 +682,10 @@ class _HabitProfileViewState extends State<HabitProfileView> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: const Text('Reset All Habit Data?',
+        title: const Text('Wipe All Habit Data Clean?',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
         content: const Text(
-          'This will restore all default starter habits, sample teams, and check-ins. This action cannot be undone.',
+          'This will permanently delete all your tracked habits, check-ins, teams, and challenges. Your user account and FIRE calculator calculations remain safe.',
           style: TextStyle(fontSize: 13),
         ),
         actions: [
@@ -590,7 +699,7 @@ class _HabitProfileViewState extends State<HabitProfileView> {
               Navigator.pop(ctx);
             },
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Confirm Reset'),
+            child: const Text('Wipe Clean'),
           ),
         ],
       ),

@@ -687,9 +687,11 @@ class _TodayViewState extends State<TodayView> {
         children: [
           const Icon(Icons.spa_outlined, size: 48, color: Color(0xFF16A34A)),
           const SizedBox(height: 14),
-          const Text(
-            'No Habits in this Category Yet',
-            style: TextStyle(
+          Text(
+            _selectedCategoryFilter == null
+                ? 'No Habits Yet'
+                : 'No Habits in this Category Yet',
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w800,
               color: AppTheme.primaryNavy,

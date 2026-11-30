@@ -233,5 +233,42 @@ void main() {
       expect(auth.isLoggedIn, true);
       expect(auth.userName, 'Ananya Deshmukh');
     });
+
+    test('Unified User Management: directory, adding members, switching active user, and updating profile', () async {
+      final auth = AuthService();
+      await auth.init();
+
+      // Check default directory users seeded
+      expect(auth.allUsers.length, greaterThanOrEqualTo(2));
+      expect(auth.allUsers.any((u) => u.email == 'sachin.virmalwar@gmail.com'), isTrue);
+      expect(auth.allUsers.any((u) => u.email == 'ananya@aananya.in'), isTrue);
+
+      // Add a directory member
+      final newMember = await auth.createDirectoryMember(
+        name: 'Rohan Sharma',
+        email: 'rohan.sharma@aananya.in',
+        bio: 'Fitness and FIRE enthusiast',
+        myWhy: 'Retire by 40 with calm daily habits',
+      );
+      expect(newMember, isNotNull);
+      expect(auth.allUsers.any((u) => u.id == newMember.id), isTrue);
+
+      // Switch active user to new member
+      await auth.switchActiveUser(newMember.id);
+      expect(auth.currentUserId, newMember.id);
+      expect(auth.currentUser!.name, 'Rohan Sharma');
+      expect(auth.currentUser!.bio, 'Fitness and FIRE enthusiast');
+      expect(auth.userName, 'Rohan Sharma');
+
+      // Update current user profile
+      await auth.updateCurrentUserProfile(
+        name: 'Rohan S. (Pro)',
+        bio: 'Ultra-runner & FIRE seeker',
+        myWhy: 'Daily discipline yields financial and physical freedom',
+      );
+      expect(auth.currentUser!.name, 'Rohan S. (Pro)');
+      expect(auth.currentUser!.bio, 'Ultra-runner & FIRE seeker');
+      expect(auth.currentUser!.myWhy, contains('Daily discipline'));
+    });
   });
 }

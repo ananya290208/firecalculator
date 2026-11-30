@@ -65,11 +65,13 @@ extension HabitTabDetails on HabitTab {
 
 class HabitsMainScreen extends StatefulWidget {
   final AuthService? authService;
+  final HabitService? habitService;
   final VoidCallback? onNavigateToHome;
 
   const HabitsMainScreen({
     super.key,
     this.authService,
+    this.habitService,
     this.onNavigateToHome,
   });
 
@@ -79,25 +81,26 @@ class HabitsMainScreen extends StatefulWidget {
 
 class _HabitsMainScreenState extends State<HabitsMainScreen> {
   late final HabitService _habitService;
+  late final bool _ownsHabitService;
   HabitTab _activeTab = HabitTab.today;
 
   @override
   void initState() {
     super.initState();
-    _habitService = HabitService();
-    // Sync with auth user if logged in
-    final auth = widget.authService;
-    if (auth != null && auth.isLoggedIn) {
-      _habitService.syncWithAuthUser(
-        name: auth.userName,
-        email: auth.userEmail,
-      );
+    if (widget.habitService != null) {
+      _habitService = widget.habitService!;
+      _ownsHabitService = false;
+    } else {
+      _habitService = HabitService(authService: widget.authService);
+      _ownsHabitService = true;
     }
   }
 
   @override
   void dispose() {
-    _habitService.dispose();
+    if (_ownsHabitService) {
+      _habitService.dispose();
+    }
     super.dispose();
   }
 
@@ -125,7 +128,7 @@ class _HabitsMainScreenState extends State<HabitsMainScreen> {
   }
 
   PreferredSizeWidget _buildHabitsAppBar(bool isDesktop) {
-    final profile = _habitService.currentProfile;
+    final user = _habitService.currentUser;
 
     return AppBar(
       backgroundColor: Colors.white,
@@ -243,7 +246,7 @@ class _HabitsMainScreenState extends State<HabitsMainScreen> {
                     radius: 11,
                     backgroundColor: const Color(0xFFDCFCE7),
                     child: Text(
-                      profile.avatarInitials,
+                      user.avatarInitials,
                       style: const TextStyle(
                         fontSize: 9.5,
                         fontWeight: FontWeight.w800,
@@ -253,7 +256,7 @@ class _HabitsMainScreenState extends State<HabitsMainScreen> {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    profile.name.split(' ').first,
+                    user.name.split(' ').first,
                     style: const TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,

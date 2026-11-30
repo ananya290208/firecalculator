@@ -83,7 +83,24 @@ class _ProgressViewState extends State<ProgressView> {
                 ),
               ),
               const SizedBox(height: 12),
-              ...habits.map((h) => _buildHabitProgressCard(h, service)),
+              if (habits.isEmpty) ...[
+                Container(
+                  padding: const EdgeInsets.all(28),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppTheme.borderLight),
+                  ),
+                  child: const Center(
+                    child: Text(
+                      'No habits created yet. Start by adding a habit in the Today tab.',
+                      style: TextStyle(fontSize: 13, color: AppTheme.textMuted),
+                    ),
+                  ),
+                ),
+              ] else ...[
+                ...habits.map((h) => _buildHabitProgressCard(h, service)),
+              ],
 
               const SizedBox(height: 40),
             ],

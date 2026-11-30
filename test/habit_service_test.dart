@@ -1,65 +1,85 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fire_calculator/models/habit_models.dart';
+import 'package:fire_calculator/services/auth_service.dart';
 import 'package:fire_calculator/services/habit_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  group('HabitService & Habit Models Test Suite', () {
+  group('HabitService & Unified User Management Test Suite', () {
+    late AuthService authService;
     late HabitService habitService;
 
     setUp(() async {
       SharedPreferences.setMockInitialValues({});
-      habitService = HabitService();
+      authService = AuthService();
+      await authService.init();
+
+      habitService = HabitService(authService: authService);
       await habitService.init();
     });
 
-    test('1. Initializes default habits across categories for demo personas', () {
+    test('1. Habits section starts completely wiped clean (0 default data)', () {
       expect(habitService.isInitialized, isTrue);
-      expect(habitService.activePersonaId, equals('persona_ananya'));
-
-      final habits = habitService.activeHabits;
-      expect(habits.length, greaterThanOrEqualTo(5));
-
-      final categories = habits.map((h) => h.category).toSet();
-      expect(categories.contains(HabitCategory.run), isTrue);
-      expect(categories.contains(HabitCategory.walk), isTrue);
-      expect(categories.contains(HabitCategory.gym), isTrue);
-      expect(categories.contains(HabitCategory.yoga), isTrue);
-      expect(categories.contains(HabitCategory.reading), isTrue);
+      // Clean slate: 0 habits, 0 check-ins, 0 teams, 0 challenges
+      expect(habitService.activeHabits.isEmpty, isTrue);
+      expect(habitService.currentCheckIns.isEmpty, isTrue);
+      expect(habitService.teams.isEmpty, isTrue);
+      expect(habitService.challenges.isEmpty, isTrue);
     });
 
-    test('2. Check-in toggle updates streak and today completion percentage', () {
+    test('2. Unified User Management: active user shared between auth and habits', () async {
+      await authService.register(
+        name: 'Sachin V.',
+        email: 'sachin@example.com',
+        password: 'password123',
+        bio: 'Portfolio & Wealth Planner',
+        myWhy: 'Daily discipline compounds wealth and health.',
+      );
+
+      expect(authService.isLoggedIn, isTrue);
+      expect(habitService.currentUser.name, equals('Sachin V.'));
+      expect(habitService.currentUser.email, equals('sachin@example.com'));
+      expect(habitService.activeUserId, equals('user_sachin_example_com'));
+    });
+
+    test('3. Create custom habits and toggle check-in for active user', () {
+      habitService.addHabit(
+        title: 'Morning 5km Run',
+        category: HabitCategory.run,
+        stackingRoutine: 'After I lace my running shoes at 6:30 AM',
+        targetDurationMinutes: 30,
+        targetMetricValue: 5.0,
+        targetMetricUnit: 'km',
+      );
+
       final habits = habitService.activeHabits;
-      final habit = habits.first;
+      expect(habits.length, equals(1));
+      expect(habits.first.title, equals('Morning 5km Run'));
+      expect(habits.first.userId, equals(habitService.activeUserId));
+
       final today = DateTime.now();
+      expect(habitService.isHabitCompletedOn(habits.first.id, today), isFalse);
 
-      expect(habitService.isHabitCompletedOn(habit.id, today), isFalse);
-      final initialPct = habitService.getTodayCompletionPercentage();
+      habitService.toggleCheckIn(
+        habits.first.id,
+        metricValue: 5.2,
+        notes: 'Paced 5.2 km through the neighborhood!',
+      );
 
-      // Toggle check-in done
-      habitService.toggleCheckIn(habit.id, metricValue: 5.2, notes: 'Great morning run!');
-      expect(habitService.isHabitCompletedOn(habit.id, today), isTrue);
-
-      final checkIn = habitService.getCheckIn(habit.id, today);
+      expect(habitService.isHabitCompletedOn(habits.first.id, today), isTrue);
+      final checkIn = habitService.getCheckIn(habits.first.id, today);
       expect(checkIn, isNotNull);
       expect(checkIn!.metricValue, equals(5.2));
-      expect(checkIn.notes, equals('Great morning run!'));
+      expect(checkIn.notes, equals('Paced 5.2 km through the neighborhood!'));
 
-      final streak = habitService.getStreak(habit.id);
+      final streak = habitService.getStreak(habits.first.id);
       expect(streak.isCompletedToday, isTrue);
-      expect(streak.currentStreak, greaterThanOrEqualTo(1));
-
-      final newPct = habitService.getTodayCompletionPercentage();
-      expect(newPct, greaterThan(initialPct));
-
-      // Toggle check-in undone
-      habitService.toggleCheckIn(habit.id);
-      expect(habitService.isHabitCompletedOn(habit.id, today), isFalse);
+      expect(streak.currentStreak, equals(1));
     });
 
-    test('3. Detects "never miss twice" recovery condition correctly', () {
+    test('4. Detects "never miss twice" recovery condition correctly', () {
       habitService.addHabit(
         title: 'Meditation Habit',
         category: HabitCategory.custom,
@@ -85,7 +105,7 @@ void main() {
       expect(streakAfter.isCompletedToday, isTrue);
     });
 
-    test('4. Generates 12-week consistency heatmap with 84 cells', () {
+    test('5. Generates 12-week consistency heatmap with 84 cells', () {
       final heatmap = habitService.getHeatmapData(weeks: 12);
       expect(heatmap.length, equals(84));
 
@@ -95,94 +115,89 @@ void main() {
       }
     });
 
-    test('5. Multi-user persona switching works seamlessly', () {
-      expect(habitService.activePersonaId, equals('persona_ananya'));
-      expect(habitService.currentProfile.name, equals('Ananya V.'));
-
-      habitService.switchPersona('persona_aarav');
-      expect(habitService.activePersonaId, equals('persona_aarav'));
-      expect(habitService.currentProfile.name, equals('Aarav Patel'));
-
-      habitService.switchPersona('persona_priya');
-      expect(habitService.activePersonaId, equals('persona_priya'));
-      expect(habitService.currentProfile.name, equals('Priya Sharma'));
-    });
-
-    test('6. Teams: Joining by invite code and high-fives in activity feed', () {
-      final teams = habitService.teams;
-      expect(teams.isNotEmpty, isTrue);
-
-      final sunriseTeam = teams.firstWhere((t) => t.inviteCode == 'SUNRISE25');
-      expect(sunriseTeam.name, equals('Morning Sunrise Club'));
-
-      // Switch to Priya and join Sunrise Club via code
-      habitService.switchPersona('persona_priya');
-      final joined = habitService.joinTeamByCode('SUNRISE25');
-      expect(joined, isTrue);
-
-      final updatedTeam =
-          habitService.teams.firstWhere((t) => t.inviteCode == 'SUNRISE25');
-      expect(updatedTeam.memberIds.contains('persona_priya'), isTrue);
-
-      // Test High-Fives on tci_2 (where Priya hasn't high-fived yet)
-      final checkIns = habitService.teamCheckIns;
-      expect(checkIns.isNotEmpty, isTrue);
-
-      final targetCheckIn = checkIns.firstWhere((c) => c.id == 'tci_2');
-      final initialCount = targetCheckIn.highFives.length;
-
-      habitService.toggleHighFive(targetCheckIn.id);
-      final updatedCheckIn = habitService.teamCheckIns
-          .firstWhere((c) => c.id == targetCheckIn.id);
-      expect(updatedCheckIn.highFives.length, equals(initialCount + 1));
-      expect(updatedCheckIn.highFives.contains('Priya Sharma'), isTrue);
-
-      // Untoggle high-five
-      habitService.toggleHighFive(targetCheckIn.id);
-      final unToggledCheckIn = habitService.teamCheckIns
-          .firstWhere((c) => c.id == targetCheckIn.id);
-      expect(unToggledCheckIn.highFives.length, equals(initialCount));
-      expect(unToggledCheckIn.highFives.contains('Priya Sharma'), isFalse);
-    });
-
-    test('7. Challenges: Join challenge and log progress', () {
-      final challenges = habitService.challenges;
-      expect(challenges.isNotEmpty, isTrue);
-
-      final yogaChallenge =
-          challenges.firstWhere((c) => c.id == 'ch_yoga_30');
-      final initialProgress =
-          yogaChallenge.participantProgress['persona_ananya'] ?? 0.0;
-
-      habitService.logChallengeProgress('ch_yoga_30', 2.0);
-      final updatedChallenge = habitService.challenges
-          .firstWhere((c) => c.id == 'ch_yoga_30');
-
-      expect(updatedChallenge.participantProgress['persona_ananya'],
-          equals(initialProgress + 2.0));
-    });
-
-    test('8. Profile update, JSON export, and data reset', () async {
-      habitService.updateProfile(
-        name: 'Ananya Champion',
-        bio: 'Runner & Avid Reader',
-        myWhy: 'Every morning run builds mental grit.',
+    test('6. Group Challenges: Create with selected platform users and log progress', () async {
+      // Add members to platform directory
+      final memberA = await authService.createDirectoryMember(
+        name: 'Aarav Patel',
+        email: 'aarav@example.com',
+      );
+      final memberB = await authService.createDirectoryMember(
+        name: 'Priya Sharma',
+        email: 'priya@example.com',
       );
 
-      expect(habitService.currentProfile.name, equals('Ananya Champion'));
-      expect(habitService.currentProfile.myWhy,
-          equals('Every morning run builds mental grit.'));
+      expect(authService.allUsers.any((u) => u.name == 'Aarav Patel'), isTrue);
 
-      // Export JSON
-      final exportedJson = habitService.exportDataJson();
-      expect(exportedJson, contains('activePersonaId'));
-      expect(exportedJson, contains('habits'));
-      expect(exportedJson, contains('checkIns'));
+      // Create group challenge inviting Aarav and Priya
+      final challenge = habitService.createGroupChallenge(
+        title: '30-Day Yoga & Mobility',
+        description: 'Daily 20 mins stretching',
+        category: HabitCategory.yoga,
+        targetMetric: 30.0,
+        metricUnit: 'Days',
+        startDate: DateTime.now(),
+        endDate: DateTime.now().add(const Duration(days: 30)),
+        participantIds: [memberA.id, memberB.id],
+      );
 
-      // Reset
+      expect(habitService.challenges.length, equals(1));
+      expect(challenge.participantIds.contains(memberA.id), isTrue);
+      expect(challenge.participantIds.contains(memberB.id), isTrue);
+      expect(challenge.participantIds.contains(habitService.activeUserId), isTrue);
+
+      // Log progress
+      habitService.logChallengeProgress(challenge.id, 5.0);
+      final updated = habitService.challenges.first;
+      expect(updated.participantProgress[habitService.activeUserId], equals(5.0));
+    });
+
+    test('7. Teams: Create with platform users, post note, and toggle high-fives', () async {
+      final peer = await authService.createDirectoryMember(
+        name: 'Team Mate',
+        email: 'teammate@example.com',
+      );
+
+      final team = habitService.createTeam(
+        name: 'Sunrise Runners',
+        description: 'Morning running squad',
+        focusArea: 'Running & Cardio',
+        initialMemberIds: [peer.id],
+      );
+
+      expect(habitService.teams.length, equals(1));
+      expect(team.memberIds.contains(peer.id), isTrue);
+      expect(team.memberIds.contains(habitService.activeUserId), isTrue);
+
+      // Post note to team
+      habitService.postCustomTeamCheckIn(
+        teamId: team.id,
+        habitTitle: 'Morning 5k',
+        category: HabitCategory.run,
+        note: 'Paced 5km at sunrise!',
+      );
+
+      expect(habitService.teamCheckIns.length, equals(1));
+      final note = habitService.teamCheckIns.first;
+
+      // Toggle high five
+      habitService.toggleHighFive(note.id);
+      final updatedNote = habitService.teamCheckIns.first;
+      expect(updatedNote.highFives.contains(habitService.currentUser.name), isTrue);
+    });
+
+    test('8. Reset all habit data leaves habits, check-ins, and teams clean', () async {
+      habitService.addHabit(
+        title: 'Evening Walk',
+        category: HabitCategory.walk,
+        stackingRoutine: 'After dinner',
+      );
+      expect(habitService.activeHabits.isNotEmpty, isTrue);
+
       await habitService.resetAllData();
-      expect(habitService.activePersonaId, equals('persona_ananya'));
-      expect(habitService.currentProfile.name, equals('Ananya V.'));
+      expect(habitService.activeHabits.isEmpty, isTrue);
+      expect(habitService.currentCheckIns.isEmpty, isTrue);
+      expect(habitService.teams.isEmpty, isTrue);
+      expect(habitService.challenges.isEmpty, isTrue);
     });
   });
 }

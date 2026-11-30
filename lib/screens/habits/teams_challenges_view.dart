@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../models/habit_models.dart';
+import '../../models/user_model.dart';
 import '../../services/habit_service.dart';
 import '../../theme/app_theme.dart';
 
@@ -108,7 +109,7 @@ class _TeamsChallengesViewState extends State<TeamsChallengesView>
                     CircleAvatar(
                       backgroundColor: const Color(0xFFDCFCE7),
                       child: Text(
-                        service.currentProfile.avatarInitials,
+                        service.currentUser.avatarInitials,
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
@@ -119,7 +120,7 @@ class _TeamsChallengesViewState extends State<TeamsChallengesView>
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'Share a milestone, photo, or encouragement with your teams...',
+                        'Share a milestone or encouragement with your team...',
                         style: TextStyle(
                           fontSize: 13,
                           color: Colors.grey.shade600,
@@ -150,13 +151,42 @@ class _TeamsChallengesViewState extends State<TeamsChallengesView>
 
               // Stream of Check-Ins
               if (checkIns.isEmpty) ...[
-                const Padding(
-                  padding: EdgeInsets.all(40),
-                  child: Center(
-                    child: Text(
-                      'No team check-ins yet. Be the first to share your progress!',
-                      style: TextStyle(color: AppTheme.textMuted),
-                    ),
+                Container(
+                  padding: const EdgeInsets.all(36),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppTheme.borderLight),
+                  ),
+                  child: Column(
+                    children: [
+                      const Icon(Icons.forum_outlined,
+                          size: 42, color: Color(0xFF94A3B8)),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'No Team Activity Yet',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: AppTheme.primaryNavy,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Check in your daily habits or post a note to inspire your squad!',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 13, color: AppTheme.textMuted),
+                      ),
+                      const SizedBox(height: 16),
+                      FilledButton.icon(
+                        onPressed: _showPostCheckInDialog,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: const Color(0xFF16A34A),
+                        ),
+                        icon: const Icon(Icons.add_comment_rounded, size: 16),
+                        label: const Text('Post First Note'),
+                      ),
+                    ],
                   ),
                 ),
               ] else ...[
@@ -171,7 +201,7 @@ class _TeamsChallengesViewState extends State<TeamsChallengesView>
 
   Widget _buildCheckInFeedCard(TeamCheckIn ci, HabitService service) {
     final bool hasHighFived =
-        ci.highFives.contains(service.currentProfile.name);
+        ci.highFives.contains(service.currentUser.name);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -191,7 +221,6 @@ class _TeamsChallengesViewState extends State<TeamsChallengesView>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header: Avatar, Name, Time, Category
           Row(
             children: [
               CircleAvatar(
@@ -257,7 +286,6 @@ class _TeamsChallengesViewState extends State<TeamsChallengesView>
           ),
           const SizedBox(height: 10),
 
-          // Habit Title & Note
           Text(
             ci.habitTitle,
             style: const TextStyle(
@@ -279,7 +307,6 @@ class _TeamsChallengesViewState extends State<TeamsChallengesView>
           ],
           const SizedBox(height: 12),
 
-          // Encouragement / High-Five Button
           Row(
             children: [
               InkWell(
@@ -357,28 +384,30 @@ class _TeamsChallengesViewState extends State<TeamsChallengesView>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Top Action Row
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Accountability Teams',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: AppTheme.primaryNavy,
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Accountability Teams',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: AppTheme.primaryNavy,
+                          ),
                         ),
-                      ),
-                      Text(
-                        'Share quiet daily progress with trusted peers.',
-                        style: TextStyle(
-                            fontSize: 12, color: AppTheme.textMuted),
-                      ),
-                    ],
+                        Text(
+                          'Share quiet daily progress with trusted peers.',
+                          style: TextStyle(
+                              fontSize: 12, color: AppTheme.textMuted),
+                        ),
+                      ],
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   Row(
                     children: [
                       OutlinedButton.icon(
@@ -413,8 +442,48 @@ class _TeamsChallengesViewState extends State<TeamsChallengesView>
               ),
               const SizedBox(height: 20),
 
-              // Team Cards
-              ...teams.map((t) => _buildTeamCard(t, service)),
+              if (teams.isEmpty) ...[
+                Container(
+                  padding: const EdgeInsets.all(40),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppTheme.borderLight),
+                  ),
+                  child: Column(
+                    children: [
+                      const Icon(Icons.groups_outlined,
+                          size: 48, color: Color(0xFF16A34A)),
+                      const SizedBox(height: 14),
+                      const Text(
+                        'No Teams Created Yet',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: AppTheme.primaryNavy,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Form an accountability team with friends, family, or colleagues.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 13, color: AppTheme.textMuted),
+                      ),
+                      const SizedBox(height: 18),
+                      FilledButton.icon(
+                        onPressed: _showCreateTeamDialog,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: const Color(0xFF16A34A),
+                        ),
+                        icon: const Icon(Icons.group_add_rounded, size: 16),
+                        label: const Text('Create Your First Team'),
+                      ),
+                    ],
+                  ),
+                ),
+              ] else ...[
+                ...teams.map((t) => _buildTeamCard(t, service)),
+              ],
             ],
           ),
         ),
@@ -423,8 +492,7 @@ class _TeamsChallengesViewState extends State<TeamsChallengesView>
   }
 
   Widget _buildTeamCard(Team team, HabitService service) {
-    final bool isMember =
-        team.memberIds.contains(service.activePersonaId);
+    final bool isMember = team.memberIds.contains(service.activeUserId);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
@@ -484,7 +552,6 @@ class _TeamsChallengesViewState extends State<TeamsChallengesView>
                   ],
                 ),
               ),
-              // Member status pill
               if (isMember) ...[
                 Container(
                   padding:
@@ -531,7 +598,6 @@ class _TeamsChallengesViewState extends State<TeamsChallengesView>
           ),
           const SizedBox(height: 14),
 
-          // Invite Code & Share
           Row(
             children: [
               Container(
@@ -584,28 +650,31 @@ class _TeamsChallengesViewState extends State<TeamsChallengesView>
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Shared Habit Challenges',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: AppTheme.primaryNavy,
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Shared Habit Challenges',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: AppTheme.primaryNavy,
+                          ),
                         ),
-                      ),
-                      Text(
-                        'Set an inspiring target and work towards it together.',
-                        style: TextStyle(
-                            fontSize: 12, color: AppTheme.textMuted),
-                      ),
-                    ],
+                        Text(
+                          'Group challenges with registered platform members.',
+                          style: TextStyle(
+                              fontSize: 12, color: AppTheme.textMuted),
+                        ),
+                      ],
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   FilledButton.icon(
                     onPressed: _showCreateChallengeDialog,
                     icon: const Icon(Icons.add_task_rounded, size: 16),
-                    label: const Text('New Challenge'),
+                    label: const Text('Create Group Challenge'),
                     style: FilledButton.styleFrom(
                       backgroundColor: const Color(0xFF16A34A),
                       padding: const EdgeInsets.symmetric(
@@ -619,8 +688,48 @@ class _TeamsChallengesViewState extends State<TeamsChallengesView>
               ),
               const SizedBox(height: 20),
 
-              // Challenges List
-              ...challenges.map((ch) => _buildChallengeCard(ch, service)),
+              if (challenges.isEmpty) ...[
+                Container(
+                  padding: const EdgeInsets.all(40),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppTheme.borderLight),
+                  ),
+                  child: Column(
+                    children: [
+                      const Icon(Icons.military_tech_outlined,
+                          size: 48, color: Color(0xFF16A34A)),
+                      const SizedBox(height: 14),
+                      const Text(
+                        'No Group Challenges Yet',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: AppTheme.primaryNavy,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Create a 30-day challenge and select registered platform users to participate together!',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 13, color: AppTheme.textMuted),
+                      ),
+                      const SizedBox(height: 18),
+                      FilledButton.icon(
+                        onPressed: _showCreateChallengeDialog,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: const Color(0xFF16A34A),
+                        ),
+                        icon: const Icon(Icons.add_task_rounded, size: 16),
+                        label: const Text('Create First Challenge'),
+                      ),
+                    ],
+                  ),
+                ),
+              ] else ...[
+                ...challenges.map((ch) => _buildChallengeCard(ch, service)),
+              ],
             ],
           ),
         ),
@@ -630,10 +739,11 @@ class _TeamsChallengesViewState extends State<TeamsChallengesView>
 
   Widget _buildChallengeCard(HabitChallenge ch, HabitService service) {
     final bool isParticipant =
-        ch.participantIds.contains(service.activePersonaId);
+        ch.participantIds.contains(service.activeUserId);
     final double myProgress =
-        ch.participantProgress[service.activePersonaId] ?? 0.0;
+        ch.participantProgress[service.activeUserId] ?? 0.0;
     final double progressPct = (myProgress / ch.targetMetric).clamp(0.0, 1.0);
+    final allPlatformUsers = service.authService?.allUsers ?? [];
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -653,7 +763,6 @@ class _TeamsChallengesViewState extends State<TeamsChallengesView>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header: Category, Title, Join
           Row(
             children: [
               Container(
@@ -693,7 +802,7 @@ class _TeamsChallengesViewState extends State<TeamsChallengesView>
                 OutlinedButton.icon(
                   onPressed: () => _showLogChallengeProgressDialog(ch),
                   icon: const Icon(Icons.add_rounded, size: 16),
-                  label: const Text('+ Log'),
+                  label: const Text('+ Log Progress'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: const Color(0xFF16A34A),
                     side: const BorderSide(color: Color(0xFF16A34A)),
@@ -722,18 +831,19 @@ class _TeamsChallengesViewState extends State<TeamsChallengesView>
           ),
           const SizedBox(height: 10),
 
-          // Description
-          Text(
-            ch.description,
-            style: const TextStyle(
-              fontSize: 13,
-              color: Color(0xFF475569),
-              height: 1.35,
+          if (ch.description.isNotEmpty) ...[
+            Text(
+              ch.description,
+              style: const TextStyle(
+                fontSize: 13,
+                color: Color(0xFF475569),
+                height: 1.35,
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
+            const SizedBox(height: 16),
+          ],
 
-          // My Personal Progress Bar
+          // Active User Progress Bar
           if (isParticipant) ...[
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -771,7 +881,7 @@ class _TeamsChallengesViewState extends State<TeamsChallengesView>
             const SizedBox(height: 16),
           ],
 
-          // Leaderboard / Peer Progress
+          // Leaderboard of Real Platform Participants
           const Text(
             'PARTICIPANT LEADERBOARD',
             style: TextStyle(
@@ -786,49 +896,55 @@ class _TeamsChallengesViewState extends State<TeamsChallengesView>
             spacing: 12,
             runSpacing: 8,
             children: ch.participantIds.map((pId) {
-              final profile = service.allPersonas.firstWhere(
-                (p) => p.id == pId,
-                orElse: () => HabitUserProfile(
+              final user = allPlatformUsers.firstWhere(
+                (u) => u.id == pId,
+                orElse: () => AppUser(
                   id: pId,
-                  name: 'Peer',
+                  name: pId == service.activeUserId ? service.currentUser.name : 'Member',
                   email: '',
-                  bio: '',
-                  myWhy: '',
-                  avatarInitials: 'P',
-                  joinedAt: DateTime.now(),
+                  avatarInitials: pId == service.activeUserId ? service.currentUser.avatarInitials : 'M',
+                  registeredAt: DateTime.now(),
                 ),
               );
               final progress = ch.participantProgress[pId] ?? 0.0;
               final pct =
                   ((progress / ch.targetMetric) * 100).round().clamp(0, 100);
 
+              final bool isMe = pId == service.activeUserId;
+
               return Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
+                  color: isMe ? const Color(0xFFF0FDF4) : const Color(0xFFF8FAFC),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppTheme.borderLight),
+                  border: Border.all(
+                    color: isMe ? const Color(0xFFBBF7D0) : AppTheme.borderLight,
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     CircleAvatar(
                       radius: 10,
-                      backgroundColor: const Color(0xFFE2E8F0),
+                      backgroundColor:
+                          isMe ? const Color(0xFF16A34A) : const Color(0xFFE2E8F0),
                       child: Text(
-                        profile.avatarInitials,
-                        style: const TextStyle(
-                            fontSize: 9, fontWeight: FontWeight.w700),
+                        user.avatarInitials,
+                        style: TextStyle(
+                          fontSize: 9,
+                          fontWeight: FontWeight.w700,
+                          color: isMe ? Colors.white : AppTheme.textDark,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      '${profile.name}: $progress ${ch.metricUnit} ($pct%)',
-                      style: const TextStyle(
+                      '${user.name}${isMe ? ' (You)' : ''}: ${progress.toStringAsFixed(1)} ${ch.metricUnit} ($pct%)',
+                      style: TextStyle(
                         fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.textDark,
+                        fontWeight: isMe ? FontWeight.w800 : FontWeight.w600,
+                        color: isMe ? const Color(0xFF15803D) : AppTheme.textDark,
                       ),
                     ),
                   ],
@@ -844,8 +960,459 @@ class _TeamsChallengesViewState extends State<TeamsChallengesView>
   // ---------------------------------------------------------------------------
   // Dialogs
   // ---------------------------------------------------------------------------
+  void _showCreateChallengeDialog() {
+    final titleCtrl = TextEditingController();
+    final descCtrl = TextEditingController();
+    final metricCtrl = TextEditingController(text: '30');
+    final unitCtrl = TextEditingController(text: 'Days');
+    HabitCategory selectedCategory = HabitCategory.yoga;
+
+    final allPlatformUsers = widget.habitService.authService?.allUsers ?? [];
+    final activeId = widget.habitService.activeUserId;
+
+    // Track selected participant IDs (active user pre-selected)
+    final selectedParticipants = <String>{activeId};
+
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: const Row(
+            children: [
+              Icon(Icons.military_tech_rounded, color: Color(0xFF16A34A)),
+              SizedBox(width: 8),
+              Text('Create Group Challenge',
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+            ],
+          ),
+          content: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Challenge Title:',
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: titleCtrl,
+                    decoration: InputDecoration(
+                      hintText: 'e.g. 30-Day Yoga Streak, 100km Run/Walk',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 10),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  const Text('Category:',
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: HabitCategory.values.map((cat) {
+                      final isSel = selectedCategory == cat;
+                      return ChoiceChip(
+                        selected: isSel,
+                        label: Text(cat.title, style: const TextStyle(fontSize: 11)),
+                        selectedColor: cat.color,
+                        labelStyle: TextStyle(
+                          color: isSel ? Colors.white : AppTheme.textDark,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        onSelected: (val) {
+                          if (val) {
+                            setDialogState(() {
+                              selectedCategory = cat;
+                              unitCtrl.text = cat.defaultUnit;
+                            });
+                          }
+                        },
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 12),
+
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Target Metric:',
+                                style: TextStyle(
+                                    fontSize: 12, fontWeight: FontWeight.w700)),
+                            const SizedBox(height: 6),
+                            TextField(
+                              controller: metricCtrl,
+                              keyboardType: TextInputType.number,
+                              decoration: InputDecoration(
+                                hintText: '30',
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 10),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Unit:',
+                                style: TextStyle(
+                                    fontSize: 12, fontWeight: FontWeight.w700)),
+                            const SizedBox(height: 6),
+                            TextField(
+                              controller: unitCtrl,
+                              decoration: InputDecoration(
+                                hintText: 'Days / km / pages',
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 10),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+
+                  const Text('Description:',
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: descCtrl,
+                    decoration: InputDecoration(
+                      hintText: 'Purpose and rules of this challenge...',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 10),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Platform Users Selection Section
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'INVITE PLATFORM USERS',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          color: AppTheme.textMuted,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
+                      Text(
+                        '${selectedParticipants.length} selected',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF16A34A),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+
+                  if (allPlatformUsers.isEmpty) ...[
+                    const Text('No other registered users yet.',
+                        style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
+                  ] else ...[
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF8FAFC),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: AppTheme.borderLight),
+                      ),
+                      child: Column(
+                        children: allPlatformUsers.map((user) {
+                          final isMe = user.id == activeId;
+                          final isChecked =
+                              selectedParticipants.contains(user.id);
+
+                          return CheckboxListTile(
+                            value: isChecked,
+                            onChanged: isMe
+                                ? null // creator must stay included
+                                : (bool? val) {
+                                    setDialogState(() {
+                                      if (val == true) {
+                                        selectedParticipants.add(user.id);
+                                      } else {
+                                        selectedParticipants.remove(user.id);
+                                      }
+                                    });
+                                  },
+                            dense: true,
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(
+                              '${user.name}${isMe ? ' (You - Creator)' : ''}',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: isMe
+                                    ? FontWeight.w800
+                                    : FontWeight.w600,
+                              ),
+                            ),
+                            subtitle: Text(
+                              user.email,
+                              style: const TextStyle(
+                                  fontSize: 11, color: AppTheme.textMuted),
+                            ),
+                            secondary: CircleAvatar(
+                              radius: 12,
+                              backgroundColor: isChecked
+                                  ? const Color(0xFF16A34A)
+                                  : const Color(0xFFCBD5E1),
+                              child: Text(
+                                user.avatarInitials,
+                                style: const TextStyle(
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
+            FilledButton.icon(
+              onPressed: () {
+                final title = titleCtrl.text.trim();
+                if (title.isEmpty) return;
+
+                final target = double.tryParse(metricCtrl.text.trim()) ?? 30.0;
+                final unit = unitCtrl.text.trim().isNotEmpty
+                    ? unitCtrl.text.trim()
+                    : 'Days';
+
+                widget.habitService.createGroupChallenge(
+                  title: title,
+                  description: descCtrl.text.trim(),
+                  category: selectedCategory,
+                  targetMetric: target,
+                  metricUnit: unit,
+                  startDate: DateTime.now(),
+                  endDate: DateTime.now().add(const Duration(days: 30)),
+                  participantIds: selectedParticipants.toList(),
+                );
+                Navigator.pop(ctx);
+              },
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFF16A34A),
+              ),
+              icon: const Icon(Icons.check_rounded, size: 16),
+              label: const Text('Create Challenge'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showCreateTeamDialog() {
+    final nameCtrl = TextEditingController();
+    final descCtrl = TextEditingController();
+    String focusArea = 'All Habits';
+    final allPlatformUsers = widget.habitService.authService?.allUsers ?? [];
+    final activeId = widget.habitService.activeUserId;
+    final selectedMembers = <String>{activeId};
+
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          title: const Text('Create New Team',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Team Name:',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 6),
+                TextField(
+                  controller: nameCtrl,
+                  decoration: InputDecoration(
+                    hintText: 'e.g. 6AM Runners, Mindful Readers',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const Text('Description:',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 6),
+                TextField(
+                  controller: descCtrl,
+                  decoration: InputDecoration(
+                    hintText: 'Purpose of this accountability squad...',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'INVITE PLATFORM MEMBERS',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: AppTheme.textMuted,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                ...allPlatformUsers.map((user) {
+                  final isMe = user.id == activeId;
+                  final isChecked = selectedMembers.contains(user.id);
+                  return CheckboxListTile(
+                    value: isChecked,
+                    onChanged: isMe
+                        ? null
+                        : (val) {
+                            setDialogState(() {
+                              if (val == true) {
+                                selectedMembers.add(user.id);
+                              } else {
+                                selectedMembers.remove(user.id);
+                              }
+                            });
+                          },
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      '${user.name}${isMe ? ' (You)' : ''}',
+                      style: const TextStyle(fontSize: 13),
+                    ),
+                  );
+                }),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                if (nameCtrl.text.trim().isNotEmpty) {
+                  widget.habitService.createTeam(
+                    name: nameCtrl.text.trim(),
+                    description: descCtrl.text.trim(),
+                    focusArea: focusArea,
+                    initialMemberIds: selectedMembers.toList(),
+                  );
+                  Navigator.pop(ctx);
+                }
+              },
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFF16A34A),
+              ),
+              child: const Text('Create Team'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showJoinTeamDialog() {
+    final codeCtrl = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        title: const Text('Join Team by Code',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Enter the invite code shared by your team:',
+              style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: codeCtrl,
+              textCapitalization: TextCapitalization.characters,
+              decoration: InputDecoration(
+                hintText: 'e.g. SUNRISE25, ZENFIT',
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12, vertical: 10),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final ok =
+                  widget.habitService.joinTeamByCode(codeCtrl.text.trim());
+              Navigator.pop(ctx);
+              if (!ok) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Invalid invite code. Please check again.'),
+                  ),
+                );
+              }
+            },
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFF16A34A),
+            ),
+            child: const Text('Join'),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _showPostCheckInDialog() {
-    final habitCtrl = TextEditingController(text: 'Morning Routine');
+    final habitCtrl = TextEditingController();
     final noteCtrl = TextEditingController();
     HabitCategory selectedCategory = HabitCategory.run;
 
@@ -901,8 +1468,8 @@ class _TeamsChallengesViewState extends State<TeamsChallengesView>
             FilledButton(
               onPressed: () {
                 final myTeams = widget.habitService.teams
-                    .where((t) => t.memberIds
-                        .contains(widget.habitService.activePersonaId))
+                    .where((t) =>
+                        t.memberIds.contains(widget.habitService.activeUserId))
                     .toList();
                 final teamId =
                     myTeams.isNotEmpty ? myTeams.first.id : 'team_general';
@@ -911,7 +1478,7 @@ class _TeamsChallengesViewState extends State<TeamsChallengesView>
                   teamId: teamId,
                   habitTitle: habitCtrl.text.trim().isNotEmpty
                       ? habitCtrl.text.trim()
-                      : 'Habit Milestone',
+                      : 'Daily Consistency',
                   category: selectedCategory,
                   note: noteCtrl.text.trim(),
                 );
@@ -924,231 +1491,6 @@ class _TeamsChallengesViewState extends State<TeamsChallengesView>
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  void _showJoinTeamDialog() {
-    final codeCtrl = TextEditingController();
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: const Text('Join Team by Code',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Enter the 6-8 digit invite code shared by your team:',
-              style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: codeCtrl,
-              textCapitalization: TextCapitalization.characters,
-              decoration: InputDecoration(
-                hintText: 'e.g. SUNRISE25, ZENFIT',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 12, vertical: 10),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () {
-              final ok = widget.habitService
-                  .joinTeamByCode(codeCtrl.text.trim());
-              Navigator.pop(ctx);
-              if (!ok) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Invalid invite code. Please check again.'),
-                  ),
-                );
-              }
-            },
-            style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF16A34A),
-            ),
-            child: const Text('Join'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showCreateTeamDialog() {
-    final nameCtrl = TextEditingController();
-    final descCtrl = TextEditingController();
-    String focusArea = 'All Habits';
-
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: const Text('Create New Team',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Team Name:',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 6),
-              TextField(
-                controller: nameCtrl,
-                decoration: InputDecoration(
-                  hintText: 'e.g. 6AM Runners, Mindful Readers',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              const Text('Description:',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 6),
-              TextField(
-                controller: descCtrl,
-                decoration: InputDecoration(
-                  hintText: 'Purpose of this accountability squad...',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () {
-              if (nameCtrl.text.trim().isNotEmpty) {
-                widget.habitService.createTeam(
-                  name: nameCtrl.text.trim(),
-                  description: descCtrl.text.trim(),
-                  focusArea: focusArea,
-                );
-                Navigator.pop(ctx);
-              }
-            },
-            style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF16A34A),
-            ),
-            child: const Text('Create'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showCreateChallengeDialog() {
-    final titleCtrl = TextEditingController();
-    final descCtrl = TextEditingController();
-    final metricCtrl = TextEditingController(text: '30');
-    final unitCtrl = TextEditingController(text: 'Days');
-
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: const Text('Create New Challenge',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Challenge Title:',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 6),
-              TextField(
-                controller: titleCtrl,
-                decoration: InputDecoration(
-                  hintText: 'e.g. 30-Day Yoga Streak, 100km Walking',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              const Text('Target Metric & Unit:',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 6),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: metricCtrl,
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                        hintText: '30',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: TextField(
-                      controller: unitCtrl,
-                      decoration: InputDecoration(
-                        hintText: 'Days / km',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              const Text('Description:',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 6),
-              TextField(
-                controller: descCtrl,
-                decoration: InputDecoration(
-                  hintText: 'Short inspiring summary of the goal...',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-            },
-            style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF16A34A),
-            ),
-            child: const Text('Create'),
-          ),
-        ],
       ),
     );
   }
