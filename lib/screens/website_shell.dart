@@ -3,11 +3,13 @@ import '../controllers/fire_calculator_controller.dart';
 import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
 import 'auth_screen.dart';
+import 'habits/habits_main_screen.dart';
 import 'main_navigation_screen.dart';
 import 'patent_filing_screen.dart';
 
 enum WebsiteTab {
   fireCalculator,
+  habitTracker,
   financialPlanning,
   patentFiling,
   aboutUs,
@@ -28,6 +30,8 @@ extension WebsiteTabDetails on WebsiteTab {
     switch (this) {
       case WebsiteTab.fireCalculator:
         return 'FIRE Calculator';
+      case WebsiteTab.habitTracker:
+        return 'Good Habits';
       case WebsiteTab.financialPlanning:
         return 'Financial Planning';
       case WebsiteTab.patentFiling:
@@ -41,6 +45,8 @@ extension WebsiteTabDetails on WebsiteTab {
     switch (this) {
       case WebsiteTab.fireCalculator:
         return Icons.calculate_rounded;
+      case WebsiteTab.habitTracker:
+        return Icons.spa_rounded;
       case WebsiteTab.financialPlanning:
         return Icons.trending_up_rounded;
       case WebsiteTab.patentFiling:
@@ -54,6 +60,8 @@ extension WebsiteTabDetails on WebsiteTab {
     switch (this) {
       case WebsiteTab.fireCalculator:
         return 'Institutional financial independence and early retirement simulator for Indian HNIs and professionals.';
+      case WebsiteTab.habitTracker:
+        return 'Calm, distraction-free habit tracker and team accountability platform for running, walking, gym, yoga, reading, and custom routines.';
       case WebsiteTab.financialPlanning:
         return 'Comprehensive cashflow projections, multi-goal wealth allocation, estate planning, and tax optimization.';
       case WebsiteTab.patentFiling:
@@ -66,6 +74,7 @@ extension WebsiteTabDetails on WebsiteTab {
   List<String> get upcomingFeatures {
     switch (this) {
       case WebsiteTab.fireCalculator:
+      case WebsiteTab.habitTracker:
         return [];
       case WebsiteTab.financialPlanning:
         return [
@@ -109,8 +118,34 @@ class WebsiteShell extends StatefulWidget {
 class _WebsiteShellState extends State<WebsiteShell> {
   WebsiteTab _activeTab = WebsiteTab.fireCalculator;
 
+  @override
+  void initState() {
+    super.initState();
+    _checkInitialRoute();
+  }
+
+  void _checkInitialRoute() {
+    try {
+      final uri = Uri.base;
+      final host = uri.host.toLowerCase();
+      final path = uri.path.toLowerCase();
+      final fragment = uri.fragment.toLowerCase();
+      final queryParam = uri.queryParameters['tab']?.toLowerCase() ??
+          uri.queryParameters['module']?.toLowerCase() ??
+          '';
+
+      if (host.contains('goodhabits') ||
+          path.contains('habits') ||
+          fragment.contains('habits') ||
+          queryParam == 'habits' ||
+          queryParam == 'goodhabits') {
+        _activeTab = WebsiteTab.habitTracker;
+      }
+    } catch (_) {}
+  }
+
   void _onTabSelected(WebsiteTab tab) {
-    if (tab == WebsiteTab.fireCalculator) {
+    if (tab == WebsiteTab.fireCalculator || tab == WebsiteTab.habitTracker) {
       setState(() {
         _activeTab = tab;
       });
@@ -469,6 +504,11 @@ class _WebsiteShellState extends State<WebsiteShell> {
     switch (_activeTab) {
       case WebsiteTab.fireCalculator:
         return _buildFireCalculatorContent();
+      case WebsiteTab.habitTracker:
+        return HabitsMainScreen(
+          authService: widget.authService,
+          onNavigateToHome: () => _onTabSelected(WebsiteTab.fireCalculator),
+        );
       case WebsiteTab.patentFiling:
         return PatentFilingScreen(
           onNavigateToCalculator: () => _onTabSelected(WebsiteTab.fireCalculator),
