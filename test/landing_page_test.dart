@@ -91,6 +91,12 @@ void main() {
           find.textContaining('© 2026 aananya.in'),
           findsOneWidget,
         );
+        expect(
+          find.text(
+            'Disclaimer: This is my study project while I am graduating in Data Science.',
+          ),
+          findsOneWidget,
+        );
 
         // 6. Structural guardrails: SelectionArea & maxWidth: 1160 containers
         expect(find.byType(SelectionArea), findsOneWidget);

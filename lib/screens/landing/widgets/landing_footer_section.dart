@@ -187,6 +187,24 @@ class LandingFooterSection extends StatelessWidget {
                     ),
                   ],
                 ),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: LandingTokens.surface,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: LandingTokens.border, width: 1),
+                  ),
+                  child: Text(
+                    'Disclaimer: This is my study project while I am graduating in Data Science.',
+                    style: LandingTokens.bodyMedium(
+                      color: LandingTokens.slateMuted,
+                    ).copyWith(fontSize: 12.5),
+                  ),
+                ),
               ],
             ),
           ),
