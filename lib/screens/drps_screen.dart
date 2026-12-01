@@ -162,7 +162,7 @@ class _DrpsScreenState extends State<DrpsScreen> {
                 Row(
                   children: [
                     const Text(
-                      'DRPS READINESS SCORECARD',
+                      'DESI RETIREMENT SCORECARD',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w900,
@@ -223,7 +223,7 @@ class _DrpsScreenState extends State<DrpsScreen> {
                       onPressed: () {
                         final csv = widget.controller.exportScenarioCsv();
                         _showDataDialog(
-                          title: 'Exported FIRE & DRPS CSV',
+                          title: 'Exported FIRE & Desi Retirement CSV',
                           content: csv,
                           isJson: false,
                         );
@@ -342,7 +342,7 @@ class _DrpsScreenState extends State<DrpsScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Import FIRE & DRPS Scenario',
+        title: const Text('Import FIRE & Desi Retirement Scenario',
             style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
         content: SizedBox(
           width: 550,

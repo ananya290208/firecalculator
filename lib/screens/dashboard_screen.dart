@@ -1383,7 +1383,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 if (widget.onNavigateToDrps != null)
                   ActionChip(
                     avatar: const Icon(Icons.speed_rounded, size: 16, color: Color(0xFF0F766E)),
-                    label: const Text('DRPS Readiness Score'),
+                    label: const Text('Desi Retirement Score'),
                     onPressed: widget.onNavigateToDrps,
                   ),
               ],

@@ -92,7 +92,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       case 8:
         return 'Insurance & Risk Stack';
       case 9:
-        return 'DRPS Readiness Scorecard';
+        return 'Desi Retirement';
       default:
         return 'Module';
     }
@@ -170,7 +170,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             _buildLockedFeatureBullet('10-Year Multi-Horizon Trajectory Matrix'),
             _buildLockedFeatureBullet('Scenario Comparison Engine (Save up to 5 Models)'),
             _buildLockedFeatureBullet('Insurance Protection Stack (Life, Health, Critical Illness)'),
-            _buildLockedFeatureBullet('DRPS Readiness Scorecard (100-Point Desi Audit)'),
+            _buildLockedFeatureBullet('Desi Retirement Scorecard (100-Point Audit)'),
             const SizedBox(height: 14),
             Container(
               padding: const EdgeInsets.all(10),
@@ -414,7 +414,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                       selectedIcon: isDemo
                           ? const Icon(Icons.lock_rounded, color: Colors.grey)
                           : const Icon(Icons.speed_rounded),
-                      label: isDemo ? 'DRPS Score 🔒' : 'DRPS Score',
+                      label: isDemo ? 'Desi Ret. 🔒' : 'Desi Ret.',
                     ),
                   ],
                 ),
@@ -611,7 +611,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                             ? const Icon(Icons.lock_rounded, color: Colors.grey)
                             : const Icon(Icons.speed_rounded),
                         label: Text(
-                          isDemo ? 'DRPS Readiness 🔒' : 'DRPS Readiness',
+                          isDemo ? 'Desi Retirement 🔒' : 'Desi Retirement',
                           style: isDemo ? const TextStyle(color: Colors.grey) : null,
                         ),
                       ),

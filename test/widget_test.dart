@@ -384,15 +384,15 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    // Verify DRPS Readiness destination in NavigationRail
-    expect(find.text('DRPS Readiness'), findsOneWidget);
+    // Verify Desi Retirement destination in NavigationRail
+    expect(find.text('Desi Retirement'), findsOneWidget);
 
-    // Tap DRPS Readiness tab
-    await tester.tap(find.text('DRPS Readiness'), warnIfMissed: false);
+    // Tap Desi Retirement tab
+    await tester.tap(find.text('Desi Retirement'), warnIfMissed: false);
     await tester.pumpAndSettle();
 
-    // Verify DRPS Screen elements
-    expect(find.text('DRPS READINESS SCORECARD'), findsOneWidget);
+    // Verify Desi Retirement Screen elements
+    expect(find.text('DESI RETIREMENT SCORECARD'), findsOneWidget);
     expect(find.text('100-POINT AUDIT'), findsOneWidget);
     expect(find.text('Preparedness Score'), findsOneWidget);
     expect(find.text('Top Actions to Reach 90+'), findsOneWidget);

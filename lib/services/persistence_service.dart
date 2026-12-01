@@ -161,7 +161,7 @@ class PersistenceService {
     buffer.writeln(
         '25x Surplus / Deficit,₹${state.fireResults.surplus25x.toStringAsFixed(0)},INR');
     buffer.writeln('');
-    buffer.writeln('DRPS 100-POINT AUDIT,SCORE,MAX');
+    buffer.writeln('DESI RETIREMENT 100-POINT AUDIT,SCORE,MAX');
     buffer.writeln(
         'Pillar 1: Net Unencumbered Corpus & SWR,${state.drpsResults.pillar1Score},30');
     buffer.writeln(

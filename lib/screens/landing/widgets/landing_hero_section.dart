@@ -105,7 +105,7 @@ class LandingHeroSection extends StatelessWidget {
 
         // Subcopy (1.6 line height)
         Text(
-          'aananya.in brings together Indian FIRE corpus modeling, holistic Desi Retirement Preparedness (DRPS), and calm daily habit execution—so decade-long wealth targets translate cleanly into today’s routine.',
+          'aananya.in brings together Indian FIRE corpus modeling, holistic Desi Retirement readiness, and calm daily habit execution—so decade-long wealth targets translate cleanly into today’s routine.',
           style: LandingTokens.bodyLarge(
             fontSize: isMobile ? 15.5 : 17.0,
             color: LandingTokens.slateSecondary,
@@ -221,7 +221,7 @@ class LandingHeroSection extends StatelessWidget {
             ),
             _HeroMetaItem(
               icon: Icons.shield_outlined,
-              text: '6-Pillar DRPS Framework',
+              text: '6-Pillar Desi Retirement',
             ),
             _HeroMetaItem(
               icon: Icons.lock_outline_rounded,
@@ -502,7 +502,7 @@ class LandingHeroPreviewCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'DRPS · Resilient Tier',
+                          'Resilient Tier',
                           style: LandingTokens.labelMedium(
                             color: LandingTokens.slateInk,
                             fontWeight: FontWeight.w700,

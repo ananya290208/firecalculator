@@ -55,7 +55,7 @@ class LandingPillarsSection extends StatelessWidget {
       badgeLabel: '02 · INDIAN REALITIES',
       metricPill: '100-Pt Audit',
       icon: Icons.verified_user_outlined,
-      title: 'Desi Retirement (DRPS)',
+      title: 'Desi Retirement',
       description:
           'Evaluate holistic retirement readiness tailored to Indian household realities—accounting for withdrawal sustainability, liquidity buffers, healthcare defense, family obligations, longevity, and estate hygiene.',
       highlights: const [
@@ -63,7 +63,7 @@ class LandingPillarsSection extends StatelessWidget {
         'Base + super top-up healthcare & senior parent risk ring-fencing',
         'Net unencumbered corpus after family goals & debt PV',
       ],
-      ctaLabel: 'Run DRPS Scorecard',
+      ctaLabel: 'Explore Desi Retirement',
       isFullWidthButton: isMobile,
       onPressed: onOpenDrpsScorecard,
     );

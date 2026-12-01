@@ -69,8 +69,9 @@ void main() {
 
         // 3. Three Flagship Pillars
         expect(find.text('THREE FLAGSHIP PILLARS'), findsOneWidget);
-        expect(find.text('Desi Retirement (DRPS)'), findsOneWidget);
-        expect(find.text('Run DRPS Scorecard'), findsOneWidget);
+        expect(find.text('Desi Retirement'), findsAtLeastNWidgets(2));
+        expect(find.text('Explore Desi Retirement'), findsOneWidget);
+        expect(find.textContaining('DRPS'), findsNothing);
 
         // 4. How It Works (3-Step Flow)
         expect(find.text('HOW IT WORKS'), findsOneWidget);
@@ -140,7 +141,7 @@ void main() {
           find.byKey(const ValueKey('landing_mobile_menu_button')),
           findsOneWidget,
         );
-        expect(find.text('Desi Retirement (DRPS)'), findsOneWidget);
+        expect(find.text('Desi Retirement'), findsAtLeastNWidgets(1));
         expect(find.text('Set your horizon & baseline'), findsOneWidget);
       },
     );
@@ -216,14 +217,14 @@ void main() {
         // Default landing page visible
         expect(find.byType(LandingPageScreen), findsOneWidget);
 
-        // 1. Navigate directly to DRPS Scorecard from pillar CTA
-        final drpsBtn = find.text('Run DRPS Scorecard');
+        // 1. Navigate directly to Desi Retirement Scorecard from pillar CTA
+        final drpsBtn = find.text('Explore Desi Retirement');
         await tester.ensureVisible(drpsBtn);
         await tester.pumpAndSettle();
         await tester.tap(drpsBtn);
         await tester.pumpAndSettle();
 
-        expect(find.text('DRPS READINESS SCORECARD'), findsOneWidget);
+        expect(find.text('DESI RETIREMENT SCORECARD'), findsOneWidget);
 
         // 2. Return to Home landing page via dedicated Landing Page button
         await tester.tap(find.byKey(const ValueKey('back_to_landing_button')));
@@ -282,7 +283,7 @@ void main() {
 
         expect(find.byType(LandingPageScreen), findsOneWidget);
         expect(find.byType(IntrinsicHeight), findsNothing);
-        expect(find.text('Desi Retirement (DRPS)'), findsOneWidget);
+        expect(find.text('Desi Retirement'), findsAtLeastNWidgets(1));
         expect(
           find.text('Track steady progress without clutter'),
           findsOneWidget,

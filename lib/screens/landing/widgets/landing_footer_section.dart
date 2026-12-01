@@ -215,7 +215,7 @@ class LandingFooterSection extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Text(
-          'Run your Indian FIRE numbers, check your 100-point DRPS score, or step into a calm habit session—all in one place.',
+          'Run your Indian FIRE numbers, check your 100-point Desi Retirement score, or step into a calm habit session—all in one place.',
           style: LandingTokens.bodyLarge(
             color: const Color(0xFFCBD5E1),
             fontSize: 15.5,

@@ -65,7 +65,7 @@ class DrpsMiniBadge extends StatelessWidget {
                 Row(
                   children: [
                     const Text(
-                      'DRPS READINESS',
+                      'DESI RETIREMENT',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
