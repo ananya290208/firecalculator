@@ -238,6 +238,30 @@ class _HabitsMainScreenState extends State<HabitsMainScreen> {
           const SizedBox(width: 8),
         ],
 
+        // Cloud Sync Refresh Button (visible when signed in via Supabase)
+        if (_habitService.isCloudActive) ...[
+          IconButton(
+            tooltip: 'Sync across devices',
+            onPressed: _habitService.isSyncing
+                ? null
+                : () => _habitService.syncFromCloud(),
+            icon: _habitService.isSyncing
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Color(0xFF16A34A),
+                    ),
+                  )
+                : const Icon(
+                    Icons.sync_rounded,
+                    size: 20,
+                    color: Color(0xFF16A34A),
+                  ),
+          ),
+        ],
+
         // Persona Pill Button
         Padding(
           padding: const EdgeInsets.only(right: 12),

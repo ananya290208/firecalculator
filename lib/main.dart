@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'config/supabase_config.dart';
 import 'controllers/fire_calculator_controller.dart';
 import 'screens/website_shell.dart';
 import 'services/auth_service.dart';
+import 'services/fire_cloud_sync_service.dart';
 import 'services/history_service.dart';
 import 'theme/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await SupabaseConfig.initialize();
+
   final historyService = HistoryService();
   await historyService.loadHistory();
 
@@ -17,6 +21,12 @@ void main() async {
   final controller = FireCalculatorController(
     historyService: historyService,
     autoRecordInitial: historyService.combinations.isEmpty,
+  );
+
+  // Keeps private FIRE & Desi Retirement scenarios synced across devices when signed in
+  FireCloudSyncService(
+    authService: authService,
+    controller: controller,
   );
 
   runApp(ProviderScope(

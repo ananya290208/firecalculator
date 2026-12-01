@@ -605,10 +605,7 @@ class _WebsiteShellState extends State<WebsiteShell> {
       case WebsiteTab.fireCalculator:
         return _buildFireCalculatorContent();
       case WebsiteTab.habitTracker:
-        return HabitsMainScreen(
-          authService: widget.authService,
-          onNavigateToHome: () => _onTabSelected(WebsiteTab.home),
-        );
+        return _buildHabitTrackerContent();
       case WebsiteTab.patentFiling:
         return PatentFilingScreen(
           onNavigateToCalculator: () => _onTabSelected(WebsiteTab.fireCalculator),
@@ -617,6 +614,32 @@ class _WebsiteShellState extends State<WebsiteShell> {
       case WebsiteTab.aboutUs:
         return _buildUnderConstructionContent(_activeTab);
     }
+  }
+
+  Widget _buildHabitTrackerContent() {
+    final effectiveAuth = widget.authService;
+    if (effectiveAuth != null && effectiveAuth.isCloudMode) {
+      return ListenableBuilder(
+        listenable: effectiveAuth,
+        builder: (context, _) {
+          if (effectiveAuth.isLoggedIn || effectiveAuth.isDemoMode) {
+            return HabitsMainScreen(
+              authService: effectiveAuth,
+              onNavigateToHome: () => _onTabSelected(WebsiteTab.home),
+            );
+          }
+          return AuthScreen(
+            authService: effectiveAuth,
+            onBackToLanding: () => _onTabSelected(WebsiteTab.home),
+          );
+        },
+      );
+    }
+
+    return HabitsMainScreen(
+      authService: effectiveAuth,
+      onNavigateToHome: () => _onTabSelected(WebsiteTab.home),
+    );
   }
 
   Widget _buildFireCalculatorContent() {

@@ -89,9 +89,11 @@ class _HabitProfileViewState extends State<HabitProfileView> {
                                   border: Border.all(
                                       color: const Color(0xFFBBF7D0)),
                                 ),
-                                child: const Text(
-                                  'Active User',
-                                  style: TextStyle(
+                                child: Text(
+                                  auth?.isCloudAuthenticated == true
+                                      ? 'Cloud Synced'
+                                      : 'Active User',
+                                  style: const TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.w700,
                                     color: Color(0xFF15803D),
@@ -239,20 +241,39 @@ class _HabitProfileViewState extends State<HabitProfileView> {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        FilledButton.icon(
-                          onPressed: _showAddUserDialog,
-                          style: FilledButton.styleFrom(
-                            backgroundColor: const Color(0xFF16A34A),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 8),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
+                        if (auth?.isCloudAuthenticated == true)
+                          OutlinedButton.icon(
+                            onPressed: () async {
+                              await service.syncFromCloud();
+                            },
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: const Color(0xFF16A34A),
+                              side: const BorderSide(color: Color(0xFFBBF7D0)),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 8),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
                             ),
+                            icon: const Icon(Icons.sync_rounded, size: 16),
+                            label: const Text('Sync Peers',
+                                style: TextStyle(fontSize: 12)),
+                          )
+                        else
+                          FilledButton.icon(
+                            onPressed: _showAddUserDialog,
+                            style: FilledButton.styleFrom(
+                              backgroundColor: const Color(0xFF16A34A),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 8),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            icon: const Icon(Icons.person_add_rounded, size: 16),
+                            label: const Text('Add Member',
+                                style: TextStyle(fontSize: 12)),
                           ),
-                          icon: const Icon(Icons.person_add_rounded, size: 16),
-                          label: const Text('Add Member',
-                              style: TextStyle(fontSize: 12)),
-                        ),
                       ],
                     ),
                     const SizedBox(height: 14),
@@ -350,6 +371,23 @@ class _HabitProfileViewState extends State<HabitProfileView> {
                                     ],
                                   ),
                                 ),
+                              ] else if (auth?.isCloudAuthenticated == true) ...[
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF1F5F9),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: const Text(
+                                    'Member',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppTheme.textMuted,
+                                    ),
+                                  ),
+                                ),
                               ] else ...[
                                 OutlinedButton(
                                   onPressed: () {
@@ -397,7 +435,9 @@ class _HabitProfileViewState extends State<HabitProfileView> {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    Row(
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 10,
                       children: [
                         OutlinedButton.icon(
                           onPressed: () {
@@ -415,7 +455,22 @@ class _HabitProfileViewState extends State<HabitProfileView> {
                             ),
                           ),
                         ),
-                        const SizedBox(width: 12),
+                        if (auth?.isLoggedIn == true)
+                          OutlinedButton.icon(
+                            onPressed: () async {
+                              await auth!.logout();
+                            },
+                            icon: const Icon(Icons.logout_rounded, size: 16),
+                            label: const Text('Sign Out'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppTheme.primaryNavy,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 14, vertical: 10),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                          ),
                         TextButton.icon(
                           onPressed: () => _showResetConfirmDialog(service),
                           icon: const Icon(Icons.restart_alt_rounded,

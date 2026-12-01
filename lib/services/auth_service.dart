@@ -1,11 +1,17 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../config/supabase_config.dart';
 import '../models/user_model.dart';
 
-/// Full-fledged authentication and unified user management service.
-/// Serves as the single source of truth for user identity across both
-/// the FIRE Calculator and the Good Habits platform (including group challenges).
+/// Unified multi-device authentication and user management service.
+///
+/// Uses Supabase Auth + PostgreSQL `public.profiles` when initialized so
+/// accounts work simultaneously across Web, Android, iOS, and Windows Desktop,
+/// and all registered members are discoverable for multi-user Habit Challenges.
+/// Falls back cleanly to local `SharedPreferences` storage in offline/test environments.
 class AuthService extends ChangeNotifier {
   static const String _keyIsLoggedIn = 'auth_is_logged_in';
   static const String _keyIsRegistered = 'auth_is_registered';
@@ -16,7 +22,7 @@ class AuthService extends ChangeNotifier {
   static const String _keyUsersList = 'auth_registered_users_list_v2';
   static const String _keyLegacyUsersList = 'auth_registered_users_list';
 
-  // Master / Admin Authorized Credentials
+  // Master / Admin Authorized Credentials (local fallback / reference)
   static const String webAuthorizedEmail = 'sachin.virmalwar@gmail.com';
   static const String webAuthorizedPassword = 'Incredible@08';
   static const String webAuthorizedName = 'Sachin Virmalwar';
@@ -35,6 +41,7 @@ class AuthService extends ChangeNotifier {
 
   List<AppUser> _allUsers = [];
   AppUser? _currentUser;
+  StreamSubscription<AuthState>? _authSub;
 
   bool get isLoggedIn => _isLoggedIn;
   bool get isRegistered => _isRegistered;
@@ -43,12 +50,19 @@ class AuthService extends ChangeNotifier {
   String get userName => _currentUser?.name ?? _userName;
   String get userEmail => _currentUser?.email ?? _userEmail;
 
+  /// True when Supabase cloud backend is configured and active.
+  bool get isCloudMode => SupabaseConfig.client != null;
+
+  /// True when currently signed in with a real cloud Supabase session.
+  bool get isCloudAuthenticated =>
+      SupabaseConfig.client?.auth.currentUser != null && !_isDemoMode;
+
   List<AppUser> get allUsers => List.unmodifiable(_allUsers);
   AppUser? get currentUser => _currentUser;
   String get currentUserId =>
       _currentUser?.id ?? (_isDemoMode ? 'demo_user' : 'guest_user');
 
-  /// Activates demo mode for unregistered/exploring users
+  /// Activates demo mode for unregistered/exploring users.
   void enterDemoMode() {
     _isDemoMode = true;
     _currentUser = AppUser(
@@ -63,7 +77,7 @@ class AuthService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Exits demo mode and returns to login / register screen
+  /// Exits demo mode and returns to login / register screen.
   void exitDemoMode() {
     _isDemoMode = false;
     _currentUser = null;
@@ -78,7 +92,13 @@ class AuthService extends ChangeNotifier {
     _userName = prefs.getString(_keyUserName) ?? '';
     _userEmail = prefs.getString(_keyUserEmail) ?? '';
 
-    // Load registered users from v2 or legacy
+    final supabase = SupabaseConfig.client;
+    if (supabase != null) {
+      await _initCloudSession(supabase, prefs);
+      return;
+    }
+
+    // Local / offline / test fallback
     final usersJson = prefs.getStringList(_keyUsersList) ??
         prefs.getStringList(_keyLegacyUsersList) ??
         [];
@@ -93,13 +113,11 @@ class AuthService extends ChangeNotifier {
 
     _allUsers = loadedUsers;
 
-    // Seed master users into directory if empty so user management has initial users ready
     if (_allUsers.isEmpty) {
       _seedDefaultDirectoryUsers();
       await _saveUsersList(prefs);
     }
 
-    // Restore active session
     if (_isRegistered && storedLoggedIn && _rememberMe && _userEmail.isNotEmpty) {
       _isLoggedIn = true;
       final matchIdx = _allUsers.indexWhere(
@@ -125,6 +143,144 @@ class AuthService extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> _initCloudSession(
+    SupabaseClient supabase,
+    SharedPreferences prefs,
+  ) async {
+    _authSub?.cancel();
+    _authSub = supabase.auth.onAuthStateChange.listen((data) async {
+      final event = data.event;
+      final session = data.session;
+      if (event == AuthChangeEvent.signedOut || session == null) {
+        if (!_isDemoMode) {
+          _isLoggedIn = false;
+          _currentUser = null;
+          notifyListeners();
+        }
+      } else if (event == AuthChangeEvent.signedIn ||
+          event == AuthChangeEvent.tokenRefreshed) {
+        await _hydrateCloudUser(supabase, session.user, prefs);
+      }
+    });
+
+    final currentSession = supabase.auth.currentSession;
+    if (currentSession != null) {
+      await _hydrateCloudUser(supabase, currentSession.user, prefs);
+    } else {
+      _isLoggedIn = false;
+      _currentUser = null;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _hydrateCloudUser(
+    SupabaseClient supabase,
+    User authUser,
+    SharedPreferences prefs,
+  ) async {
+    final email = (authUser.email ?? '').toLowerCase();
+    final meta = authUser.userMetadata ?? {};
+    final fallbackName = (meta['name'] as String?)?.trim().isNotEmpty == true
+        ? (meta['name'] as String).trim()
+        : (email.contains('@') ? email.split('@').first : 'Member');
+
+    AppUser resolvedUser = AppUser(
+      id: authUser.id,
+      name: fallbackName,
+      email: email,
+      bio: (meta['bio'] as String?)?.trim() ??
+          'Living with intention and building daily consistency.',
+      myWhy: (meta['my_why'] as String?)?.trim() ??
+          'Showing up every day compounds into remarkable achievements.',
+      avatarInitials: AppUser.computeInitials(fallbackName),
+      registeredAt:
+          DateTime.tryParse(authUser.createdAt) ?? DateTime.now(),
+    );
+
+    try {
+      final existing = await supabase
+          .from('profiles')
+          .select()
+          .eq('id', authUser.id)
+          .maybeSingle();
+
+      if (existing != null) {
+        resolvedUser = _profileRowToAppUser(existing);
+      } else {
+        await supabase.from('profiles').upsert({
+          'id': resolvedUser.id,
+          'name': resolvedUser.name,
+          'email': resolvedUser.email,
+          'bio': resolvedUser.bio,
+          'my_why': resolvedUser.myWhy,
+          'avatar_initials': resolvedUser.avatarInitials,
+        });
+      }
+    } catch (e) {
+      debugPrint('Cloud profile hydrate warning: $e');
+    }
+
+    _currentUser = resolvedUser;
+    _userName = resolvedUser.name;
+    _userEmail = resolvedUser.email;
+    _isLoggedIn = true;
+    _isRegistered = true;
+    _isDemoMode = false;
+
+    await prefs.setString(_keyUserName, resolvedUser.name);
+    await prefs.setString(_keyUserEmail, resolvedUser.email);
+    await prefs.setBool(_keyIsRegistered, true);
+    await prefs.setBool(_keyIsLoggedIn, true);
+
+    await refreshDirectory();
+    notifyListeners();
+  }
+
+  AppUser _profileRowToAppUser(Map<String, dynamic> row) {
+    final name = (row['name'] as String?)?.trim() ?? 'Member';
+    return AppUser(
+      id: row['id'] as String,
+      name: name,
+      email: (row['email'] as String?) ?? '',
+      bio: (row['bio'] as String?) ?? '',
+      myWhy: (row['my_why'] as String?) ?? '',
+      avatarInitials: (row['avatar_initials'] as String?)?.isNotEmpty == true
+          ? row['avatar_initials'] as String
+          : AppUser.computeInitials(name),
+      registeredAt:
+          DateTime.tryParse(row['created_at'] as String? ?? '') ??
+              DateTime.now(),
+    );
+  }
+
+  /// Refreshes the shared platform user directory from Supabase `public.profiles`.
+  Future<void> refreshDirectory() async {
+    final supabase = SupabaseConfig.client;
+    if (supabase == null || supabase.auth.currentUser == null) return;
+
+    try {
+      final rows = await supabase
+          .from('profiles')
+          .select()
+          .order('name', ascending: true);
+
+      final loaded = <AppUser>[];
+      for (final item in rows) {
+        loaded.add(_profileRowToAppUser(Map<String, dynamic>.from(item)));
+      }
+
+      if (_currentUser != null &&
+          !loaded.any((u) => u.id == _currentUser!.id)) {
+        loaded.insert(0, _currentUser!);
+      }
+
+      _allUsers = loaded;
+      notifyListeners();
+    } catch (e) {
+      debugPrint('refreshDirectory warning: $e');
+    }
+  }
+
   void _seedDefaultDirectoryUsers() {
     _allUsers.addAll([
       AppUser(
@@ -140,15 +296,15 @@ class AuthService extends ChangeNotifier {
         id: AppUser.generateId(demoEmail),
         name: demoName,
         email: demoEmail,
-        bio: 'Runner, Reader, and Continuous Learner',
-        myWhy: 'Small atomic habits compound into extraordinary life-long results.',
+        bio: 'Marathon runner & disciplined investor',
+        myWhy: 'Consistent small daily efforts create extraordinary results.',
         avatarInitials: 'AV',
-        registeredAt: DateTime(2025, 1, 15),
+        registeredAt: DateTime(2025, 1, 2),
       ),
     ]);
   }
 
-  /// Full-fledged user registration
+  /// Register a new unified user (works across Web, iOS, Android, and Desktop when cloud is active).
   Future<String?> register({
     required String name,
     required String email,
@@ -166,7 +322,9 @@ class AuthService extends ChangeNotifier {
     if (cleanName.length < 2) {
       return 'Name must be at least 2 characters.';
     }
-    if (cleanEmail.isEmpty || !cleanEmail.contains('@') || !cleanEmail.contains('.')) {
+    if (cleanEmail.isEmpty ||
+        !cleanEmail.contains('@') ||
+        !cleanEmail.contains('.')) {
       return 'Please enter a valid email address.';
     }
     if (password.length < 6) {
@@ -174,7 +332,67 @@ class AuthService extends ChangeNotifier {
     }
 
     final prefs = await SharedPreferences.getInstance();
+    final effectiveBio = bio?.trim().isNotEmpty == true
+        ? bio!.trim()
+        : 'Living with intention and building daily consistency.';
+    final effectiveMyWhy = myWhy?.trim().isNotEmpty == true
+        ? myWhy!.trim()
+        : 'Showing up every day compounds into remarkable achievements.';
 
+    final supabase = SupabaseConfig.client;
+    if (supabase != null) {
+      try {
+        final response = await supabase.auth.signUp(
+          email: cleanEmail,
+          password: password,
+          data: {
+            'name': cleanName,
+            'bio': effectiveBio,
+            'my_why': effectiveMyWhy,
+          },
+        );
+
+        final authUser = response.user;
+        if (authUser == null) {
+          return 'Unable to create account right now. Please try again.';
+        }
+
+        // If Supabase returns an active session (email confirmation disabled), sign in immediately
+        if (response.session != null) {
+          try {
+            await supabase.from('profiles').upsert({
+              'id': authUser.id,
+              'name': cleanName,
+              'email': cleanEmail,
+              'bio': effectiveBio,
+              'my_why': effectiveMyWhy,
+              'avatar_initials': AppUser.computeInitials(cleanName),
+            });
+          } catch (e) {
+            debugPrint('Profile upsert after signup warning: $e');
+          }
+
+          _rememberMe = rememberMe;
+          await prefs.setBool(_keyRememberMe, rememberMe);
+          await _hydrateCloudUser(supabase, authUser, prefs);
+          return null;
+        }
+
+        // Email confirmation is enabled in Supabase project settings
+        return 'Account created! Please check $cleanEmail to confirm your email, then sign in.';
+      } on AuthException catch (e) {
+        final msg = e.message.toLowerCase();
+        if (msg.contains('already registered') ||
+            msg.contains('already exists')) {
+          return 'An account with this email already exists. Please sign in instead.';
+        }
+        return e.message;
+      } catch (e) {
+        return 'Could not connect to cloud auth. Please check your internet connection.';
+      }
+    }
+
+    // Local / offline / test fallback
     final alreadyExists = _allUsers.any(
       (u) => u.email.toLowerCase() == cleanEmail,
     );
@@ -186,8 +404,8 @@ class AuthService extends ChangeNotifier {
       id: AppUser.generateId(cleanEmail),
       name: cleanName,
       email: cleanEmail,
-      bio: bio?.trim() ?? 'Living with intention and building daily consistency.',
-      myWhy: myWhy?.trim() ?? 'Showing up every day compounds into remarkable achievements.',
+      bio: effectiveBio,
+      myWhy: effectiveMyWhy,
       avatarInitials: AppUser.computeInitials(cleanName),
       registeredAt: DateTime.now(),
     );
@@ -195,7 +413,6 @@ class AuthService extends ChangeNotifier {
     _allUsers.add(newUser);
     await _saveUsersList(prefs);
 
-    // Save active registered user credentials
     await prefs.setString(_keyUserName, cleanName);
     await prefs.setString(_keyUserEmail, cleanEmail);
     await prefs.setString(_keyUserPassword, password);
@@ -211,10 +428,10 @@ class AuthService extends ChangeNotifier {
     _isLoggedIn = true;
     _isDemoMode = false;
     notifyListeners();
-    return null; // success
+    return null;
   }
 
-  /// Create a directory member (for adding peers to group challenges)
+  /// Create a local directory member (offline/local testing; in cloud mode real peers sign up via Supabase Auth).
   Future<AppUser> createDirectoryMember({
     required String name,
     required String email,
@@ -248,8 +465,13 @@ class AuthService extends ChangeNotifier {
     return newUser;
   }
 
-  /// Switch active logged-in user to another user in the directory
+  /// Switch active logged-in user (used in offline/local directory testing).
   Future<void> switchActiveUser(String userId) async {
+    if (isCloudAuthenticated) {
+      // In cloud mode, account switching requires signing in with that account's credentials.
+      return;
+    }
+
     final idx = _allUsers.indexWhere((u) => u.id == userId);
     if (idx != -1) {
       _currentUser = _allUsers[idx];
@@ -266,7 +488,7 @@ class AuthService extends ChangeNotifier {
     }
   }
 
-  /// Update active user's profile details
+  /// Update active user's profile details (syncs to Supabase `public.profiles` when cloud-authenticated).
   Future<void> updateCurrentUserProfile({
     String? name,
     String? bio,
@@ -292,10 +514,28 @@ class AuthService extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_keyUserName, updated.name);
     await _saveUsersList(prefs);
+
+    final supabase = SupabaseConfig.client;
+    if (supabase != null && supabase.auth.currentUser != null && !_isDemoMode) {
+      try {
+        await supabase.from('profiles').upsert({
+          'id': supabase.auth.currentUser!.id,
+          'name': updated.name,
+          'email': updated.email,
+          'bio': updated.bio,
+          'my_why': updated.myWhy,
+          'avatar_initials': updated.avatarInitials,
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+        });
+      } catch (e) {
+        debugPrint('Cloud profile update warning: $e');
+      }
+    }
+
     notifyListeners();
   }
 
-  /// Sign in using registered email/username and password
+  /// Sign in using email and password (multi-device Supabase Auth when cloud is active).
   Future<String?> login({
     required String email,
     required String password,
@@ -303,16 +543,49 @@ class AuthService extends ChangeNotifier {
   }) async {
     final cleanEmail = email.trim().toLowerCase();
     if (cleanEmail.isEmpty) {
-      return 'Please enter your email address or username.';
+      return 'Please enter your email address.';
     }
     if (password.isEmpty) {
       return 'Please enter your password.';
     }
 
     final prefs = await SharedPreferences.getInstance();
+    final supabase = SupabaseConfig.client;
 
-    // Check master admin credentials
-    if (cleanEmail == webAuthorizedEmail.toLowerCase() && password == webAuthorizedPassword) {
+    if (supabase != null) {
+      final resolvedEmail = cleanEmail == 'ananya' ? demoEmail : cleanEmail;
+      try {
+        final response = await supabase.auth.signInWithPassword(
+          email: resolvedEmail,
+          password: password,
+        );
+
+        final authUser = response.user;
+        if (authUser == null) {
+          return 'Unable to sign in. Please verify your email and password.';
+        }
+
+        _rememberMe = rememberMe;
+        await prefs.setBool(_keyRememberMe, rememberMe);
+        await _hydrateCloudUser(supabase, authUser, prefs);
+        return null;
+      } on AuthException catch (e) {
+        final msg = e.message.toLowerCase();
+        if (msg.contains('invalid login credentials')) {
+          return 'Incorrect email or password. If you are new, please create an account.';
+        }
+        if (msg.contains('email not confirmed')) {
+          return 'Please verify your email address from the confirmation link in your inbox first.';
+        }
+        return e.message;
+      } catch (e) {
+        return 'Could not connect to cloud authentication. Please check your internet connection.';
+      }
+    }
+
+    // Local / offline / test fallback
+    if (cleanEmail == webAuthorizedEmail.toLowerCase() &&
+        password == webAuthorizedPassword) {
       return _completeLogin(
         prefs: prefs,
         email: webAuthorizedEmail,
@@ -322,8 +595,8 @@ class AuthService extends ChangeNotifier {
       );
     }
 
-    // Check demo credentials
-    if ((cleanEmail == 'ananya' || cleanEmail == demoEmail) && password == demoPassword) {
+    if ((cleanEmail == 'ananya' || cleanEmail == demoEmail) &&
+        password == demoPassword) {
       return _completeLogin(
         prefs: prefs,
         email: demoEmail,
@@ -333,7 +606,6 @@ class AuthService extends ChangeNotifier {
       );
     }
 
-    // Check stored user password in prefs
     final storedEmail = (prefs.getString(_keyUserEmail) ?? '').toLowerCase();
     final storedPassword = prefs.getString(_keyUserPassword) ?? '';
     final storedName = prefs.getString(_keyUserName) ?? 'User';
@@ -352,10 +624,9 @@ class AuthService extends ChangeNotifier {
       }
     }
 
-    // Check in directory
-    final userIdx = _allUsers.indexWhere((u) => u.email.toLowerCase() == cleanEmail);
+    final userIdx =
+        _allUsers.indexWhere((u) => u.email.toLowerCase() == cleanEmail);
     if (userIdx != -1) {
-      // User exists in directory
       return _completeLogin(
         prefs: prefs,
         email: _allUsers[userIdx].email,
@@ -410,7 +681,7 @@ class AuthService extends ChangeNotifier {
     return null;
   }
 
-  /// Update rememberMe preference
+  /// Update rememberMe preference.
   Future<void> setRememberMe(bool value) async {
     _rememberMe = value;
     final prefs = await SharedPreferences.getInstance();
@@ -418,8 +689,17 @@ class AuthService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Log out from current session
+  /// Log out from current session (signs out of Supabase on this device).
   Future<void> logout() async {
+    final supabase = SupabaseConfig.client;
+    if (supabase != null) {
+      try {
+        await supabase.auth.signOut();
+      } catch (e) {
+        debugPrint('Supabase signOut warning: $e');
+      }
+    }
+
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_keyIsLoggedIn, false);
     _isLoggedIn = false;
@@ -431,5 +711,11 @@ class AuthService extends ChangeNotifier {
   Future<void> _saveUsersList(SharedPreferences prefs) async {
     final list = _allUsers.map((u) => jsonEncode(u.toMap())).toList();
     await prefs.setStringList(_keyUsersList, list);
+  }
+
+  @override
+  void dispose() {
+    _authSub?.cancel();
+    super.dispose();
   }
 }
