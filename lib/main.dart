@@ -30,11 +30,13 @@ void main() async {
 class FireCalculatorApp extends StatelessWidget {
   final FireCalculatorController controller;
   final AuthService? authService;
+  final WebsiteTab? initialTab;
 
   const FireCalculatorApp({
     super.key,
     required this.controller,
     this.authService,
+    this.initialTab,
   });
 
   @override
@@ -42,7 +44,7 @@ class FireCalculatorApp extends StatelessWidget {
     final effectiveAuth = authService;
 
     return MaterialApp(
-      title: "Ananya's",
+      title: 'aananya.in — Personal Independence & Daily Execution',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
@@ -61,6 +63,7 @@ class FireCalculatorApp extends StatelessWidget {
       home: WebsiteShell(
         controller: controller,
         authService: effectiveAuth,
+        initialTab: initialTab,
       ),
     );
   }

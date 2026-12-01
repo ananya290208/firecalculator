@@ -6,8 +6,13 @@ import '../widgets/exit_dialog.dart';
 
 class AuthScreen extends StatefulWidget {
   final AuthService authService;
+  final VoidCallback? onBackToLanding;
 
-  const AuthScreen({super.key, required this.authService});
+  const AuthScreen({
+    super.key,
+    required this.authService,
+    this.onBackToLanding,
+  });
 
   @override
   State<AuthScreen> createState() => _AuthScreenState();
@@ -163,6 +168,25 @@ class _AuthScreenState extends State<AuthScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (widget.onBackToLanding != null) ...[
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          onPressed: widget.onBackToLanding,
+                          icon: const Icon(Icons.arrow_back_rounded, size: 16),
+                          label: const Text(
+                            'Back to aananya.in',
+                            style: TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppTheme.primaryNavy,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 6),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
                     _buildMobileHero(context),
                     const SizedBox(height: 18),
                     _buildAuthCard(context),
@@ -190,6 +214,21 @@ class _AuthScreenState extends State<AuthScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (widget.onBackToLanding != null) ...[
+          TextButton.icon(
+            onPressed: widget.onBackToLanding,
+            icon: const Icon(Icons.arrow_back_rounded, size: 16),
+            label: const Text(
+              'Back to aananya.in',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+            style: TextButton.styleFrom(
+              foregroundColor: AppTheme.primaryNavy,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
         // Top Brand Header & Cross-Platform Availability Pills
         _buildTopHeader(),
         const SizedBox(height: 20),

@@ -19,11 +19,13 @@ import 'swp_sip_screen.dart';
 class MainNavigationScreen extends StatefulWidget {
   final FireCalculatorController controller;
   final AuthService? authService;
+  final int initialIndex;
 
   const MainNavigationScreen({
     super.key,
     required this.controller,
     this.authService,
+    this.initialIndex = 0,
   });
 
   @override
@@ -40,6 +42,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     super.initState();
     if (widget.authService?.isDemoMode == true) {
       _currentIndex = 1; // Default to Calculator in Demo mode
+    } else {
+      _currentIndex = widget.initialIndex;
     }
   }
 
@@ -48,6 +52,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     super.didUpdateWidget(oldWidget);
     if (widget.authService?.isDemoMode == true && _currentIndex != 1) {
       _currentIndex = 1;
+    } else if (oldWidget.initialIndex != widget.initialIndex && !isDemo) {
+      _currentIndex = widget.initialIndex;
     }
   }
 

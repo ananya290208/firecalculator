@@ -135,53 +135,65 @@ class _HabitsMainScreenState extends State<HabitsMainScreen> {
       elevation: 0,
       scrolledUnderElevation: 1,
       titleSpacing: 16,
-      title: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF0FDF4),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFDCFCE7)),
-            ),
-            child: const Icon(
-              Icons.spa_rounded,
-              color: Color(0xFF16A34A),
-              size: 18,
-            ),
-          ),
-          const SizedBox(width: 8),
-          const Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'goodhabits',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w900,
-                      color: AppTheme.primaryNavy,
-                      letterSpacing: -0.2,
-                    ),
-                  ),
-                  SizedBox(width: 5),
-                  Text(
-                    '• aananya.in',
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF16A34A),
-                    ),
-                  ),
-                ],
+      title: InkWell(
+        onTap: widget.onNavigateToHome,
+        borderRadius: BorderRadius.circular(8),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (widget.onNavigateToHome != null) ...[
+              const Icon(
+                Icons.arrow_back_rounded,
+                size: 18,
+                color: AppTheme.primaryNavy,
+              ),
+              const SizedBox(width: 8),
+            ],
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF0FDF4),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: const Color(0xFFDCFCE7)),
+              ),
+              child: const Icon(
+                Icons.spa_rounded,
+                color: Color(0xFF16A34A),
+                size: 18,
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: 8),
+            const Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'goodhabits',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                        color: AppTheme.primaryNavy,
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                    SizedBox(width: 5),
+                    Text(
+                      '• aananya.in',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF16A34A),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
       actions: [
         if (isDesktop) ...[

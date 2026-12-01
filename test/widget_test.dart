@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fire_calculator/controllers/fire_calculator_controller.dart';
 import 'package:fire_calculator/main.dart';
 import 'package:fire_calculator/models/physical_assets_models.dart';
+import 'package:fire_calculator/screens/website_shell.dart';
 import 'package:fire_calculator/services/auth_service.dart';
 import 'package:fire_calculator/services/history_service.dart';
 import 'package:fire_calculator/widgets/exit_dialog.dart';
@@ -17,7 +18,10 @@ void main() {
     await historyService.loadHistory();
     final controller = FireCalculatorController(historyService: historyService);
 
-    await tester.pumpWidget(FireCalculatorApp(controller: controller));
+    await tester.pumpWidget(FireCalculatorApp(
+      controller: controller,
+      initialTab: WebsiteTab.fireCalculator,
+    ));
     await tester.pumpAndSettle();
 
     // Verify Executive Dashboard elements
@@ -48,7 +52,10 @@ void main() {
       remainingEmiMonths: 84,
     );
 
-    await tester.pumpWidget(FireCalculatorApp(controller: controller));
+    await tester.pumpWidget(FireCalculatorApp(
+      controller: controller,
+      initialTab: WebsiteTab.fireCalculator,
+    ));
     await tester.pumpAndSettle();
 
     // Navigate to Calculator tab to inspect calculator screen impact
@@ -95,7 +102,10 @@ void main() {
       ),
     ));
 
-    await tester.pumpWidget(FireCalculatorApp(controller: controller));
+    await tester.pumpWidget(FireCalculatorApp(
+      controller: controller,
+      initialTab: WebsiteTab.fireCalculator,
+    ));
     await tester.pumpAndSettle();
 
     expect(find.text('Greenfield Land Plot'), findsOneWidget);
@@ -118,7 +128,10 @@ void main() {
     await historyService.loadHistory();
     final controller = FireCalculatorController(historyService: historyService);
 
-    await tester.pumpWidget(FireCalculatorApp(controller: controller));
+    await tester.pumpWidget(FireCalculatorApp(
+      controller: controller,
+      initialTab: WebsiteTab.fireCalculator,
+    ));
     await tester.pumpAndSettle();
 
     // Verify milestone section header is displayed
@@ -150,7 +163,10 @@ void main() {
     await historyService.loadHistory();
     final controller = FireCalculatorController(historyService: historyService);
 
-    await tester.pumpWidget(FireCalculatorApp(controller: controller));
+    await tester.pumpWidget(FireCalculatorApp(
+      controller: controller,
+      initialTab: WebsiteTab.fireCalculator,
+    ));
     await tester.pumpAndSettle();
 
     // Tap on Milestones & Life Events tab in left navigation rail
@@ -207,6 +223,7 @@ void main() {
     await tester.pumpWidget(FireCalculatorApp(
       controller: controller,
       authService: authService,
+      initialTab: WebsiteTab.fireCalculator,
     ));
     await tester.pumpAndSettle();
 
@@ -263,7 +280,10 @@ void main() {
     await historyService.loadHistory();
     final controller = FireCalculatorController(historyService: historyService);
 
-    await tester.pumpWidget(FireCalculatorApp(controller: controller));
+    await tester.pumpWidget(FireCalculatorApp(
+      controller: controller,
+      initialTab: WebsiteTab.fireCalculator,
+    ));
     await tester.pumpAndSettle();
 
     // Verify top banner elements
@@ -321,7 +341,10 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() => tester.view.resetPhysicalSize());
 
-    await tester.pumpWidget(FireCalculatorApp(controller: controller));
+    await tester.pumpWidget(FireCalculatorApp(
+      controller: controller,
+      initialTab: WebsiteTab.fireCalculator,
+    ));
     await tester.pumpAndSettle();
 
     // Verify Insurance & Risk is available in NavigationRail
@@ -355,7 +378,10 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() => tester.view.resetPhysicalSize());
 
-    await tester.pumpWidget(FireCalculatorApp(controller: controller));
+    await tester.pumpWidget(FireCalculatorApp(
+      controller: controller,
+      initialTab: WebsiteTab.fireCalculator,
+    ));
     await tester.pumpAndSettle();
 
     // Verify DRPS Readiness destination in NavigationRail

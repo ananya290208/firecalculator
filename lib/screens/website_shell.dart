@@ -1,13 +1,16 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../controllers/fire_calculator_controller.dart';
 import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
 import 'auth_screen.dart';
 import 'habits/habits_main_screen.dart';
+import 'landing/landing_page_screen.dart';
 import 'main_navigation_screen.dart';
 import 'patent_filing_screen.dart';
 
 enum WebsiteTab {
+  home,
   fireCalculator,
   habitTracker,
   financialPlanning,
@@ -19,8 +22,9 @@ extension WebsiteTabDetails on WebsiteTab {
   /// Whether this tab is visible in the top banner navigation
   bool get isVisible {
     switch (this) {
+      case WebsiteTab.home:
       case WebsiteTab.patentFiling:
-        return false; // Made invisible for now per user request
+        return false; // Home is accessed via the dedicated Landing Page button & brand mark
       default:
         return true;
     }
@@ -28,6 +32,8 @@ extension WebsiteTabDetails on WebsiteTab {
 
   String get title {
     switch (this) {
+      case WebsiteTab.home:
+        return 'Home';
       case WebsiteTab.fireCalculator:
         return 'FIRE Calculator';
       case WebsiteTab.habitTracker:
@@ -43,6 +49,8 @@ extension WebsiteTabDetails on WebsiteTab {
 
   IconData get icon {
     switch (this) {
+      case WebsiteTab.home:
+        return Icons.home_outlined;
       case WebsiteTab.fireCalculator:
         return Icons.calculate_rounded;
       case WebsiteTab.habitTracker:
@@ -58,6 +66,8 @@ extension WebsiteTabDetails on WebsiteTab {
 
   String get description {
     switch (this) {
+      case WebsiteTab.home:
+        return 'aananya.in personal independence, Desi retirement readiness, and daily habit execution platform.';
       case WebsiteTab.fireCalculator:
         return 'Institutional financial independence and early retirement simulator for Indian HNIs and professionals.';
       case WebsiteTab.habitTracker:
@@ -73,6 +83,7 @@ extension WebsiteTabDetails on WebsiteTab {
 
   List<String> get upcomingFeatures {
     switch (this) {
+      case WebsiteTab.home:
       case WebsiteTab.fireCalculator:
       case WebsiteTab.habitTracker:
         return [];
@@ -104,11 +115,13 @@ extension WebsiteTabDetails on WebsiteTab {
 class WebsiteShell extends StatefulWidget {
   final FireCalculatorController controller;
   final AuthService? authService;
+  final WebsiteTab? initialTab;
 
   const WebsiteShell({
     super.key,
     required this.controller,
     this.authService,
+    this.initialTab,
   });
 
   @override
@@ -116,15 +129,20 @@ class WebsiteShell extends StatefulWidget {
 }
 
 class _WebsiteShellState extends State<WebsiteShell> {
-  WebsiteTab _activeTab = WebsiteTab.fireCalculator;
+  late WebsiteTab _activeTab;
+  int _fireInitialTabIndex = 0;
 
   @override
   void initState() {
     super.initState();
-    _checkInitialRoute();
+    _activeTab = widget.initialTab ?? WebsiteTab.home;
+    if (widget.initialTab == null) {
+      _checkInitialRoute();
+    }
   }
 
   void _checkInitialRoute() {
+    if (!kIsWeb) return;
     try {
       final uri = Uri.base;
       final host = uri.host.toLowerCase();
@@ -142,13 +160,36 @@ class _WebsiteShellState extends State<WebsiteShell> {
           queryParam == 'goodhabits' ||
           queryParam == 'goodhabit') {
         _activeTab = WebsiteTab.habitTracker;
+      } else if (path.contains('drps') ||
+          fragment.contains('drps') ||
+          queryParam == 'drps') {
+        _activeTab = WebsiteTab.fireCalculator;
+        _fireInitialTabIndex = 9;
+      } else if (path.contains('fire') ||
+          path.contains('calculator') ||
+          queryParam == 'fire' ||
+          queryParam == 'calculator') {
+        _activeTab = WebsiteTab.fireCalculator;
+        _fireInitialTabIndex = 0;
       }
     } catch (_) {}
   }
 
+  void _openFireModule({int initialIndex = 0}) {
+    setState(() {
+      _fireInitialTabIndex = initialIndex;
+      _activeTab = WebsiteTab.fireCalculator;
+    });
+  }
+
   void _onTabSelected(WebsiteTab tab) {
-    if (tab == WebsiteTab.fireCalculator || tab == WebsiteTab.habitTracker) {
+    if (tab == WebsiteTab.home ||
+        tab == WebsiteTab.fireCalculator ||
+        tab == WebsiteTab.habitTracker) {
       setState(() {
+        if (tab == WebsiteTab.fireCalculator) {
+          _fireInitialTabIndex = 0;
+        }
         _activeTab = tab;
       });
       return;
@@ -311,6 +352,15 @@ class _WebsiteShellState extends State<WebsiteShell> {
 
   @override
   Widget build(BuildContext context) {
+    // Dedicated editorial landing page renders with its own sticky top bar
+    if (_activeTab == WebsiteTab.home) {
+      return LandingPageScreen(
+        onOpenFireTracker: () => _openFireModule(initialIndex: 0),
+        onOpenDrpsScorecard: () => _openFireModule(initialIndex: 9),
+        onOpenHabitTracker: () => _onTabSelected(WebsiteTab.habitTracker),
+      );
+    }
+
     return Scaffold(
       backgroundColor: AppTheme.bgLight,
       body: SafeArea(
@@ -370,6 +420,8 @@ class _WebsiteShellState extends State<WebsiteShell> {
               ),
             ),
           ),
+          const SizedBox(width: 12),
+          _buildBackToLandingButton(),
         ],
       ),
     );
@@ -384,7 +436,18 @@ class _WebsiteShellState extends State<WebsiteShell> {
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
           child: Row(
             children: [
-              _buildBrandHeader(),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: _buildBrandHeader(),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              _buildBackToLandingButton(compact: true),
             ],
           ),
         ),
@@ -403,9 +466,38 @@ class _WebsiteShellState extends State<WebsiteShell> {
     );
   }
 
+  Widget _buildBackToLandingButton({bool compact = false}) {
+    return OutlinedButton.icon(
+      key: const ValueKey('back_to_landing_button'),
+      onPressed: () => _onTabSelected(WebsiteTab.home),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: Colors.white,
+        backgroundColor: const Color(0xFF1E293B),
+        side: const BorderSide(color: Color(0xFF334155), width: 1),
+        minimumSize: Size(0, compact ? 36 : 36),
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? 10 : 12,
+          vertical: 6,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+        ),
+      ),
+      icon: const Icon(Icons.arrow_back_rounded, size: 15),
+      label: const Text(
+        'Home',
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: Colors.white,
+        ),
+      ),
+    );
+  }
+
   Widget _buildBrandHeader() {
     return InkWell(
-      onTap: () => _onTabSelected(WebsiteTab.fireCalculator),
+      onTap: () => _onTabSelected(WebsiteTab.home),
       borderRadius: BorderRadius.circular(6),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
@@ -470,7 +562,7 @@ class _WebsiteShellState extends State<WebsiteShell> {
       onTap: () => _onTabSelected(tab),
       borderRadius: BorderRadius.circular(6),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
@@ -504,12 +596,18 @@ class _WebsiteShellState extends State<WebsiteShell> {
 
   Widget _buildActiveTabContent() {
     switch (_activeTab) {
+      case WebsiteTab.home:
+        return LandingPageScreen(
+          onOpenFireTracker: () => _openFireModule(initialIndex: 0),
+          onOpenDrpsScorecard: () => _openFireModule(initialIndex: 9),
+          onOpenHabitTracker: () => _onTabSelected(WebsiteTab.habitTracker),
+        );
       case WebsiteTab.fireCalculator:
         return _buildFireCalculatorContent();
       case WebsiteTab.habitTracker:
         return HabitsMainScreen(
           authService: widget.authService,
-          onNavigateToHome: () => _onTabSelected(WebsiteTab.fireCalculator),
+          onNavigateToHome: () => _onTabSelected(WebsiteTab.home),
         );
       case WebsiteTab.patentFiling:
         return PatentFilingScreen(
@@ -532,13 +630,20 @@ class _WebsiteShellState extends State<WebsiteShell> {
               ? MainNavigationScreen(
                   controller: widget.controller,
                   authService: effectiveAuth,
+                  initialIndex: _fireInitialTabIndex,
                 )
-              : AuthScreen(authService: effectiveAuth);
+              : AuthScreen(
+                  authService: effectiveAuth,
+                  onBackToLanding: () => _onTabSelected(WebsiteTab.home),
+                );
         },
       );
     }
 
-    return MainNavigationScreen(controller: widget.controller);
+    return MainNavigationScreen(
+      controller: widget.controller,
+      initialIndex: _fireInitialTabIndex,
+    );
   }
 
   Widget _buildUnderConstructionContent(WebsiteTab tab) {
