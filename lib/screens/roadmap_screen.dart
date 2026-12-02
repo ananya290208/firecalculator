@@ -297,13 +297,6 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
                                     height: 1,
                                   ),
                                   const SizedBox(height: 22),
-                                  _buildInsuranceSection(roadmap, isMobile),
-                                  const SizedBox(height: 24),
-                                  const Divider(
-                                    color: LandingTokens.border,
-                                    height: 1,
-                                  ),
-                                  const SizedBox(height: 22),
                                   _buildDesiAuditAndCashflow(roadmap, isMobile),
                                   const SizedBox(height: 24),
                                   const Divider(
@@ -312,6 +305,13 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
                                   ),
                                   const SizedBox(height: 22),
                                   _buildPhasedRoadmap(roadmap, isMobile),
+                                  const SizedBox(height: 24),
+                                  const Divider(
+                                    color: LandingTokens.border,
+                                    height: 1,
+                                  ),
+                                  const SizedBox(height: 22),
+                                  _buildInsuranceSection(roadmap, isMobile),
                                   const SizedBox(height: 22),
                                   _buildDocumentFooter(),
                                 ],
@@ -536,7 +536,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '1. PROJECTION-BASED INSURANCE & ADDITIONAL COVER PLAN',
+          '4. PROJECTION-BASED INSURANCE & ADDITIONAL COVER PLAN',
           style: LandingTokens.eyebrow(color: LandingTokens.navyPrimary),
         ),
         const SizedBox(height: 12),
@@ -686,7 +686,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '2. DESI RETIREMENT 6-PILLAR BREAKDOWN',
+            '1. DESI RETIREMENT 6-PILLAR BREAKDOWN',
             style: LandingTokens.eyebrow(color: LandingTokens.navyPrimary),
           ),
           const SizedBox(height: 12),
@@ -751,7 +751,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '3. CAPITAL, LIABILITIES & MILESTONES',
+            '2. CAPITAL, LIABILITIES & MILESTONES',
             style: LandingTokens.eyebrow(color: LandingTokens.navyPrimary),
           ),
           const SizedBox(height: 12),
@@ -849,7 +849,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '4. PHASED EXECUTION ROADMAP',
+          '3. PHASED EXECUTION ROADMAP',
           style: LandingTokens.eyebrow(color: LandingTokens.navyPrimary),
         ),
         const SizedBox(height: 14),

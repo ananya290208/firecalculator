@@ -709,64 +709,7 @@ class RoadmapService {
           ),
           pw.SizedBox(height: 14),
 
-          // Section 1: Insurance Table
-          pw.Text(
-            '1. PROJECTION-BASED INSURANCE & ADDITIONAL COVER PLAN',
-            style: pw.TextStyle(
-              fontSize: 8.5,
-              fontWeight: pw.FontWeight.bold,
-              color: navy,
-            ),
-          ),
-          pw.SizedBox(height: 6),
-          pw.TableHelper.fromTextArray(
-            headerStyle: pw.TextStyle(
-              fontSize: 7.5,
-              fontWeight: pw.FontWeight.bold,
-              color: PdfColors.white,
-            ),
-            headerDecoration: pw.BoxDecoration(color: navy),
-            cellStyle: pw.TextStyle(fontSize: 7.5, color: slateInk),
-            cellPadding:
-                const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-            border: pw.TableBorder.all(color: border, width: 0.5),
-            columnWidths: {
-              0: const pw.FlexColumnWidth(2.4),
-              1: const pw.FlexColumnWidth(1.4),
-              2: const pw.FlexColumnWidth(1.5),
-              3: const pw.FlexColumnWidth(1.5),
-              4: const pw.FlexColumnWidth(2.6),
-            },
-            headers: const [
-              'Cover Type',
-              'Existing',
-              'Projection Target',
-              'Additional Needed',
-              'Action Note',
-            ],
-            data: r.insuranceRows
-                .map(
-                  (row) => [
-                    _pdfSafe(row.coverType),
-                    _pdfSafe(
-                      CurrencyFormatter.formatCompactINR(row.existingCover),
-                    ),
-                    _pdfSafe(
-                      CurrencyFormatter.formatCompactINR(row.targetCover),
-                    ),
-                    _pdfSafe(
-                      row.hasGap
-                          ? '+${CurrencyFormatter.formatCompactINR(row.additionalNeeded)}'
-                          : 'Covered',
-                    ),
-                    _pdfSafe(row.note),
-                  ],
-                )
-                .toList(),
-          ),
-          pw.SizedBox(height: 12),
-
-          // Section 2 & 3 side-by-side: Desi Retirement Audit + Capital Summary
+          // Section 1 & 2 side-by-side: Desi Retirement Audit + Capital Summary
           pw.Row(
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
@@ -782,7 +725,7 @@ class RoadmapService {
                     crossAxisAlignment: pw.CrossAxisAlignment.start,
                     children: [
                       pw.Text(
-                        '2. DESI RETIREMENT 6-PILLAR AUDIT (${r.desiScore}/100)',
+                        '1. DESI RETIREMENT 6-PILLAR AUDIT (${r.desiScore}/100)',
                         style: pw.TextStyle(
                           fontSize: 8,
                           fontWeight: pw.FontWeight.bold,
@@ -833,7 +776,7 @@ class RoadmapService {
                     crossAxisAlignment: pw.CrossAxisAlignment.start,
                     children: [
                       pw.Text(
-                        '3. CAPITAL, LIABILITIES & MILESTONES',
+                        '2. CAPITAL, LIABILITIES & MILESTONES',
                         style: pw.TextStyle(
                           fontSize: 8,
                           fontWeight: pw.FontWeight.bold,
@@ -902,9 +845,9 @@ class RoadmapService {
           ),
           pw.SizedBox(height: 12),
 
-          // Section 4: Phased Execution Roadmap
+          // Section 3: Phased Execution Roadmap
           pw.Text(
-            '4. PHASED EXECUTION ROADMAP',
+            '3. PHASED EXECUTION ROADMAP',
             style: pw.TextStyle(
               fontSize: 8.5,
               fontWeight: pw.FontWeight.bold,
@@ -952,7 +895,64 @@ class RoadmapService {
               ),
             ),
           ),
+          pw.SizedBox(height: 10),
+
+          // Section 4: Projection-Based Insurance & Additional Cover Plan (Bottom)
+          pw.Text(
+            '4. PROJECTION-BASED INSURANCE & ADDITIONAL COVER PLAN',
+            style: pw.TextStyle(
+              fontSize: 8.5,
+              fontWeight: pw.FontWeight.bold,
+              color: navy,
+            ),
+          ),
           pw.SizedBox(height: 6),
+          pw.TableHelper.fromTextArray(
+            headerStyle: pw.TextStyle(
+              fontSize: 7.5,
+              fontWeight: pw.FontWeight.bold,
+              color: PdfColors.white,
+            ),
+            headerDecoration: pw.BoxDecoration(color: navy),
+            cellStyle: pw.TextStyle(fontSize: 7.5, color: slateInk),
+            cellPadding:
+                const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+            border: pw.TableBorder.all(color: border, width: 0.5),
+            columnWidths: {
+              0: const pw.FlexColumnWidth(2.4),
+              1: const pw.FlexColumnWidth(1.4),
+              2: const pw.FlexColumnWidth(1.5),
+              3: const pw.FlexColumnWidth(1.5),
+              4: const pw.FlexColumnWidth(2.6),
+            },
+            headers: const [
+              'Cover Type',
+              'Existing',
+              'Projection Target',
+              'Additional Needed',
+              'Action Note',
+            ],
+            data: r.insuranceRows
+                .map(
+                  (row) => [
+                    _pdfSafe(row.coverType),
+                    _pdfSafe(
+                      CurrencyFormatter.formatCompactINR(row.existingCover),
+                    ),
+                    _pdfSafe(
+                      CurrencyFormatter.formatCompactINR(row.targetCover),
+                    ),
+                    _pdfSafe(
+                      row.hasGap
+                          ? '+${CurrencyFormatter.formatCompactINR(row.additionalNeeded)}'
+                          : 'Covered',
+                    ),
+                    _pdfSafe(row.note),
+                  ],
+                )
+                .toList(),
+          ),
+          pw.SizedBox(height: 8),
           pw.Text(
             'Generated on aananya.in | Disclaimer: This is my study project while I am graduating in Data Science. Educational planning simulation only.',
             style: pw.TextStyle(fontSize: 7, color: slateMuted),

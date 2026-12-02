@@ -140,10 +140,10 @@ void main() {
       expect(find.byType(RoadmapScreen), findsOneWidget);
       expect(find.text('Personal One-Pager Roadmap'), findsOneWidget);
       expect(
-        find.text('1. PROJECTION-BASED INSURANCE & ADDITIONAL COVER PLAN'),
+        find.text('4. PROJECTION-BASED INSURANCE & ADDITIONAL COVER PLAN'),
         findsOneWidget,
       );
-      expect(find.text('4. PHASED EXECUTION ROADMAP'), findsOneWidget);
+      expect(find.text('3. PHASED EXECUTION ROADMAP'), findsOneWidget);
       expect(find.text('PHASE 01'), findsOneWidget);
       expect(find.text('PHASE 04'), findsOneWidget);
     });
@@ -213,7 +213,11 @@ void main() {
 
       expect(find.byKey(const ValueKey('roadmap_download_pdf_button')), findsOneWidget);
       expect(find.byKey(const ValueKey('roadmap_download_excel_button')), findsOneWidget);
-      expect(find.text('4. PHASED EXECUTION ROADMAP'), findsOneWidget);
+      expect(find.text('3. PHASED EXECUTION ROADMAP'), findsOneWidget);
+      expect(
+        find.text('4. PROJECTION-BASED INSURANCE & ADDITIONAL COVER PLAN'),
+        findsOneWidget,
+      );
     });
   });
 }
