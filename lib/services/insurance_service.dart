@@ -191,6 +191,107 @@ class InsuranceService {
       overallProtectionScore = 'Partially Protected';
     }
 
+    // -------------------------------------------------------------------------
+    // Projection-Driven Additional Term & Health Cover Recommendations
+    // Tied directly to the user's live retirement projection (fireInputs / fireResults)
+    // -------------------------------------------------------------------------
+    final int liveTargetYears = max(1, fireInputs.targetYears.round());
+    final double liveLifestyleGap =
+        max(0.0, fireResults.fireTarget30x - liquidCorpus);
+    final double rawLiveTermTarget =
+        liveLifestyleGap + activeLoans + dependentMilestones;
+    final double liveProjectedTermTarget = rawLiveTermTarget > 0
+        ? (rawLiveTermTarget / 500000.0).ceil() * 500000.0
+        : 0.0;
+    final double additionalTermCoverRecommended = max(
+      0.0,
+      liveProjectedTermTarget - insuranceInputs.existingTermLifeCover,
+    );
+    final int recommendedTermTenureYears =
+        (liveTargetYears + 3).clamp(5, max(5, 65 - insuranceInputs.selfAge));
+    final double ageTermFactor = insuranceInputs.selfAge <= 35
+        ? 11000.0
+        : (insuranceInputs.selfAge <= 42 ? 14500.0 : 21000.0);
+    final double estimatedAdditionalTermPremiumAnnual =
+        (additionalTermCoverRecommended / 10000000.0) * ageTermFactor;
+
+    final String termRecommendationHeadline;
+    final String termRecommendationRationale;
+    if (additionalTermCoverRecommended > 0) {
+      final addCr = (additionalTermCoverRecommended / 10000000.0).toStringAsFixed(2);
+      termRecommendationHeadline =
+          'Add +₹$addCr Cr Term Life Cover ($recommendedTermTenureYears-Yr Bridge)';
+      termRecommendationRationale =
+          'Based on your $liveTargetYears-year retirement projection (30x target ₹${(fireResults.fireTarget30x / 10000000.0).toStringAsFixed(2)} Cr minus current liquid corpus ₹${(liquidCorpus / 10000000.0).toStringAsFixed(2)} Cr + loans & milestones), your existing term policy leaves an unfunded family gap until your corpus reaches self-insurance.';
+    } else {
+      termRecommendationHeadline = 'Term Life Cover Adequate for Projection';
+      termRecommendationRationale =
+          'Your existing term cover plus current liquid corpus (₹${(liquidCorpus / 10000000.0).toStringAsFixed(2)} Cr) fully protects your $liveTargetYears-year retirement lifestyle target, active loans, and dependent milestones.';
+    }
+
+    // Projection-driven Health Cover (factoring 10% medical inflation + dependents + horizon)
+    final int dependentsCount =
+        (insuranceInputs.hasSpouse ? 1 : 0) + insuranceInputs.numberOfChildren;
+    double suggestedBase = 1500000.0; // ₹15L standard family floater
+    if (insuranceInputs.selfAge >= 42 ||
+        dependentsCount >= 3 ||
+        fireInputs.currentMonthlyExpenses >= 175000.0) {
+      suggestedBase = 2000000.0; // ₹20L
+    }
+    if (insuranceInputs.hasDependentParents && liveTargetYears >= 6) {
+      suggestedBase = max(suggestedBase, 2500000.0); // ₹25L
+    }
+    final double liveProjectedHealthBaseTarget =
+        max(suggestedBase, insuranceInputs.baseHealthFloaterTarget);
+
+    double suggestedSuperTopUp = 5000000.0; // ₹50L
+    if (liveTargetYears >= 5 || insuranceInputs.hasDependentParents) {
+      suggestedSuperTopUp = 7500000.0; // ₹75L
+    }
+    if (liveTargetYears >= 7 && fireInputs.currentMonthlyExpenses >= 150000.0) {
+      suggestedSuperTopUp = 10000000.0; // ₹1.00 Cr
+    }
+    final double liveProjectedHealthSuperTopUpTarget =
+        max(suggestedSuperTopUp, insuranceInputs.superTopUpTarget);
+
+    final double additionalHealthBaseRecommended = max(
+      0.0,
+      liveProjectedHealthBaseTarget - insuranceInputs.existingHealthBaseCover,
+    );
+    final double additionalHealthSuperTopUpRecommended = max(
+      0.0,
+      liveProjectedHealthSuperTopUpTarget -
+          insuranceInputs.existingSuperTopUpCover,
+    );
+    final double totalAdditionalHealthCoverRecommended =
+        additionalHealthBaseRecommended + additionalHealthSuperTopUpRecommended;
+
+    // Incremental retail health premium estimate
+    final double estimatedAdditionalHealthPremiumAnnual =
+        (additionalHealthBaseRecommended / 500000.0) * 6500.0 +
+            (additionalHealthSuperTopUpRecommended / 2500000.0) * 4500.0;
+
+    final String healthRecommendationHeadline;
+    final String healthRecommendationRationale;
+    if (totalAdditionalHealthCoverRecommended > 0) {
+      final parts = <String>[];
+      if (additionalHealthBaseRecommended > 0) {
+        parts.add(
+            '+₹${(additionalHealthBaseRecommended / 100000.0).toStringAsFixed(0)}L Base');
+      }
+      if (additionalHealthSuperTopUpRecommended > 0) {
+        parts.add(
+            '+₹${(additionalHealthSuperTopUpRecommended / 100000.0).toStringAsFixed(0)}L Super Top-Up');
+      }
+      healthRecommendationHeadline = 'Add ${parts.join(' & ')} Health Cover';
+      healthRecommendationRationale =
+          'At ~10% Indian medical inflation over your $liveTargetYears-year horizon (and ${insuranceInputs.hasDependentParents ? 'dependent parents + ' : ''}family floater needs), targeting ₹${(liveProjectedHealthBaseTarget / 100000.0).toStringAsFixed(0)}L base + ₹${(liveProjectedHealthSuperTopUpTarget / 100000.0).toStringAsFixed(0)}L super top-up shields your retirement corpus from catastrophic hospital bills.';
+    } else {
+      healthRecommendationHeadline = 'Health Stack Ready for Retirement Horizon';
+      healthRecommendationRationale =
+          'Your existing base floater and super top-up meet or exceed the inflation-adjusted healthcare buffer recommended for your $liveTargetYears-year retirement plan.';
+    }
+
     return InsuranceResults(
       currentLiquidCorpus: liquidCorpus,
       monthlySavingsEngine: monthlySavingsEngine,
@@ -222,6 +323,24 @@ class InsuranceService {
       totalAnnualPremiumOutlay: totalAnnualPremiumOutlay,
       totalMonthlyPremiumBudget: totalMonthlyPremiumBudget,
       overallProtectionScore: overallProtectionScore,
+      liveProjectedTermTarget: liveProjectedTermTarget,
+      additionalTermCoverRecommended: additionalTermCoverRecommended,
+      recommendedTermTenureYears: recommendedTermTenureYears,
+      estimatedAdditionalTermPremiumAnnual:
+          estimatedAdditionalTermPremiumAnnual,
+      termRecommendationHeadline: termRecommendationHeadline,
+      termRecommendationRationale: termRecommendationRationale,
+      liveProjectedHealthBaseTarget: liveProjectedHealthBaseTarget,
+      liveProjectedHealthSuperTopUpTarget: liveProjectedHealthSuperTopUpTarget,
+      additionalHealthBaseRecommended: additionalHealthBaseRecommended,
+      additionalHealthSuperTopUpRecommended:
+          additionalHealthSuperTopUpRecommended,
+      totalAdditionalHealthCoverRecommended:
+          totalAdditionalHealthCoverRecommended,
+      estimatedAdditionalHealthPremiumAnnual:
+          estimatedAdditionalHealthPremiumAnnual,
+      healthRecommendationHeadline: healthRecommendationHeadline,
+      healthRecommendationRationale: healthRecommendationRationale,
     );
   }
 

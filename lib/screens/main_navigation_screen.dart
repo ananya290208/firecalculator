@@ -13,6 +13,7 @@ import 'drps_screen.dart';
 import 'insurance_screen.dart';
 import 'liabilities_emi_screen.dart';
 import 'milestone_expenses_screen.dart';
+import 'roadmap_screen.dart';
 import 'schedule_matrix_screen.dart';
 import 'swp_sip_screen.dart';
 
@@ -237,6 +238,18 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     );
   }
 
+  void _openRoadmap(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => RoadmapScreen(
+          controller: widget.controller,
+          userName: widget.authService?.userName,
+          userEmail: widget.authService?.userEmail,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -255,6 +268,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             onNavigateToSchedule: () => _onDestinationSelected(6),
             onNavigateToInsurance: () => _onDestinationSelected(8),
             onNavigateToDrps: () => _onDestinationSelected(9),
+            onOpenRoadmap: () => _openRoadmap(context),
           ),
           CalculatorScreen(
             controller: widget.controller,
@@ -288,6 +302,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           InsuranceScreen(
             controller: widget.controller,
             onNavigateToCalculator: () => _onDestinationSelected(1),
+            userName: widget.authService?.userName,
+            userEmail: widget.authService?.userEmail,
           ),
           DrpsScreen(
             controller: widget.controller,

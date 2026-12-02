@@ -4,15 +4,20 @@ import '../models/insurance_models.dart';
 import '../theme/app_theme.dart';
 import '../utils/currency_formatter.dart';
 import '../widgets/currency_input_field.dart';
+import 'roadmap_screen.dart';
 
 class InsuranceScreen extends StatefulWidget {
   final FireCalculatorController controller;
   final VoidCallback? onNavigateToCalculator;
+  final String? userName;
+  final String? userEmail;
 
   const InsuranceScreen({
     super.key,
     required this.controller,
     this.onNavigateToCalculator,
+    this.userName,
+    this.userEmail,
   });
 
   @override
@@ -20,6 +25,18 @@ class InsuranceScreen extends StatefulWidget {
 }
 
 class _InsuranceScreenState extends State<InsuranceScreen> {
+  void _openOnePagerRoadmap(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => RoadmapScreen(
+          controller: widget.controller,
+          userName: widget.userName,
+          userEmail: widget.userEmail,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -42,6 +59,9 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
                     children: [
                       _buildHeroHeader(results, inputs),
                       const SizedBox(height: 18),
+                      _buildAdditionalCoverRecommendationSection(
+                          results, inputs),
+                      const SizedBox(height: 20),
                       _buildHorizonMatrixSection(results),
                             const SizedBox(height: 20),
                             _buildTermLifeStepDownSection(results, inputs),
@@ -193,7 +213,308 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
                 value: '${inputs.selectedHorizonYears} Years',
                 sub: 'Target: ${CurrencyFormatter.formatCrores(results.targetFireCorpusSelected / 10000000.0)}',
               ),
+              FilledButton.icon(
+                key: const ValueKey('open_one_pager_roadmap_button'),
+                onPressed: () => _openOnePagerRoadmap(context),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppTheme.secondaryTeal,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  minimumSize: const Size(0, 48),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 16, vertical: 10),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                icon: const Icon(Icons.description_outlined, size: 17),
+                label: const Text(
+                  'Generate One-Pager Roadmap',
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+                ),
+              ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // =========================================================================
+  // PROJECTION-BASED ADDITIONAL TERM & HEALTH COVER RECOMMENDATIONS
+  // =========================================================================
+
+  Widget _buildAdditionalCoverRecommendationSection(
+    InsuranceResults results,
+    InsuranceInputs inputs,
+  ) {
+    final liveYears = widget.controller.inputs.targetYears.round();
+    final bool needsTerm = results.additionalTermCoverRecommended > 0;
+    final bool needsHealth = results.totalAdditionalHealthCoverRecommended > 0;
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppTheme.borderLight),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 8,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'PROJECTION-BASED ADDITIONAL COVER RECOMMENDATION',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.secondaryTeal,
+                      letterSpacing: 0.7,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    'Additional Term & Health Cover for Your $liveYears-Year Retirement Plan',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.primaryNavy,
+                    ),
+                  ),
+                ],
+              ),
+              OutlinedButton.icon(
+                onPressed: () => _openOnePagerRoadmap(context),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppTheme.primaryNavy,
+                  side: const BorderSide(color: AppTheme.borderLight),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                ),
+                icon: const Icon(Icons.article_outlined, size: 15),
+                label: const Text(
+                  'View One-Pager Roadmap',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final bool stacked = constraints.maxWidth < 760;
+
+              final termCard = _buildCoverGapCard(
+                icon: Icons.verified_user_outlined,
+                category: 'ADDITIONAL TERM LIFE COVER',
+                headline: results.termRecommendationHeadline,
+                hasGap: needsTerm,
+                actionBadge: needsTerm
+                    ? 'Add +${CurrencyFormatter.formatCompactINR(results.additionalTermCoverRecommended)}'
+                    : 'Sufficient Cover',
+                metrics: [
+                  (
+                    'Existing Term Policy',
+                    CurrencyFormatter.formatCompactINR(
+                        inputs.existingTermLifeCover),
+                  ),
+                  (
+                    'Projection Target (30x)',
+                    CurrencyFormatter.formatCompactINR(
+                        results.liveProjectedTermTarget),
+                  ),
+                  (
+                    'Suggested Bridge Tenure',
+                    '${results.recommendedTermTenureYears} Years',
+                  ),
+                  (
+                    'Est. Additional Premium',
+                    needsTerm
+                        ? '~${CurrencyFormatter.formatINR(results.estimatedAdditionalTermPremiumAnnual)}/yr'
+                        : '₹0/yr',
+                  ),
+                ],
+                rationale: results.termRecommendationRationale,
+              );
+
+              final healthCard = _buildCoverGapCard(
+                icon: Icons.local_hospital_outlined,
+                category: 'ADDITIONAL HEALTH INSURANCE COVER',
+                headline: results.healthRecommendationHeadline,
+                hasGap: needsHealth,
+                actionBadge: needsHealth
+                    ? 'Add +${CurrencyFormatter.formatCompactINR(results.totalAdditionalHealthCoverRecommended)}'
+                    : 'Retirement Ready',
+                metrics: [
+                  (
+                    'Existing Base + Top-Up',
+                    '${CurrencyFormatter.formatCompactINR(inputs.existingHealthBaseCover)} + ${CurrencyFormatter.formatCompactINR(inputs.existingSuperTopUpCover)}',
+                  ),
+                  (
+                    'Projected Base Target',
+                    CurrencyFormatter.formatCompactINR(
+                        results.liveProjectedHealthBaseTarget),
+                  ),
+                  (
+                    'Projected Super Top-Up',
+                    CurrencyFormatter.formatCompactINR(
+                        results.liveProjectedHealthSuperTopUpTarget),
+                  ),
+                  (
+                    'Est. Additional Premium',
+                    needsHealth
+                        ? '~${CurrencyFormatter.formatINR(results.estimatedAdditionalHealthPremiumAnnual)}/yr'
+                        : '₹0/yr',
+                  ),
+                ],
+                rationale: results.healthRecommendationRationale,
+              );
+
+              if (stacked) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    termCard,
+                    const SizedBox(height: 14),
+                    healthCard,
+                  ],
+                );
+              }
+
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: termCard),
+                  const SizedBox(width: 16),
+                  Expanded(child: healthCard),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCoverGapCard({
+    required IconData icon,
+    required String category,
+    required String headline,
+    required bool hasGap,
+    required String actionBadge,
+    required List<(String, String)> metrics,
+    required String rationale,
+  }) {
+    final Color borderColor =
+        hasGap ? const Color(0xFFFDE68A) : const Color(0xFFBBF7D0);
+    final Color badgeBg =
+        hasGap ? const Color(0xFFFEF3C7) : const Color(0xFFDCFCE7);
+    final Color badgeFg =
+        hasGap ? const Color(0xFFB45309) : const Color(0xFF166534);
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFAF9F6),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: borderColor, width: 1.2),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 17, color: AppTheme.primaryNavy),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  category,
+                  style: const TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w800,
+                    color: AppTheme.textMuted,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+              ),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                decoration: BoxDecoration(
+                  color: badgeBg,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Text(
+                  actionBadge,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: badgeFg,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            headline,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: AppTheme.primaryNavy,
+            ),
+          ),
+          const SizedBox(height: 10),
+          ...metrics.map(
+            (m) => Padding(
+              padding: const EdgeInsets.only(bottom: 5),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      m.$1,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppTheme.textMuted,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      m.$2,
+                      textAlign: TextAlign.right,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.textDark,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Divider(color: AppTheme.borderLight, height: 1),
+          const SizedBox(height: 8),
+          Text(
+            rationale,
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppTheme.textMuted,
+              height: 1.45,
+            ),
           ),
         ],
       ),

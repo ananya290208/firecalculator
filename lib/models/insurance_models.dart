@@ -169,6 +169,23 @@ class InsuranceResults {
   final double totalMonthlyPremiumBudget;
   final String overallProtectionScore; // 'Adequate', 'Partially Covered', 'Critical Under-Insurance'
 
+  // Projection-Driven Additional Cover Recommendations (tied directly to live FIRE inputs)
+  final double liveProjectedTermTarget;
+  final double additionalTermCoverRecommended;
+  final int recommendedTermTenureYears;
+  final double estimatedAdditionalTermPremiumAnnual;
+  final String termRecommendationHeadline;
+  final String termRecommendationRationale;
+
+  final double liveProjectedHealthBaseTarget;
+  final double liveProjectedHealthSuperTopUpTarget;
+  final double additionalHealthBaseRecommended;
+  final double additionalHealthSuperTopUpRecommended;
+  final double totalAdditionalHealthCoverRecommended;
+  final double estimatedAdditionalHealthPremiumAnnual;
+  final String healthRecommendationHeadline;
+  final String healthRecommendationRationale;
+
   const InsuranceResults({
     required this.currentLiquidCorpus,
     required this.monthlySavingsEngine,
@@ -200,5 +217,19 @@ class InsuranceResults {
     required this.totalAnnualPremiumOutlay,
     required this.totalMonthlyPremiumBudget,
     required this.overallProtectionScore,
+    this.liveProjectedTermTarget = 0.0,
+    this.additionalTermCoverRecommended = 0.0,
+    this.recommendedTermTenureYears = 10,
+    this.estimatedAdditionalTermPremiumAnnual = 0.0,
+    this.termRecommendationHeadline = '',
+    this.termRecommendationRationale = '',
+    this.liveProjectedHealthBaseTarget = 1500000.0,
+    this.liveProjectedHealthSuperTopUpTarget = 5000000.0,
+    this.additionalHealthBaseRecommended = 0.0,
+    this.additionalHealthSuperTopUpRecommended = 0.0,
+    this.totalAdditionalHealthCoverRecommended = 0.0,
+    this.estimatedAdditionalHealthPremiumAnnual = 0.0,
+    this.healthRecommendationHeadline = '',
+    this.healthRecommendationRationale = '',
   });
 }

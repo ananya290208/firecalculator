@@ -21,6 +21,7 @@ class DashboardScreen extends StatefulWidget {
   final VoidCallback onNavigateToSchedule;
   final VoidCallback? onNavigateToInsurance;
   final VoidCallback? onNavigateToDrps;
+  final VoidCallback? onOpenRoadmap;
 
   const DashboardScreen({
     super.key,
@@ -33,6 +34,7 @@ class DashboardScreen extends StatefulWidget {
     required this.onNavigateToSchedule,
     this.onNavigateToInsurance,
     this.onNavigateToDrps,
+    this.onOpenRoadmap,
   });
 
   @override
@@ -1385,6 +1387,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     avatar: const Icon(Icons.speed_rounded, size: 16, color: Color(0xFF0F766E)),
                     label: const Text('Desi Retirement Score'),
                     onPressed: widget.onNavigateToDrps,
+                  ),
+                if (widget.onOpenRoadmap != null)
+                  ActionChip(
+                    avatar: const Icon(Icons.description_outlined, size: 16, color: Color(0xFF1B365D)),
+                    label: const Text('One-Pager Roadmap'),
+                    onPressed: widget.onOpenRoadmap,
                   ),
               ],
             ),
