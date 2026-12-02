@@ -1,9 +1,11 @@
+import 'package:excel/excel.dart' as xl;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fire_calculator/controllers/fire_calculator_controller.dart';
 import 'package:fire_calculator/screens/insurance_screen.dart';
+import 'package:fire_calculator/screens/main_navigation_screen.dart';
 import 'package:fire_calculator/screens/roadmap_screen.dart';
 import 'package:fire_calculator/services/history_service.dart';
 import 'package:fire_calculator/services/roadmap_service.dart';
@@ -80,6 +82,21 @@ void main() {
       expect(html, contains('<!DOCTYPE html>'));
       expect(html, contains('Ananya Virmalwar'));
       expect(html, contains('4-Phase Execution Roadmap'));
+
+      // Real PDF bytes (%PDF- header)
+      final pdfBytes = await RoadmapService.buildPdfBytes(roadmap);
+      expect(pdfBytes.length, greaterThan(1000));
+      expect(String.fromCharCodes(pdfBytes.sublist(0, 5)), '%PDF-');
+
+      // Real Excel .xlsx bytes (PK zip header + 3 workbook sheets)
+      final excelBytes = RoadmapService.buildExcelBytes(roadmap);
+      expect(excelBytes.length, greaterThan(1000));
+      expect(excelBytes[0], 0x50); // 'P'
+      expect(excelBytes[1], 0x4B); // 'K'
+      final decodedBook = xl.Excel.decodeBytes(excelBytes);
+      expect(decodedBook.tables.keys, contains('Executive Summary'));
+      expect(decodedBook.tables.keys, contains('Insurance Blueprint'));
+      expect(decodedBook.tables.keys, contains('Execution Roadmap'));
     });
 
     testWidgets('InsuranceScreen shows projection-based additional cover card and opens One-Pager Roadmap cleanly', (WidgetTester tester) async {
@@ -155,7 +172,48 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Personal One-Pager Roadmap'), findsOneWidget);
+      expect(find.text('Download PDF'), findsOneWidget);
+      expect(find.text('Download Excel'), findsOneWidget);
       expect(find.text('PHASE 01'), findsOneWidget);
+    });
+
+    testWidgets('One-Pager Roadmap is accessible directly from left sidebar and pinned header bar', (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1440, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      SharedPreferences.setMockInitialValues({});
+      final history = HistoryService();
+      await history.loadHistory();
+      final controller = FireCalculatorController(historyService: history);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MainNavigationScreen(
+            controller: controller,
+            initialIndex: 8,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Pinned top bar button right below top banner
+      final pinnedBtn = find.byKey(const ValueKey('pinned_roadmap_button'));
+      expect(pinnedBtn, findsOneWidget);
+
+      // Left sidebar NavigationRail destination + pinned header button
+      expect(find.text('One-Pager Roadmap'), findsAtLeastNWidgets(2));
+
+      // Tap pinned header button -> opens embedded RoadmapScreen with Download PDF & Excel
+      await tester.tap(pinnedBtn);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('roadmap_download_pdf_button')), findsOneWidget);
+      expect(find.byKey(const ValueKey('roadmap_download_excel_button')), findsOneWidget);
+      expect(find.text('4. PHASED EXECUTION ROADMAP'), findsOneWidget);
     });
   });
 }

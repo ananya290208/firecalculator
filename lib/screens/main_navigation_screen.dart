@@ -94,6 +94,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         return 'Insurance & Risk Stack';
       case 9:
         return 'Desi Retirement';
+      case 10:
+        return 'One-Pager Roadmap';
       default:
         return 'Module';
     }
@@ -239,15 +241,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   }
 
   void _openRoadmap(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => RoadmapScreen(
-          controller: widget.controller,
-          userName: widget.authService?.userName,
-          userEmail: widget.authService?.userEmail,
-        ),
-      ),
-    );
+    _onDestinationSelected(10);
   }
 
   @override
@@ -309,6 +303,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             controller: widget.controller,
             onNavigateToCalculator: () => _onDestinationSelected(1),
           ),
+          RoadmapScreen(
+            controller: widget.controller,
+            userName: widget.authService?.userName,
+            userEmail: widget.authService?.userEmail,
+            isEmbedded: true,
+          ),
         ];
 
         return LayoutBuilder(
@@ -323,7 +323,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                 body: SafeArea(
                   child: Column(
                     children: [
-                      PinnedDashboardHeader(controller: widget.controller),
+                      PinnedDashboardHeader(
+                    controller: widget.controller,
+                    onOpenRoadmap: () => _openRoadmap(context),
+                  ),
                       Expanded(
                         child: IndexedStack(
                           index: _currentIndex,
@@ -431,6 +434,15 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                           ? const Icon(Icons.lock_rounded, color: Colors.grey)
                           : const Icon(Icons.speed_rounded),
                       label: isDemo ? 'Desi Ret. 🔒' : 'Desi Ret.',
+                    ),
+                    NavigationDestination(
+                      icon: isDemo
+                          ? const Icon(Icons.lock_outline_rounded, color: Colors.grey)
+                          : const Icon(Icons.description_outlined),
+                      selectedIcon: isDemo
+                          ? const Icon(Icons.lock_rounded, color: Colors.grey)
+                          : const Icon(Icons.description_rounded),
+                      label: isDemo ? 'Roadmap 🔒' : 'Roadmap',
                     ),
                   ],
                 ),
@@ -631,6 +643,18 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                           style: isDemo ? const TextStyle(color: Colors.grey) : null,
                         ),
                       ),
+                      NavigationRailDestination(
+                        icon: isDemo
+                            ? const Icon(Icons.lock_outline_rounded, color: Colors.grey)
+                            : const Icon(Icons.description_outlined),
+                        selectedIcon: isDemo
+                            ? const Icon(Icons.lock_rounded, color: Colors.grey)
+                            : const Icon(Icons.description_rounded),
+                        label: Text(
+                          isDemo ? 'One-Pager Roadmap 🔒' : 'One-Pager Roadmap',
+                          style: isDemo ? const TextStyle(color: Colors.grey) : null,
+                        ),
+                      ),
                     ],
                     trailing: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 16),
@@ -710,7 +734,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                   Expanded(
                     child: Column(
                       children: [
-                        PinnedDashboardHeader(controller: widget.controller),
+                        PinnedDashboardHeader(
+                    controller: widget.controller,
+                    onOpenRoadmap: () => _openRoadmap(context),
+                  ),
                         Expanded(
                           child: IndexedStack(
                             index: _currentIndex,

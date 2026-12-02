@@ -40,6 +40,9 @@ dependencies:
   google_fonts: ^9.0.0
   flutter_riverpod: ^2.5.1
   supabase_flutter: ^2.8.4
+  pdf: ^3.11.3
+  excel: ^4.0.6
+  web: ^1.1.0
 
 dev_dependencies:
   flutter_test:

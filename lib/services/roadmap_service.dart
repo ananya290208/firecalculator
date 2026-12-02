@@ -1,5 +1,9 @@
 import 'dart:math';
+import 'dart:typed_data';
+import 'package:excel/excel.dart' as xl;
 import 'package:intl/intl.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
 import '../controllers/fire_calculator_controller.dart';
 import '../models/drps_models.dart';
 import '../utils/currency_formatter.dart';
@@ -516,4 +520,663 @@ class RoadmapService {
       .replaceAll('<', '&lt;')
       .replaceAll('>', '&gt;')
       .replaceAll('"', '&quot;');
+
+  static String _pdfSafe(String s) => s
+      .replaceAll('₹', 'Rs. ')
+      .replaceAll('—', ' - ')
+      .replaceAll('–', '-')
+      .replaceAll('→', '->')
+      .replaceAll('·', '|')
+      .replaceAll('’', "'")
+      .replaceAll('‘', "'")
+      .replaceAll('“', '"')
+      .replaceAll('”', '"');
+
+  /// Generates a clean, executive A4 PDF One-Pager Roadmap as raw bytes.
+  static Future<Uint8List> buildPdfBytes(PersonalRoadmap r) async {
+    final doc = pw.Document(
+      title: 'aananya.in - Personal Retirement & Protection Roadmap',
+      author: 'aananya.in',
+    );
+    final dateStr = DateFormat('dd MMM yyyy').format(r.generatedAt);
+
+    final navy = PdfColor.fromHex('#1B365D');
+    final slateInk = PdfColor.fromHex('#0F172A');
+    final slateMuted = PdfColor.fromHex('#475569');
+    final teal = PdfColor.fromHex('#0F766E');
+    final emerald = PdfColor.fromHex('#166534');
+    final amber = PdfColor.fromHex('#B45309');
+    final border = PdfColor.fromHex('#E2E8F0');
+    final canvas = PdfColor.fromHex('#FAF9F6');
+
+    pw.Widget kpiBox(String label, String value, String sub, PdfColor accent) {
+      return pw.Expanded(
+        child: pw.Container(
+          padding: const pw.EdgeInsets.all(8),
+          decoration: pw.BoxDecoration(
+            color: canvas,
+            borderRadius: pw.BorderRadius.circular(6),
+            border: pw.Border.all(color: border, width: 0.8),
+          ),
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Text(
+                _pdfSafe(label),
+                style: pw.TextStyle(
+                  fontSize: 7,
+                  fontWeight: pw.FontWeight.bold,
+                  color: slateMuted,
+                ),
+              ),
+              pw.SizedBox(height: 3),
+              pw.Text(
+                _pdfSafe(value),
+                style: pw.TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: pw.FontWeight.bold,
+                  color: accent,
+                ),
+              ),
+              pw.SizedBox(height: 2),
+              pw.Text(
+                _pdfSafe(sub),
+                style: pw.TextStyle(fontSize: 7, color: slateMuted),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    doc.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.symmetric(horizontal: 26, vertical: 24),
+        build: (ctx) => [
+          // Header
+          pw.Row(
+            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Expanded(
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Text(
+                      'AANANYA.IN | PERSONAL ONE-PAGER ROADMAP',
+                      style: pw.TextStyle(
+                        fontSize: 8,
+                        fontWeight: pw.FontWeight.bold,
+                        color: teal,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                    pw.SizedBox(height: 3),
+                    pw.Text(
+                      _pdfSafe(
+                        '${r.userName} - ${r.targetYears.toStringAsFixed(0)}-Year Independence & Protection Plan',
+                      ),
+                      style: pw.TextStyle(
+                        fontSize: 15,
+                        fontWeight: pw.FontWeight.bold,
+                        color: navy,
+                      ),
+                    ),
+                    pw.SizedBox(height: 2),
+                    pw.Text(
+                      _pdfSafe(
+                        'Generated $dateStr | Inflation ${CurrencyFormatter.formatPercentage(r.inflationRate, decimals: 1)} | Spend ${CurrencyFormatter.formatINR(r.currentMonthlyExpenses)} -> ${CurrencyFormatter.formatINR(r.futureMonthlyExpenses)}/mo',
+                      ),
+                      style: pw.TextStyle(fontSize: 8, color: slateMuted),
+                    ),
+                  ],
+                ),
+              ),
+              pw.SizedBox(width: 12),
+              pw.Container(
+                padding:
+                    const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: pw.BoxDecoration(
+                  color: PdfColor.fromHex('#F0FDF4'),
+                  borderRadius: pw.BorderRadius.circular(6),
+                  border: pw.Border.all(
+                    color: PdfColor.fromHex('#BBF7D0'),
+                    width: 0.8,
+                  ),
+                ),
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.end,
+                  children: [
+                    pw.Text(
+                      'DESI RETIREMENT SCORE',
+                      style: pw.TextStyle(
+                        fontSize: 6.5,
+                        fontWeight: pw.FontWeight.bold,
+                        color: emerald,
+                      ),
+                    ),
+                    pw.Text(
+                      _pdfSafe('${r.desiScore}/100 | ${r.desiTierTitle}'),
+                      style: pw.TextStyle(
+                        fontSize: 9.5,
+                        fontWeight: pw.FontWeight.bold,
+                        color: emerald,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          pw.SizedBox(height: 12),
+
+          // KPI Strip
+          pw.Row(
+            children: [
+              kpiBox(
+                'PROJECTED CORPUS (YR ${r.targetYears.toStringAsFixed(0)})',
+                CurrencyFormatter.formatCompactINR(r.projectedTotalCorpus),
+                'Post-Tax ${CurrencyFormatter.formatCompactINR(r.postTaxCorpus)}',
+                navy,
+              ),
+              pw.SizedBox(width: 8),
+              kpiBox(
+                '30X TARGET (3.33% SWR)',
+                CurrencyFormatter.formatCompactINR(r.fireTarget30x),
+                CurrencyFormatter.formatSurplusBadge(r.surplus30x),
+                r.surplus30x >= 0 ? emerald : PdfColor.fromHex('#B91C1C'),
+              ),
+              pw.SizedBox(width: 8),
+              kpiBox(
+                'ADDITIONAL TERM COVER',
+                r.additionalTermCoverNeeded > 0
+                    ? '+${CurrencyFormatter.formatCompactINR(r.additionalTermCoverNeeded)}'
+                    : 'Covered',
+                '${r.recommendedTermTenureYears}-Yr bridge to FIRE',
+                r.additionalTermCoverNeeded > 0 ? amber : emerald,
+              ),
+              pw.SizedBox(width: 8),
+              kpiBox(
+                'ADDITIONAL HEALTH COVER',
+                r.totalAdditionalHealthNeeded > 0
+                    ? '+${CurrencyFormatter.formatCompactINR(r.totalAdditionalHealthNeeded)}'
+                    : 'Covered',
+                'Base + Super Top-Up gap',
+                r.totalAdditionalHealthNeeded > 0 ? amber : emerald,
+              ),
+            ],
+          ),
+          pw.SizedBox(height: 14),
+
+          // Section 1: Insurance Table
+          pw.Text(
+            '1. PROJECTION-BASED INSURANCE & ADDITIONAL COVER PLAN',
+            style: pw.TextStyle(
+              fontSize: 8.5,
+              fontWeight: pw.FontWeight.bold,
+              color: navy,
+            ),
+          ),
+          pw.SizedBox(height: 6),
+          pw.TableHelper.fromTextArray(
+            headerStyle: pw.TextStyle(
+              fontSize: 7.5,
+              fontWeight: pw.FontWeight.bold,
+              color: PdfColors.white,
+            ),
+            headerDecoration: pw.BoxDecoration(color: navy),
+            cellStyle: pw.TextStyle(fontSize: 7.5, color: slateInk),
+            cellPadding:
+                const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+            border: pw.TableBorder.all(color: border, width: 0.5),
+            columnWidths: {
+              0: const pw.FlexColumnWidth(2.4),
+              1: const pw.FlexColumnWidth(1.4),
+              2: const pw.FlexColumnWidth(1.5),
+              3: const pw.FlexColumnWidth(1.5),
+              4: const pw.FlexColumnWidth(2.6),
+            },
+            headers: const [
+              'Cover Type',
+              'Existing',
+              'Projection Target',
+              'Additional Needed',
+              'Action Note',
+            ],
+            data: r.insuranceRows
+                .map(
+                  (row) => [
+                    _pdfSafe(row.coverType),
+                    _pdfSafe(
+                      CurrencyFormatter.formatCompactINR(row.existingCover),
+                    ),
+                    _pdfSafe(
+                      CurrencyFormatter.formatCompactINR(row.targetCover),
+                    ),
+                    _pdfSafe(
+                      row.hasGap
+                          ? '+${CurrencyFormatter.formatCompactINR(row.additionalNeeded)}'
+                          : 'Covered',
+                    ),
+                    _pdfSafe(row.note),
+                  ],
+                )
+                .toList(),
+          ),
+          pw.SizedBox(height: 12),
+
+          // Section 2 & 3 side-by-side: Desi Retirement Audit + Capital Summary
+          pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Expanded(
+                child: pw.Container(
+                  padding: const pw.EdgeInsets.all(9),
+                  decoration: pw.BoxDecoration(
+                    color: canvas,
+                    borderRadius: pw.BorderRadius.circular(6),
+                    border: pw.Border.all(color: border, width: 0.7),
+                  ),
+                  child: pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    children: [
+                      pw.Text(
+                        '2. DESI RETIREMENT 6-PILLAR AUDIT (${r.desiScore}/100)',
+                        style: pw.TextStyle(
+                          fontSize: 8,
+                          fontWeight: pw.FontWeight.bold,
+                          color: navy,
+                        ),
+                      ),
+                      pw.SizedBox(height: 6),
+                      ...r.pillarScores.map(
+                        (p) => pw.Padding(
+                          padding: const pw.EdgeInsets.only(bottom: 3),
+                          child: pw.Row(
+                            mainAxisAlignment:
+                                pw.MainAxisAlignment.spaceBetween,
+                            children: [
+                              pw.Expanded(
+                                child: pw.Text(
+                                  _pdfSafe(p.name),
+                                  style: pw.TextStyle(
+                                      fontSize: 7.5, color: slateInk),
+                                ),
+                              ),
+                              pw.Text(
+                                '${p.score}/${p.maxScore}',
+                                style: pw.TextStyle(
+                                  fontSize: 7.5,
+                                  fontWeight: pw.FontWeight.bold,
+                                  color: teal,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              pw.SizedBox(width: 10),
+              pw.Expanded(
+                child: pw.Container(
+                  padding: const pw.EdgeInsets.all(9),
+                  decoration: pw.BoxDecoration(
+                    color: canvas,
+                    borderRadius: pw.BorderRadius.circular(6),
+                    border: pw.Border.all(color: border, width: 0.7),
+                  ),
+                  child: pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    children: [
+                      pw.Text(
+                        '3. CAPITAL, LIABILITIES & MILESTONES',
+                        style: pw.TextStyle(
+                          fontSize: 8,
+                          fontWeight: pw.FontWeight.bold,
+                          color: navy,
+                        ),
+                      ),
+                      pw.SizedBox(height: 6),
+                      ...[
+                        (
+                          'Net Worth Today',
+                          CurrencyFormatter.formatCompactINR(
+                              r.totalNetWorthToday)
+                        ),
+                        (
+                          'Liquid Corpus (MF + EPF)',
+                          CurrencyFormatter.formatCompactINR(
+                              r.currentLiquidCorpus)
+                        ),
+                        (
+                          'Monthly Savings Engine',
+                          '${CurrencyFormatter.formatINR(r.monthlySipEngine)}/mo'
+                        ),
+                        (
+                          '25x Target (4.0% SWR)',
+                          '${CurrencyFormatter.formatCompactINR(r.fireTarget25x)} (${CurrencyFormatter.formatSurplusBadge(r.surplus25x)})'
+                        ),
+                        (
+                          'Post-FIRE EMI Overhang',
+                          r.postRetirementEmiMonths > 0
+                              ? '${CurrencyFormatter.formatCompactINR(r.postRetirementEmiPv)} (${r.postRetirementEmiMonths} mo)'
+                              : 'Rs. 0 (Debt-Free)'
+                        ),
+                        (
+                          'Est. Annual Insurance Budget',
+                          '${CurrencyFormatter.formatINR(r.totalAnnualPremiumOutlay)}/yr'
+                        ),
+                      ].map(
+                        (kv) => pw.Padding(
+                          padding: const pw.EdgeInsets.only(bottom: 3),
+                          child: pw.Row(
+                            mainAxisAlignment:
+                                pw.MainAxisAlignment.spaceBetween,
+                            children: [
+                              pw.Text(
+                                _pdfSafe(kv.$1),
+                                style: pw.TextStyle(
+                                    fontSize: 7.5, color: slateMuted),
+                              ),
+                              pw.Text(
+                                _pdfSafe(kv.$2),
+                                style: pw.TextStyle(
+                                  fontSize: 7.5,
+                                  fontWeight: pw.FontWeight.bold,
+                                  color: slateInk,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          pw.SizedBox(height: 12),
+
+          // Section 4: Phased Execution Roadmap
+          pw.Text(
+            '4. PHASED EXECUTION ROADMAP',
+            style: pw.TextStyle(
+              fontSize: 8.5,
+              fontWeight: pw.FontWeight.bold,
+              color: navy,
+            ),
+          ),
+          pw.SizedBox(height: 6),
+          ...r.phases.map(
+            (phase) => pw.Container(
+              margin: const pw.EdgeInsets.only(bottom: 6),
+              padding: const pw.EdgeInsets.all(8),
+              decoration: pw.BoxDecoration(
+                color: canvas,
+                borderRadius: pw.BorderRadius.circular(5),
+                border: pw.Border.all(color: border, width: 0.6),
+              ),
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Text(
+                    _pdfSafe(
+                      '${phase.phaseCode}: ${phase.title} (${phase.timeframe})',
+                    ),
+                    style: pw.TextStyle(
+                      fontSize: 8,
+                      fontWeight: pw.FontWeight.bold,
+                      color: navy,
+                    ),
+                  ),
+                  pw.SizedBox(height: 3),
+                  ...phase.actions.map(
+                    (a) => pw.Padding(
+                      padding: const pw.EdgeInsets.only(bottom: 2, left: 6),
+                      child: pw.Text(
+                        _pdfSafe('- $a'),
+                        style: pw.TextStyle(
+                          fontSize: 7.3,
+                          color: slateInk,
+                          lineSpacing: 1.2,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          pw.SizedBox(height: 6),
+          pw.Text(
+            'Generated on aananya.in | Disclaimer: This is my study project while I am graduating in Data Science. Educational planning simulation only.',
+            style: pw.TextStyle(fontSize: 7, color: slateMuted),
+          ),
+        ],
+      ),
+    );
+
+    return Uint8List.fromList(await doc.save());
+  }
+
+  /// Generates a multi-sheet Excel (.xlsx) workbook of the One-Pager Roadmap as raw bytes.
+  static Uint8List buildExcelBytes(PersonalRoadmap r) {
+    final workbook = xl.Excel.createExcel();
+    final defaultSheetName = workbook.getDefaultSheet() ?? 'Sheet1';
+    workbook.rename(defaultSheetName, 'Executive Summary');
+
+    final headerStyle = xl.CellStyle(
+      bold: true,
+      backgroundColorHex: xl.ExcelColor.fromHexString('#1B365D'),
+      fontColorHex: xl.ExcelColor.fromHexString('#FFFFFF'),
+    );
+    final sectionStyle = xl.CellStyle(
+      bold: true,
+      backgroundColorHex: xl.ExcelColor.fromHexString('#F0FDFA'),
+      fontColorHex: xl.ExcelColor.fromHexString('#0F766E'),
+    );
+
+    // -------------------------------------------------------------------------
+    // Sheet 1: Executive Summary
+    // -------------------------------------------------------------------------
+    final summarySheet = workbook['Executive Summary'];
+    final dateStr = DateFormat('dd MMM yyyy').format(r.generatedAt);
+
+    summarySheet.appendRow([
+      xl.TextCellValue('Metric'),
+      xl.TextCellValue('Value'),
+      xl.TextCellValue('Notes / Context'),
+    ]);
+    for (int col = 0; col < 3; col++) {
+      summarySheet
+          .cell(xl.CellIndex.indexByColumnRow(columnIndex: col, rowIndex: 0))
+          .cellStyle = headerStyle;
+    }
+
+    final summaryRows = <(String, String, String)>[
+      ('Prepared For', r.userName, r.userEmail),
+      ('Generated Date', dateStr, 'aananya.in One-Pager Roadmap'),
+      (
+        'Target Horizon',
+        '${r.targetYears.toStringAsFixed(0)} Years',
+        'Inflation ${CurrencyFormatter.formatPercentage(r.inflationRate, decimals: 1)}'
+      ),
+      (
+        'Current Monthly Expenses',
+        CurrencyFormatter.formatINR(r.currentMonthlyExpenses),
+        'Today baseline'
+      ),
+      (
+        'Future Monthly Expenses',
+        CurrencyFormatter.formatINR(r.futureMonthlyExpenses),
+        'At Year ${r.targetYears.toStringAsFixed(0)}'
+      ),
+      (
+        'Total Net Worth Today',
+        CurrencyFormatter.formatCompactINR(r.totalNetWorthToday),
+        'Financial + Physical Assets - Debt'
+      ),
+      (
+        'Current Liquid Corpus (MF + EPF)',
+        CurrencyFormatter.formatCompactINR(r.currentLiquidCorpus),
+        'Investable liquid base'
+      ),
+      (
+        'Monthly Savings Engine',
+        '${CurrencyFormatter.formatINR(r.monthlySipEngine)}/mo',
+        'MF SIP + EPF contribution'
+      ),
+      (
+        'Projected Corpus (Pre-Tax)',
+        CurrencyFormatter.formatCompactINR(r.projectedTotalCorpus),
+        'MF ${CurrencyFormatter.formatCompactINR(r.projectedMfCorpus)} + EPF ${CurrencyFormatter.formatCompactINR(r.projectedEpfCorpus)}'
+      ),
+      (
+        'Estimated Post-Tax Corpus',
+        CurrencyFormatter.formatCompactINR(r.postTaxCorpus),
+        'After estimated equity LTCG'
+      ),
+      (
+        '25x FIRE Target (4.0% SWR)',
+        CurrencyFormatter.formatCompactINR(r.fireTarget25x),
+        CurrencyFormatter.formatSurplusBadge(r.surplus25x)
+      ),
+      (
+        '30x FIRE Target (3.33% SWR)',
+        CurrencyFormatter.formatCompactINR(r.fireTarget30x),
+        CurrencyFormatter.formatSurplusBadge(r.surplus30x)
+      ),
+      (
+        'Post-Retirement EMI Overhang PV',
+        CurrencyFormatter.formatCompactINR(r.postRetirementEmiPv),
+        '${r.postRetirementEmiMonths} months past target year'
+      ),
+      (
+        'Ring-Fenced Life Milestones',
+        CurrencyFormatter.formatCompactINR(r.totalMilestoneExpenses),
+        'Sinking Fund SIP: ${CurrencyFormatter.formatINR(r.milestoneMonthlySipNeeded)}/mo'
+      ),
+      (
+        'Desi Retirement Score',
+        '${r.desiScore} / 100',
+        r.desiTierTitle
+      ),
+    ];
+
+    for (final row in summaryRows) {
+      summarySheet.appendRow([
+        xl.TextCellValue(row.$1),
+        xl.TextCellValue(row.$2),
+        xl.TextCellValue(row.$3),
+      ]);
+    }
+
+    summarySheet.appendRow([
+      xl.TextCellValue(''),
+      xl.TextCellValue(''),
+      xl.TextCellValue(''),
+    ]);
+    final pillarHeaderIdx = summarySheet.maxRows;
+    summarySheet.appendRow([
+      xl.TextCellValue('Desi Retirement Pillar'),
+      xl.TextCellValue('Score'),
+      xl.TextCellValue('Max Score'),
+    ]);
+    for (int col = 0; col < 3; col++) {
+      summarySheet
+          .cell(xl.CellIndex.indexByColumnRow(
+              columnIndex: col, rowIndex: pillarHeaderIdx))
+          .cellStyle = sectionStyle;
+    }
+
+    for (final p in r.pillarScores) {
+      summarySheet.appendRow([
+        xl.TextCellValue(p.name),
+        xl.IntCellValue(p.score),
+        xl.IntCellValue(p.maxScore),
+      ]);
+    }
+
+    // -------------------------------------------------------------------------
+    // Sheet 2: Insurance Blueprint
+    // -------------------------------------------------------------------------
+    final insSheet = workbook['Insurance Blueprint'];
+    insSheet.appendRow([
+      xl.TextCellValue('Cover Type'),
+      xl.TextCellValue('Existing Cover (INR)'),
+      xl.TextCellValue('Projection Target (INR)'),
+      xl.TextCellValue('Additional Cover Needed (INR)'),
+      xl.TextCellValue('Status'),
+      xl.TextCellValue('Guidance'),
+    ]);
+    for (int col = 0; col < 6; col++) {
+      insSheet
+          .cell(xl.CellIndex.indexByColumnRow(columnIndex: col, rowIndex: 0))
+          .cellStyle = headerStyle;
+    }
+
+    for (final row in r.insuranceRows) {
+      insSheet.appendRow([
+        xl.TextCellValue(row.coverType),
+        xl.DoubleCellValue(row.existingCover),
+        xl.DoubleCellValue(row.targetCover),
+        xl.DoubleCellValue(row.additionalNeeded),
+        xl.TextCellValue(row.hasGap ? 'Additional Cover Needed' : 'Covered'),
+        xl.TextCellValue(row.note),
+      ]);
+    }
+
+    insSheet.appendRow([xl.TextCellValue('')]);
+    insSheet.appendRow([
+      xl.TextCellValue('Term Recommendation'),
+      xl.TextCellValue(r.termHeadline),
+    ]);
+    insSheet.appendRow([
+      xl.TextCellValue('Health Recommendation'),
+      xl.TextCellValue(r.healthHeadline),
+    ]);
+    insSheet.appendRow([
+      xl.TextCellValue('Est. Annual Premium Budget'),
+      xl.DoubleCellValue(r.totalAnnualPremiumOutlay),
+    ]);
+    insSheet.appendRow([
+      xl.TextCellValue('PED Waiting Period Note'),
+      xl.TextCellValue(r.pedGuidance),
+    ]);
+
+    // -------------------------------------------------------------------------
+    // Sheet 3: Execution Roadmap
+    // -------------------------------------------------------------------------
+    final phaseSheet = workbook['Execution Roadmap'];
+    phaseSheet.appendRow([
+      xl.TextCellValue('Phase'),
+      xl.TextCellValue('Timeframe'),
+      xl.TextCellValue('Focus Area'),
+      xl.TextCellValue('Action Item'),
+    ]);
+    for (int col = 0; col < 4; col++) {
+      phaseSheet
+          .cell(xl.CellIndex.indexByColumnRow(columnIndex: col, rowIndex: 0))
+          .cellStyle = headerStyle;
+    }
+
+    for (final phase in r.phases) {
+      for (final action in phase.actions) {
+        phaseSheet.appendRow([
+          xl.TextCellValue(phase.phaseCode),
+          xl.TextCellValue(phase.timeframe),
+          xl.TextCellValue(phase.title),
+          xl.TextCellValue(action),
+        ]);
+      }
+    }
+
+    final encoded = workbook.encode();
+    return Uint8List.fromList(encoded ?? const <int>[]);
+  }
 }

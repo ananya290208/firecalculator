@@ -5,96 +5,219 @@ import '../controllers/fire_calculator_controller.dart';
 import '../services/roadmap_service.dart';
 import '../theme/landing_tokens.dart';
 import '../utils/currency_formatter.dart';
+import '../utils/file_download_helper.dart';
 
-/// Executive One-Pager Personal Retirement & Protection Roadmap screen.
-class RoadmapScreen extends StatelessWidget {
+/// Executive One-Pager Personal Retirement & Protection Roadmap screen
+/// with real PDF (.pdf) and Excel (.xlsx) downloads.
+class RoadmapScreen extends StatefulWidget {
   final FireCalculatorController controller;
   final String? userName;
   final String? userEmail;
+  final bool isEmbedded;
 
   const RoadmapScreen({
     super.key,
     required this.controller,
     this.userName,
     this.userEmail,
+    this.isEmbedded = false,
   });
+
+  @override
+  State<RoadmapScreen> createState() => _RoadmapScreenState();
+}
+
+class _RoadmapScreenState extends State<RoadmapScreen> {
+  bool _isDownloadingPdf = false;
+  bool _isDownloadingExcel = false;
+
+  Future<void> _downloadPdf(PersonalRoadmap roadmap) async {
+    if (_isDownloadingPdf) return;
+    setState(() => _isDownloadingPdf = true);
+    try {
+      final bytes = await RoadmapService.buildPdfBytes(roadmap);
+      final dateTag = DateFormat('yyyyMMdd').format(roadmap.generatedAt);
+      final result = await FileDownloadHelper.saveFile(
+        bytes: bytes,
+        fileName: 'aananya_roadmap_$dateTag.pdf',
+        mimeType: 'application/pdf',
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('PDF Roadmap ready: $result'),
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Could not export PDF: $e'),
+            backgroundColor: Colors.red.shade700,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isDownloadingPdf = false);
+    }
+  }
+
+  Future<void> _downloadExcel(PersonalRoadmap roadmap) async {
+    if (_isDownloadingExcel) return;
+    setState(() => _isDownloadingExcel = true);
+    try {
+      final bytes = RoadmapService.buildExcelBytes(roadmap);
+      final dateTag = DateFormat('yyyyMMdd').format(roadmap.generatedAt);
+      final result = await FileDownloadHelper.saveFile(
+        bytes: bytes,
+        fileName: 'aananya_roadmap_$dateTag.xlsx',
+        mimeType:
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Excel Roadmap ready: $result'),
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Could not export Excel: $e'),
+            backgroundColor: Colors.red.shade700,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isDownloadingExcel = false);
+    }
+  }
+
+  Widget _buildDownloadToolbar(PersonalRoadmap roadmap, {required bool isMobile}) {
+    final pdfBtn = FilledButton.icon(
+      key: const ValueKey('roadmap_download_pdf_button'),
+      onPressed: _isDownloadingPdf ? null : () => _downloadPdf(roadmap),
+      style: FilledButton.styleFrom(
+        backgroundColor: LandingTokens.tealPrimary,
+        foregroundColor: Colors.white,
+        elevation: 0,
+        minimumSize: const Size(0, 40),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      ),
+      icon: _isDownloadingPdf
+          ? const SizedBox(
+              width: 14,
+              height: 14,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: Colors.white,
+              ),
+            )
+          : const Icon(Icons.picture_as_pdf_rounded, size: 16),
+      label: const Text(
+        'Download PDF',
+        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+      ),
+    );
+
+    final excelBtn = FilledButton.icon(
+      key: const ValueKey('roadmap_download_excel_button'),
+      onPressed: _isDownloadingExcel ? null : () => _downloadExcel(roadmap),
+      style: FilledButton.styleFrom(
+        backgroundColor: LandingTokens.navyPrimary,
+        foregroundColor: Colors.white,
+        elevation: 0,
+        minimumSize: const Size(0, 40),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      ),
+      icon: _isDownloadingExcel
+          ? const SizedBox(
+              width: 14,
+              height: 14,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: Colors.white,
+              ),
+            )
+          : const Icon(Icons.table_chart_rounded, size: 16),
+      label: const Text(
+        'Download Excel',
+        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+      ),
+    );
+
+    final copyBtn = OutlinedButton.icon(
+      onPressed: () {
+        final md = RoadmapService.toMarkdown(roadmap);
+        Clipboard.setData(ClipboardData(text: md));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('One-Pager Roadmap (Markdown) copied to clipboard!'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      },
+      style: OutlinedButton.styleFrom(
+        foregroundColor: LandingTokens.navyPrimary,
+        side: const BorderSide(color: LandingTokens.borderStrong),
+        minimumSize: const Size(0, 40),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      ),
+      icon: const Icon(Icons.copy_rounded, size: 15),
+      label: const Text(
+        'Copy Text',
+        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+      ),
+    );
+
+    return Wrap(
+      spacing: 10,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        pdfBtn,
+        excelBtn,
+        copyBtn,
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: controller,
+      listenable: widget.controller,
       builder: (context, _) {
         final roadmap = RoadmapService.generate(
-          controller: controller,
-          userName: userName,
-          userEmail: userEmail,
+          controller: widget.controller,
+          userName: widget.userName,
+          userEmail: widget.userEmail,
         );
 
         return Scaffold(
           backgroundColor: LandingTokens.canvas,
-          appBar: AppBar(
-            backgroundColor: LandingTokens.surface,
-            elevation: 0,
-            scrolledUnderElevation: 1,
-            surfaceTintColor: Colors.transparent,
-            title: Text(
-              'Personal One-Pager Roadmap',
-              style: LandingTokens.titleMedium(
-                color: LandingTokens.navyPrimary,
-                fontWeight: FontWeight.w800,
-              ).copyWith(fontSize: 16),
-            ),
-            actions: [
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: OutlinedButton.icon(
-                  onPressed: () {
-                    final md = RoadmapService.toMarkdown(roadmap);
-                    Clipboard.setData(ClipboardData(text: md));
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('One-Pager Roadmap (Markdown) copied to clipboard!'),
-                        duration: Duration(seconds: 2),
-                      ),
-                    );
-                  },
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: LandingTokens.navyPrimary,
-                    side: const BorderSide(color: LandingTokens.borderStrong),
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
+          appBar: widget.isEmbedded
+              ? null
+              : AppBar(
+                  backgroundColor: LandingTokens.surface,
+                  elevation: 0,
+                  scrolledUnderElevation: 1,
+                  surfaceTintColor: Colors.transparent,
+                  title: Text(
+                    'Personal One-Pager Roadmap',
+                    style: LandingTokens.titleMedium(
+                      color: LandingTokens.navyPrimary,
+                      fontWeight: FontWeight.w800,
+                    ).copyWith(fontSize: 16),
                   ),
-                  icon: const Icon(Icons.copy_rounded, size: 15),
-                  label: const Text('Copy Text', style: TextStyle(fontSize: 12)),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(0, 8, 12, 8),
-                child: FilledButton.icon(
-                  onPressed: () {
-                    final html = RoadmapService.toPrintableHtml(roadmap);
-                    Clipboard.setData(ClipboardData(text: html));
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'Print-ready HTML One-Pager copied! Save as .html and open in browser to print/PDF.',
-                        ),
-                        duration: Duration(seconds: 3),
-                      ),
-                    );
-                  },
-                  style: FilledButton.styleFrom(
-                    backgroundColor: LandingTokens.tealPrimary,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                  ),
-                  icon: const Icon(Icons.print_rounded, size: 15),
-                  label: const Text('Print HTML', style: TextStyle(fontSize: 12)),
-                ),
-              ),
-            ],
-          ),
           body: SafeArea(
             child: SelectionArea(
               child: LayoutBuilder(
@@ -103,39 +226,98 @@ class RoadmapScreen extends StatelessWidget {
                   final double hPad = isMobile ? 16 : 32;
 
                   return SingleChildScrollView(
-                    padding: EdgeInsets.symmetric(horizontal: hPad, vertical: 24),
+                    padding: EdgeInsets.symmetric(horizontal: hPad, vertical: 20),
                     child: Center(
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 1020),
-                        child: Container(
-                          padding: EdgeInsets.all(isMobile ? 20 : 32),
-                          decoration: BoxDecoration(
-                            color: LandingTokens.surface,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: LandingTokens.border),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              _buildDocumentHeader(roadmap, isMobile),
-                              const SizedBox(height: 22),
-                              _buildKpiStrip(roadmap, isMobile),
-                              const SizedBox(height: 24),
-                              const Divider(color: LandingTokens.border, height: 1),
-                              const SizedBox(height: 22),
-                              _buildInsuranceSection(roadmap, isMobile),
-                              const SizedBox(height: 24),
-                              const Divider(color: LandingTokens.border, height: 1),
-                              const SizedBox(height: 22),
-                              _buildDesiAuditAndCashflow(roadmap, isMobile),
-                              const SizedBox(height: 24),
-                              const Divider(color: LandingTokens.border, height: 1),
-                              const SizedBox(height: 22),
-                              _buildPhasedRoadmap(roadmap, isMobile),
-                              const SizedBox(height: 22),
-                              _buildDocumentFooter(),
-                            ],
-                          ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // Top Download / Export Action Strip
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 18,
+                                vertical: 14,
+                              ),
+                              decoration: BoxDecoration(
+                                color: LandingTokens.surface,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: LandingTokens.border),
+                              ),
+                              child: Wrap(
+                                alignment: WrapAlignment.spaceBetween,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: 14,
+                                runSpacing: 12,
+                                children: [
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'EXPORT YOUR PERSONAL ONE-PAGER',
+                                        style: LandingTokens.eyebrow(
+                                          color: LandingTokens.tealPrimary,
+                                        ).copyWith(fontSize: 10.5),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        'Download as a print-ready PDF or 3-sheet Excel workbook',
+                                        style: LandingTokens.bodyMedium(
+                                          color: LandingTokens.slateSecondary,
+                                        ).copyWith(fontSize: 13),
+                                      ),
+                                    ],
+                                  ),
+                                  _buildDownloadToolbar(
+                                    roadmap,
+                                    isMobile: isMobile,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+
+                            // Main Executive One-Pager Document Card
+                            Container(
+                              padding: EdgeInsets.all(isMobile ? 20 : 32),
+                              decoration: BoxDecoration(
+                                color: LandingTokens.surface,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(color: LandingTokens.border),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  _buildDocumentHeader(roadmap, isMobile),
+                                  const SizedBox(height: 22),
+                                  _buildKpiStrip(roadmap, isMobile),
+                                  const SizedBox(height: 24),
+                                  const Divider(
+                                    color: LandingTokens.border,
+                                    height: 1,
+                                  ),
+                                  const SizedBox(height: 22),
+                                  _buildInsuranceSection(roadmap, isMobile),
+                                  const SizedBox(height: 24),
+                                  const Divider(
+                                    color: LandingTokens.border,
+                                    height: 1,
+                                  ),
+                                  const SizedBox(height: 22),
+                                  _buildDesiAuditAndCashflow(roadmap, isMobile),
+                                  const SizedBox(height: 24),
+                                  const Divider(
+                                    color: LandingTokens.border,
+                                    height: 1,
+                                  ),
+                                  const SizedBox(height: 22),
+                                  _buildPhasedRoadmap(roadmap, isMobile),
+                                  const SizedBox(height: 22),
+                                  _buildDocumentFooter(),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),

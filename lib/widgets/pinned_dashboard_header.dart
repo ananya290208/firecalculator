@@ -11,10 +11,12 @@ import 'exit_dialog.dart';
 /// updating dynamically in real time as the user edits any input field.
 class PinnedDashboardHeader extends StatefulWidget {
   final FireCalculatorController controller;
+  final VoidCallback? onOpenRoadmap;
 
   const PinnedDashboardHeader({
     super.key,
     required this.controller,
+    this.onOpenRoadmap,
   });
 
   @override
@@ -68,60 +70,67 @@ class _PinnedDashboardHeaderState extends State<PinnedDashboardHeader> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Top Bar: Title + Horizon Pills + Readiness Badge
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF1E293B),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: const Color(0xFF334155)),
+              // Top Bar: Title + Horizon Pills + One-Pager Roadmap + Readiness Badge
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 12,
+                  runSpacing: 8,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF1E293B),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: const Color(0xFF334155)),
+                          ),
+                          child: const Icon(Icons.insights_rounded, color: Colors.white, size: 16),
                         ),
-                        child: const Icon(Icons.insights_rounded, color: Colors.white, size: 16),
-                      ),
-                      const SizedBox(width: 8),
-                      const Text(
-                        'COMPREHENSIVE FIRE EXECUTIVE DASHBOARD',
-                        style: TextStyle(
-                          color: Colors.white70,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.0,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF1E293B),
-                          borderRadius: BorderRadius.circular(4),
-                          border: Border.all(color: const Color(0xFF334155)),
-                        ),
-                        child: const Text(
-                          'LIVE TRACKER',
-                          style: TextStyle(color: Color(0xFF94A3B8), fontSize: 9, fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                    ],
-                  ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _buildHorizonChips(summary.targetYears),
-                      const SizedBox(width: 14),
-                      _buildReadinessBadge(summary),
-                      if (!kIsWeb) ...[
                         const SizedBox(width: 8),
-                        const ExitButton(color: Colors.white70, size: 18),
+                        const Text(
+                          'COMPREHENSIVE FIRE EXECUTIVE DASHBOARD',
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.0,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF1E293B),
+                            borderRadius: BorderRadius.circular(4),
+                            border: Border.all(color: const Color(0xFF334155)),
+                          ),
+                          child: const Text(
+                            'LIVE TRACKER',
+                            style: TextStyle(color: Color(0xFF94A3B8), fontSize: 9, fontWeight: FontWeight.w700),
+                          ),
+                        ),
                       ],
-                    ],
-                  ),
-                ],
+                    ),
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 10,
+                      runSpacing: 6,
+                      children: [
+                        _buildHorizonChips(summary.targetYears),
+                        if (widget.onOpenRoadmap != null)
+                          _buildRoadmapButton(compact: false),
+                        _buildReadinessBadge(summary),
+                        if (!kIsWeb)
+                          const ExitButton(color: Colors.white70, size: 18),
+                      ],
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 10),
 
@@ -161,8 +170,10 @@ class _PinnedDashboardHeaderState extends State<PinnedDashboardHeader> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          spacing: 8,
+                          runSpacing: 2,
                           children: [
                             Text(
                               '30x Target: ${CurrencyFormatter.formatCrores(summary.adjustedFire30x / 10000000.0)}',
@@ -260,16 +271,17 @@ class _PinnedDashboardHeaderState extends State<PinnedDashboardHeader> {
                   ),
                 ],
               ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 6,
                 children: [
                   _buildHorizonChips(summary.targetYears),
-                  const SizedBox(width: 8),
+                  if (widget.onOpenRoadmap != null)
+                    _buildRoadmapButton(compact: true),
                   _buildReadinessBadge(summary),
-                  if (!kIsWeb) ...[
-                    const SizedBox(width: 6),
+                  if (!kIsWeb)
                     const ExitButton(color: Colors.white70, size: 16),
-                  ],
                 ],
               ),
             ],
@@ -360,6 +372,44 @@ class _PinnedDashboardHeaderState extends State<PinnedDashboardHeader> {
     );
   }
 
+  Widget _buildRoadmapButton({required bool compact}) {
+    return InkWell(
+      key: const ValueKey('pinned_roadmap_button'),
+      onTap: widget.onOpenRoadmap,
+      borderRadius: BorderRadius.circular(6),
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? 8 : 10,
+          vertical: compact ? 4 : 5,
+        ),
+        decoration: BoxDecoration(
+          color: const Color(0xFF0F766E),
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: const Color(0xFF14B8A6), width: 0.8),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.description_outlined,
+              size: 13,
+              color: Colors.white,
+            ),
+            const SizedBox(width: 5),
+            Text(
+              compact ? 'Roadmap' : 'One-Pager Roadmap',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 10.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   /// Mobile View (width < 600): Sleek, space-efficient sticky header with expand/collapse toggle
   Widget _buildMobileBanner(ComprehensiveFireSummary summary) {
     return Container(
@@ -399,6 +449,10 @@ class _PinnedDashboardHeaderState extends State<PinnedDashboardHeader> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  if (widget.onOpenRoadmap != null) ...[
+                    _buildRoadmapButton(compact: true),
+                    const SizedBox(width: 6),
+                  ],
                   _buildMobileHorizonDropdown(summary.targetYears),
                   const SizedBox(width: 4),
                   InkWell(
