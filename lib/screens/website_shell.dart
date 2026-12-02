@@ -618,7 +618,7 @@ class _WebsiteShellState extends State<WebsiteShell> {
 
   Widget _buildHabitTrackerContent() {
     final effectiveAuth = widget.authService;
-    if (effectiveAuth != null && effectiveAuth.isCloudMode) {
+    if (effectiveAuth != null) {
       return ListenableBuilder(
         listenable: effectiveAuth,
         builder: (context, _) {
@@ -630,6 +630,7 @@ class _WebsiteShellState extends State<WebsiteShell> {
           }
           return AuthScreen(
             authService: effectiveAuth,
+            destinationLabel: 'Habit Tracker',
             onBackToLanding: () => _onTabSelected(WebsiteTab.home),
           );
         },
@@ -644,6 +645,8 @@ class _WebsiteShellState extends State<WebsiteShell> {
 
   Widget _buildFireCalculatorContent() {
     final effectiveAuth = widget.authService;
+    final String destinationLabel =
+        _fireInitialTabIndex == 9 ? 'Desi Retirement' : 'FIRE Tracker';
 
     if (effectiveAuth != null) {
       return ListenableBuilder(
@@ -657,6 +660,7 @@ class _WebsiteShellState extends State<WebsiteShell> {
                 )
               : AuthScreen(
                   authService: effectiveAuth,
+                  destinationLabel: destinationLabel,
                   onBackToLanding: () => _onTabSelected(WebsiteTab.home),
                 );
         },

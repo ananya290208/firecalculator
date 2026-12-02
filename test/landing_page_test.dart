@@ -324,10 +324,14 @@ void main() {
 
         expect(find.byType(LandingPageScreen), findsOneWidget);
 
-        // Click Open Platform -> lands on AuthScreen with clear return options
+        // Click Open Platform -> lands on unified AuthScreen with zero FIRE-specific copy
         await tester.tap(find.text('Open Platform'));
         await tester.pumpAndSettle();
 
+        expect(find.text('Sign in to your account'), findsOneWidget);
+        expect(find.text('Continue to FIRE Tracker'), findsOneWidget);
+        expect(find.text('Sign In to FIRE Simulator'), findsNothing);
+        expect(find.text('Demo - FIRE Calculator'), findsNothing);
         expect(find.text('Back to aananya.in'), findsOneWidget);
         expect(
           find.byKey(const ValueKey('back_to_landing_button')),
@@ -335,6 +339,21 @@ void main() {
         );
 
         // Tap Back to aananya.in -> returns cleanly to landing page
+        await tester.tap(find.text('Back to aananya.in'));
+        await tester.pumpAndSettle();
+        expect(find.byType(LandingPageScreen), findsOneWidget);
+
+        // Click Explore Habit Tracker while logged out -> also displays unified AuthScreen
+        final habitCta = find.text('Explore Habit Tracker');
+        await tester.ensureVisible(habitCta);
+        await tester.pumpAndSettle();
+        await tester.tap(habitCta);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Sign in to your account'), findsOneWidget);
+        expect(find.text('Continue to Habit Tracker'), findsOneWidget);
+
+        // Return cleanly to landing page
         await tester.tap(find.text('Back to aananya.in'));
         await tester.pumpAndSettle();
         expect(find.byType(LandingPageScreen), findsOneWidget);

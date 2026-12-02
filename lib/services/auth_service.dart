@@ -345,6 +345,7 @@ class AuthService extends ChangeNotifier {
         final response = await supabase.auth.signUp(
           email: cleanEmail,
           password: password,
+          emailRedirectTo: 'https://www.aananya.in',
           data: {
             'name': cleanName,
             'bio': effectiveBio,
@@ -379,7 +380,7 @@ class AuthService extends ChangeNotifier {
         }
 
         // Email confirmation is enabled in Supabase project settings
-        return 'Account created! Please check $cleanEmail to confirm your email, then sign in.';
+        return 'Account created! Please check $cleanEmail for your aananya.in confirmation link, then sign in.';
       } on AuthException catch (e) {
         final msg = e.message.toLowerCase();
         if (msg.contains('already registered') ||
