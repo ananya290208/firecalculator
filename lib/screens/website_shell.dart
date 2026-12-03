@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../controllers/fire_calculator_controller.dart';
 import '../services/auth_service.dart';
+import '../services/visit_counter_service.dart';
 import '../theme/app_theme.dart';
 import 'auth_screen.dart';
 import 'habits/habits_main_screen.dart';
@@ -548,6 +549,46 @@ class _WebsiteShellState extends State<WebsiteShell> {
                   letterSpacing: 0.6,
                 ),
               ),
+            ),
+            const SizedBox(width: 8),
+            ListenableBuilder(
+              listenable: VisitCounterService.instance,
+              builder: (context, _) {
+                final counter = VisitCounterService.instance;
+                if (!counter.isLoaded) return const SizedBox.shrink();
+                return Tooltip(
+                  message: 'Total visits to aananya.in',
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1E293B),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0xFF334155)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.visibility_outlined,
+                          size: 11,
+                          color: Color(0xFF5EEAD4),
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          counter.formattedCount,
+                          style: const TextStyle(
+                            color: Color(0xFFE2E8F0),
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
             ),
           ],
         ),

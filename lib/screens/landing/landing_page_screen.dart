@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../services/visit_counter_service.dart';
 import '../../theme/landing_tokens.dart';
 import 'widgets/landing_footer_section.dart';
 import 'widgets/landing_hero_section.dart';
@@ -31,6 +32,12 @@ class _LandingPageScreenState extends State<LandingPageScreen> {
   final GlobalKey _drpsPillarKey = GlobalKey();
   final GlobalKey _habitsPillarKey = GlobalKey();
   final GlobalKey _howItWorksKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    VisitCounterService.instance.recordVisitIfNeeded();
+  }
 
   @override
   void dispose() {

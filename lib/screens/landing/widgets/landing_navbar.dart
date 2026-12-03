@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../services/visit_counter_service.dart';
 import '../../../theme/landing_tokens.dart';
 
 /// Sticky editorial top navigation bar for aananya.in.
@@ -42,7 +43,14 @@ class LandingNavbar extends StatelessWidget {
         child: Row(
           children: [
             if (isDesktop)
-              AananyaBrandMark(onTap: onScrollToTop)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AananyaBrandMark(onTap: onScrollToTop),
+                  const SizedBox(width: 12),
+                  const _TopLeftVisitPill(),
+                ],
+              )
             else
               Expanded(
                 child: Align(
@@ -50,7 +58,14 @@ class LandingNavbar extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
-                    child: AananyaBrandMark(onTap: onScrollToTop),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AananyaBrandMark(onTap: onScrollToTop),
+                        const SizedBox(width: 8),
+                        const _TopLeftVisitPill(compact: true),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -272,6 +287,61 @@ class LandingNavbar extends StatelessWidget {
                       color: LandingTokens.navyPrimary,
                       fontWeight: FontWeight.w700,
                     ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _TopLeftVisitPill extends StatelessWidget {
+  final bool compact;
+
+  const _TopLeftVisitPill({this.compact = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: VisitCounterService.instance,
+      builder: (context, _) {
+        final counter = VisitCounterService.instance;
+        final text = counter.isLoaded
+            ? (compact ? counter.formattedCount : counter.label)
+            : '—';
+
+        return Tooltip(
+          message: 'Total visits to aananya.in',
+          child: Container(
+            key: const ValueKey('top_left_visit_counter'),
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 8 : 10,
+              vertical: 4,
+            ),
+            decoration: BoxDecoration(
+              color: LandingTokens.canvas,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: LandingTokens.border, width: 1),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.visibility_outlined,
+                  size: 13,
+                  color: LandingTokens.tealPrimary,
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  text,
+                  style: LandingTokens.tabularMetric(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: LandingTokens.slateSecondary,
+                    letterSpacing: 0,
                   ),
                 ),
               ],

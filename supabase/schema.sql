@@ -299,3 +299,48 @@ create policy "Authenticated users can join or log challenge progress"
   to authenticated
   using (true)
   with check (true);
+
+
+-- -----------------------------------------------------------------------------
+-- 5. GLOBAL SITE VISIT COUNTER (Accessible to Anonymous & Authenticated Visitors)
+-- -----------------------------------------------------------------------------
+create table if not exists public.site_metrics (
+  key text primary key,
+  visit_count bigint not null default 0,
+  updated_at timestamptz not null default now()
+);
+
+insert into public.site_metrics (key, visit_count)
+values ('aananya_home', 0)
+on conflict (key) do nothing;
+
+alter table public.site_metrics enable row level security;
+
+drop policy if exists "Anyone can read site metrics" on public.site_metrics;
+create policy "Anyone can read site metrics"
+  on public.site_metrics
+  for select
+  to anon, authenticated
+  using (true);
+
+create or replace function public.increment_site_visit(metric_key text default 'aananya_home')
+returns bigint
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  new_count bigint;
+begin
+  insert into public.site_metrics (key, visit_count, updated_at)
+  values (metric_key, 1, now())
+  on conflict (key) do update
+    set visit_count = public.site_metrics.visit_count + 1,
+        updated_at = now()
+  returning visit_count into new_count;
+
+  return new_count;
+end;
+$$;
+
+grant execute on function public.increment_site_visit(text) to anon, authenticated;

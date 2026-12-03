@@ -7,6 +7,7 @@ import 'package:fire_calculator/main.dart';
 import 'package:fire_calculator/screens/landing/landing_page_screen.dart';
 import 'package:fire_calculator/services/auth_service.dart';
 import 'package:fire_calculator/services/history_service.dart';
+import 'package:fire_calculator/services/visit_counter_service.dart';
 import 'package:fire_calculator/theme/landing_tokens.dart';
 
 void main() {
@@ -27,6 +28,9 @@ void main() {
           tester.view.resetDevicePixelRatio();
         });
 
+        SharedPreferences.setMockInitialValues({});
+        VisitCounterService.instance.resetForTest();
+
         await tester.pumpWidget(
           MaterialApp(
             home: LandingPageScreen(
@@ -38,8 +42,13 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // 1. Top Navigation Bar
+        // 1. Top Navigation Bar + Top-Left Visit Counter
         expect(find.text('aananya.in'), findsAtLeastNWidgets(2)); // Navbar + Footer
+        expect(
+          find.byKey(const ValueKey('top_left_visit_counter')),
+          findsOneWidget,
+        );
+        expect(find.text('1 visit'), findsOneWidget);
         expect(find.text('FIRE Tracker'), findsAtLeastNWidgets(2));
         expect(find.text('Desi Retirement'), findsAtLeastNWidgets(1));
         expect(find.text('Habit Tracker'), findsAtLeastNWidgets(2));

@@ -6,11 +6,13 @@ import 'screens/website_shell.dart';
 import 'services/auth_service.dart';
 import 'services/fire_cloud_sync_service.dart';
 import 'services/history_service.dart';
+import 'services/visit_counter_service.dart';
 import 'theme/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SupabaseConfig.initialize();
+  VisitCounterService.instance.recordVisitIfNeeded();
 
   final historyService = HistoryService();
   await historyService.loadHistory();
