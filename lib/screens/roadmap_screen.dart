@@ -686,7 +686,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '1. DESI RETIREMENT 6-PILLAR BREAKDOWN',
+            '1. DESI RETIREMENT 6-DIMENSION BREAKDOWN',
             style: LandingTokens.eyebrow(color: LandingTokens.navyPrimary),
           ),
           const SizedBox(height: 12),
@@ -778,7 +778,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
                 : '₹0 (Debt-Free at FIRE)',
           ),
           _kvRow(
-            'Ring-Fenced Life Milestones',
+            'Earmarked Life Milestones',
             r.totalMilestoneExpenses > 0
                 ? '${CurrencyFormatter.formatCompactINR(r.totalMilestoneExpenses)} (SIP ${CurrencyFormatter.formatINR(r.milestoneMonthlySipNeeded)}/mo)'
                 : 'None added yet',

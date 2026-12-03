@@ -221,7 +221,7 @@ class LandingHeroSection extends StatelessWidget {
             ),
             _HeroMetaItem(
               icon: Icons.shield_outlined,
-              text: '6-Pillar Desi Retirement',
+              text: '6-Dimension Desi Retirement',
             ),
             _HeroMetaItem(
               icon: Icons.lock_outline_rounded,
@@ -250,12 +250,14 @@ class _HeroMetaItem extends StatelessWidget {
       children: [
         Icon(icon, size: 15, color: LandingTokens.tealPrimary),
         const SizedBox(width: 6),
-        Text(
-          text,
-          style: LandingTokens.bodyMedium(
-            color: LandingTokens.slateMuted,
-            fontWeight: FontWeight.w600,
-          ).copyWith(fontSize: 13),
+        Flexible(
+          child: Text(
+            text,
+            style: LandingTokens.bodyMedium(
+              color: LandingTokens.slateMuted,
+              fontWeight: FontWeight.w600,
+            ).copyWith(fontSize: 13),
+          ),
         ),
       ],
     );
@@ -502,7 +504,7 @@ class LandingHeroPreviewCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'Resilient Tier',
+                          'Independence Ready',
                           style: LandingTokens.labelMedium(
                             color: LandingTokens.slateInk,
                             fontWeight: FontWeight.w700,
@@ -510,7 +512,7 @@ class LandingHeroPreviewCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '6 household pillars verified',
+                          '6 household dimensions checked',
                           style: LandingTokens.bodyMedium(
                             color: LandingTokens.slateMuted,
                           ).copyWith(fontSize: 11.5),

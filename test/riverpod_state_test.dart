@@ -43,13 +43,13 @@ void main() {
       expect(newNotifier.state.fireInputs.currentMonthlyExpenses, 180000.0);
     });
 
-    test('4. CSV export contains complete FIRE & DRPS breakdown', () {
+    test('4. CSV export contains complete FIRE & Desi Retirement breakdown', () {
       final notifier = FireStateNotifier();
       final csv = notifier.exportCsv();
 
       expect(csv.contains('Target Horizon,6.0,Years'), true);
-      expect(csv.contains('Pillar 1: Net Unencumbered Corpus & SWR'), true);
-      expect(csv.contains('TOTAL PREPAREDNESS SCORE'), true);
+      expect(csv.contains('Dimension 1: Free Corpus & Withdrawal Margin'), true);
+      expect(csv.contains('TOTAL READINESS INDEX'), true);
     });
   });
 }

@@ -203,7 +203,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(
-          find.text('6-pillar Indian household readiness audit'),
+          find.text('6-dimension Indian household readiness check'),
           findsOneWidget,
         );
       },
@@ -239,7 +239,7 @@ void main() {
         await tester.tap(drpsBtn);
         await tester.pumpAndSettle();
 
-        expect(find.text('DESI RETIREMENT SCORECARD'), findsOneWidget);
+        expect(find.text('DESI RETIREMENT READINESS INDEX'), findsOneWidget);
 
         // 2. Return to Home landing page via dedicated Landing Page button
         await tester.tap(find.byKey(const ValueKey('back_to_landing_button')));

@@ -14,17 +14,17 @@ class DrpsPillarChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pillars = [
-      _PillarData('P1', 'Net Corpus', results.pillar1Score, results.pillar1Max,
+      _PillarData('D1', 'Free Corpus', results.pillar1Score, results.pillar1Max,
           const Color(0xFF047857)),
-      _PillarData('P2', 'Liquidity', results.pillar2Score, results.pillar2Max,
+      _PillarData('D2', 'Cash Runway', results.pillar2Score, results.pillar2Max,
           const Color(0xFF2563EB)),
-      _PillarData('P3', 'Health', results.pillar3Score, results.pillar3Max,
+      _PillarData('D3', 'Medical Shield', results.pillar3Score, results.pillar3Max,
           const Color(0xFFDC2626)),
-      _PillarData('P4', 'Debt Free', results.pillar4Score, results.pillar4Max,
+      _PillarData('D4', 'Debt & Goals', results.pillar4Score, results.pillar4Max,
           const Color(0xFF16A34A)),
-      _PillarData('P5', 'Inflation', results.pillar5Score, results.pillar5Max,
+      _PillarData('D5', 'Longevity', results.pillar5Score, results.pillar5Max,
           const Color(0xFFD97706)),
-      _PillarData('P6', 'Estate', results.pillar6Score, results.pillar6Max,
+      _PillarData('D6', 'Legacy Plan', results.pillar6Score, results.pillar6Max,
           const Color(0xFF9333EA)),
     ];
 
@@ -52,7 +52,7 @@ class DrpsPillarChart extends StatelessWidget {
               const SizedBox(width: 8),
               const Expanded(
                 child: Text(
-                  '6-Pillar Strength Breakdown',
+                  '6-Dimension Readiness Profile',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
@@ -68,7 +68,7 @@ class DrpsPillarChart extends StatelessWidget {
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: const Text(
-                  'ACTIVE VS MAX',
+                  'SCORED VS MAX',
                   style: TextStyle(
                     fontSize: 9,
                     fontWeight: FontWeight.w800,

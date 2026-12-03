@@ -948,7 +948,7 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
                     ),
                     SizedBox(height: 2),
                     Text(
-                      'Three-layered shield to insulate your ₹5.40 Cr–₹9.02 Cr equity mutual fund bucket from medical inflation.',
+                      'Multi-layered medical shield to protect your ₹5.40 Cr–₹9.02 Cr equity mutual fund bucket from medical inflation.',
                       style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
                     ),
                   ],

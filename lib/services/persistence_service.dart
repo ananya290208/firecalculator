@@ -161,22 +161,22 @@ class PersistenceService {
     buffer.writeln(
         '25x Surplus / Deficit,₹${state.fireResults.surplus25x.toStringAsFixed(0)},INR');
     buffer.writeln('');
-    buffer.writeln('DESI RETIREMENT 100-POINT AUDIT,SCORE,MAX');
+    buffer.writeln('DESI RETIREMENT 100-POINT READINESS CHECK,SCORE,MAX');
     buffer.writeln(
-        'Pillar 1: Net Unencumbered Corpus & SWR,${state.drpsResults.pillar1Score},30');
+        'Dimension 1: Free Corpus & Withdrawal Margin,${state.drpsResults.pillar1Score},30');
     buffer.writeln(
-        'Pillar 2: Sequence-of-Returns & Liquidity,${state.drpsResults.pillar2Score},20');
+        'Dimension 2: Cashflow Runway & Market Cushion,${state.drpsResults.pillar2Score},20');
     buffer.writeln(
-        'Pillar 3: Three-Layer Healthcare Defense,${state.drpsResults.pillar3Score},20');
+        'Dimension 3: Medical & Family Health Shield,${state.drpsResults.pillar3Score},20');
     buffer.writeln(
-        'Pillar 4: Debt & Claims Ring-Fence,${state.drpsResults.pillar4Score},10');
+        'Dimension 4: Debt-Free Exit & Family Goals,${state.drpsResults.pillar4Score},10');
     buffer.writeln(
-        'Pillar 5: Longevity & Inflation,${state.drpsResults.pillar5Score},10');
+        'Dimension 5: Inflation & Multi-Decade Horizon,${state.drpsResults.pillar5Score},10');
     buffer.writeln(
-        'Pillar 6: Estate & Purpose Hygiene,${state.drpsResults.pillar6Score},10');
+        'Dimension 6: Legacy Paperwork & Next-Chapter Plan,${state.drpsResults.pillar6Score},10');
     buffer.writeln(
-        'TOTAL PREPAREDNESS SCORE,${state.drpsResults.totalScore},100');
-    buffer.writeln('READINESS TIER,${state.drpsResults.tier.title},');
+        'TOTAL READINESS INDEX,${state.drpsResults.totalScore},100');
+    buffer.writeln('READINESS LEVEL,${state.drpsResults.tier.title},');
     return buffer.toString();
   }
 }

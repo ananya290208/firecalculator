@@ -53,15 +53,15 @@ class LandingPillarsSection extends StatelessWidget {
     final drpsCard = _PillarCard(
       key: drpsKey,
       badgeLabel: '02 · INDIAN REALITIES',
-      metricPill: '100-Pt Audit',
+      metricPill: '100-Pt Index',
       icon: Icons.verified_user_outlined,
       title: 'Desi Retirement',
       description:
-          'Evaluate holistic retirement readiness tailored to Indian household realities—accounting for withdrawal sustainability, liquidity buffers, healthcare defense, family obligations, longevity, and estate hygiene.',
+          'Assess overall retirement readiness tailored to Indian households—balancing withdrawal margin, cashflow runway, medical cover, family milestones, longevity, and legacy paperwork.',
       highlights: const [
-        '6-pillar weighted readiness scorecard with live action items',
-        'Base + super top-up healthcare & senior parent risk ring-fencing',
-        'Net unencumbered corpus after family goals & debt PV',
+        '6-dimension weighted readiness index with prioritized action steps',
+        'Base + super top-up medical cover & family care separation',
+        'Free investable corpus after earmarked goals & loan balances',
       ],
       ctaLabel: 'Explore Desi Retirement',
       isFullWidthButton: isMobile,

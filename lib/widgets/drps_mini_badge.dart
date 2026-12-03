@@ -122,7 +122,7 @@ class DrpsMiniBadge extends StatelessWidget {
               ),
               icon: const Icon(Icons.arrow_forward_rounded, size: 14),
               label: const Text(
-                'View Audit',
+                'View Index',
                 style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
               ),
               onPressed: onNavigateToDrps,

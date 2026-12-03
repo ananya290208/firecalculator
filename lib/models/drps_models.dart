@@ -1,36 +1,36 @@
 import 'package:flutter/material.dart';
 
 enum DrpsTier {
-  fortress, // 90 - 100
-  substantiallyPrepared, // 75 - 89
-  partiallyShielded, // 50 - 74
-  highFragility, // < 50
+  fortress, // 85 - 100 (Independence Ready)
+  substantiallyPrepared, // 70 - 84 (Steady & Advancing)
+  partiallyShielded, // 50 - 69 (Building Momentum)
+  highFragility, // < 50 (Early Foundation)
 }
 
 extension DrpsTierDetails on DrpsTier {
   String get title {
     switch (this) {
       case DrpsTier.fortress:
-        return 'Fortress Ready';
+        return 'Independence Ready';
       case DrpsTier.substantiallyPrepared:
-        return 'On Track — Minor Hardening';
+        return 'Steady & Advancing';
       case DrpsTier.partiallyShielded:
-        return 'Accumulation Heavy';
+        return 'Building Momentum';
       case DrpsTier.highFragility:
-        return 'Needs Redesign';
+        return 'Early Foundation';
     }
   }
 
   String get subtitle {
     switch (this) {
       case DrpsTier.fortress:
-        return 'Bulletproof Ready (Score 85–100)';
+        return 'All-Weather Readiness (Score 85–100)';
       case DrpsTier.substantiallyPrepared:
-        return 'Resilient with Minor Gaps (Score 70–84)';
+        return 'Solid Base, Few Refinements Left (Score 70–84)';
       case DrpsTier.partiallyShielded:
-        return 'Vulnerable to Shocks (Score 50–69)';
+        return 'Exposed to Key Household Risks (Score 50–69)';
       case DrpsTier.highFragility:
-        return 'Under-Prepared (Score < 50)';
+        return 'Needs Core Restructuring (Score < 50)';
     }
   }
 

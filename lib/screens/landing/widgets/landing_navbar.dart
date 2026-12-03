@@ -220,7 +220,7 @@ class LandingNavbar extends StatelessWidget {
                 _SheetNavItem(
                   icon: Icons.verified_user_outlined,
                   label: 'Desi Retirement',
-                  subtitle: '6-pillar Indian household readiness audit',
+                  subtitle: '6-dimension Indian household readiness check',
                   onTap: () {
                     Navigator.of(sheetCtx).pop();
                     onScrollToDrps();

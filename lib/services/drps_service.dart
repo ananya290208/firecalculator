@@ -122,58 +122,58 @@ class DrpsService {
     if (!drpsInputs.hasIndependentHealthCover) {
       recommendations.add(const DrpsActionItem(
         priority: 1,
-        priorityLabel: 'P1 CRITICAL DEFENSE',
-        title: 'Acquire Standalone Retail Health Floater',
+        priorityLabel: 'P1 ESSENTIAL COVER',
+        title: 'Get a Standalone Retail Health Floater',
         description:
-            'Secure a ₹10L–₹15L independent family health policy outside employer cover to elapse pre-existing disease waiting periods before FIRE.',
+            'Start a ₹10L–₹15L personal family health policy outside employer insurance so pre-existing condition waiting periods finish before you exit work.',
         scoreBoost: 8,
-        pillarName: 'Healthcare Defense',
+        pillarName: 'Medical & Health Shield',
         icon: Icons.health_and_safety_rounded,
       ));
     }
 
-    // Rec 2: Sequence of Returns Bucket
+    // Rec 2: Cashflow Runway / Market Cushion
     if (p2Score < 20.0) {
       final double neededFor3Y = target3Yrs - debtBucket;
       final String neededStr = neededFor3Y > 0
-          ? 'Add ₹${(neededFor3Y / 100000.0).toStringAsFixed(1)}L to your 7% Debt/Arbitrage bucket'
-          : 'Fund your 7% Debt/Arbitrage bucket';
+          ? 'Add ₹${(neededFor3Y / 100000.0).toStringAsFixed(1)}L to your liquid/arbitrage debt reserve'
+          : 'Fund your liquid/arbitrage debt reserve';
       recommendations.add(DrpsActionItem(
         priority: p2Score == 0 ? 1 : 2,
-        priorityLabel: p2Score == 0 ? 'P1 HIGH IMPACT' : 'P2 SEQUENCE RISK',
-        title: 'Build 3-Year Sequence-of-Returns Debt Buffer',
+        priorityLabel: p2Score == 0 ? 'P1 CASH RUNWAY' : 'P2 MARKET CUSHION',
+        title: 'Build a 3-Year Cashflow Cushion',
         description:
-            '$neededStr to insulate equity withdrawals against post-FIRE market downturns.',
+            '$neededStr so you never have to sell equity funds during an early retirement downturn.',
         scoreBoost: (20.0 - p2Score).toInt(),
-        pillarName: 'Sequence-of-Returns & Liquidity',
+        pillarName: 'Cashflow Runway & Market Cushion',
         icon: Icons.shield_rounded,
       ));
     }
 
-    // Rec 3: Net Unencumbered Corpus SWR gap
+    // Rec 3: Free Corpus & Withdrawal Margin gap
     if (p1Score < 30.0) {
       if (multiple < 25.0) {
         final double gapTo25x = (25.0 * annualExp) - netCorpus;
         recommendations.add(DrpsActionItem(
           priority: 1,
-          priorityLabel: 'P1 CAPITAL ADEQUACY',
-          title: 'Reach 25x Net Unencumbered Corpus Target',
+          priorityLabel: 'P1 CORPUS DEPTH',
+          title: 'Reach 25x Free Corpus Baseline',
           description:
-              'Expand investable corpus by ₹${(gapTo25x / 10000000.0).toStringAsFixed(2)} Cr (or reduce ring-fenced commitments) to clear the baseline 25x threshold.',
+              'Grow investable wealth by ₹${(gapTo25x / 10000000.0).toStringAsFixed(2)} Cr (or pare back earmarked commitments) to cross the 25x baseline.',
           scoreBoost: (22.0 - p1Score).clamp(4.0, 10.0).toInt(),
-          pillarName: 'Net Unencumbered Corpus & SWR',
+          pillarName: 'Free Corpus & Withdrawal Margin',
           icon: Icons.account_balance_rounded,
         ));
       } else {
         final double gapTo30x = (30.0 * annualExp) - netCorpus;
         recommendations.add(DrpsActionItem(
           priority: 2,
-          priorityLabel: 'P2 FORTRESS EXPANSION',
-          title: 'Achieve 30x Bulletproof Independence',
+          priorityLabel: 'P2 SAFETY MARGIN',
+          title: 'Build Toward 30x All-Weather Corpus',
           description:
-              'Bridge remaining ₹${(gapTo30x / 10000000.0).toStringAsFixed(2)} Cr gap to unlock full 30x perpetuity withdrawal security.',
+              'Close the remaining ₹${(gapTo30x / 10000000.0).toStringAsFixed(2)} Cr gap to unlock a 3.33% withdrawal cushion for multi-decade stability.',
           scoreBoost: 8,
-          pillarName: 'Net Unencumbered Corpus & SWR',
+          pillarName: 'Free Corpus & Withdrawal Margin',
           icon: Icons.trending_up_rounded,
         ));
       }
@@ -183,12 +183,12 @@ class DrpsService {
     if (!zeroPostFireEmis) {
       recommendations.add(DrpsActionItem(
         priority: 1,
-        priorityLabel: 'P1 DEBT OVERHANG',
-        title: 'Pre-pay Post-Retirement Loan Principal',
+        priorityLabel: 'P1 LOAN CLEARANCE',
+        title: 'Clear Loans Before Retirement Year',
         description:
-            'Eliminate ${emiResults.postRetirementEmiMonths} months of post-FIRE debt overhang (PV ₹${(emiPv / 100000.0).toStringAsFixed(1)}L) to prevent fixed EMIs from draining retirement income.',
+            'Close ${emiResults.postRetirementEmiMonths} months of post-retirement EMIs (PV ₹${(emiPv / 100000.0).toStringAsFixed(1)}L) so fixed loan outflows do not strain retirement cashflow.',
         scoreBoost: 5,
-        pillarName: 'Debt & Claims Ring-Fence',
+        pillarName: 'Debt-Free Exit & Family Goals',
         icon: Icons.money_off_csred_rounded,
       ));
     }
@@ -197,26 +197,26 @@ class DrpsService {
     if (!drpsInputs.hasSuperTopUp25L) {
       recommendations.add(const DrpsActionItem(
         priority: 2,
-        priorityLabel: 'P2 CATASTROPHIC SHIELD',
-        title: 'Layer ₹25L–₹50L Super Top-Up Health Policy',
+        priorityLabel: 'P2 MAJOR MEDICAL SHIELD',
+        title: 'Add a ₹25L–₹50L Super Top-Up Health Cover',
         description:
-            'Pair a high-deductible super top-up with your base floater to protect core equity assets against metro tertiary medical inflation.',
+            'Pair a high-deductible super top-up with your base floater to keep large metro hospital bills away from your equity portfolio.',
         scoreBoost: 6,
-        pillarName: 'Healthcare Defense',
+        pillarName: 'Medical & Health Shield',
         icon: Icons.security_rounded,
       ));
     }
 
-    // Rec 6: Estate & Nominations
+    // Rec 6: Legacy Paperwork & Nominations
     if (!drpsInputs.hasUpdatedNominationsAndWill) {
       recommendations.add(const DrpsActionItem(
         priority: 3,
-        priorityLabel: 'P3 LEGAL HYGIENE',
-        title: 'Register Will & Update 100% Nominations',
+        priorityLabel: 'P3 LEGACY READINESS',
+        title: 'Complete Nominations & Draft a Will',
         description:
-            'Verify legal nominees across all Mutual Fund folios, EPF accounts, and bank accounts, and draft a registered testamentary Will.',
+            'Confirm nominees across all Mutual Fund folios, EPF, Demat, and bank accounts, and put a simple registered Will in place.',
         scoreBoost: 5,
-        pillarName: 'Estate & Hygiene',
+        pillarName: 'Legacy Paperwork & Next Chapter',
         icon: Icons.assignment_turned_in_rounded,
       ));
     }
@@ -225,12 +225,12 @@ class DrpsService {
     if (!adequateInflation) {
       recommendations.add(DrpsActionItem(
         priority: 2,
-        priorityLabel: 'P2 ASSUMPTION REALISM',
+        priorityLabel: 'P2 INFLATION CHECK',
         title: 'Model Realistic Inflation at >= 6.0%',
         description:
-            'Current inflation assumption (${(fireInputs.expectedInflationRate * 100).toStringAsFixed(1)}%) is under-modeled for Indian metro healthcare and lifestyle escalation.',
+            'Current inflation assumption (${(fireInputs.expectedInflationRate * 100).toStringAsFixed(1)}%) is low for Indian metro household and healthcare cost growth.',
         scoreBoost: 5,
-        pillarName: 'Longevity & Inflation',
+        pillarName: 'Inflation & Multi-Decade Horizon',
         icon: Icons.price_change_rounded,
       ));
     }
@@ -239,26 +239,26 @@ class DrpsService {
     if (!drpsInputs.hasSpousalLongevityModeled) {
       recommendations.add(const DrpsActionItem(
         priority: 2,
-        priorityLabel: 'P2 SPONSORSHIP CONTINUITY',
-        title: 'Model Joint Spousal Cashflow to Age 85+',
+        priorityLabel: 'P2 SPOUSAL HORIZON',
+        title: 'Plan Joint Spousal Cashflow to Age 85+',
         description:
-            'Ensure retirement corpus modeling accounts for survivorship horizon and escalating late-life geriatric care outlays.',
+            'Stretch retirement cashflow planning across both partners’ lifespans, accounting for higher late-life care expenses.',
         scoreBoost: 5,
-        pillarName: 'Longevity & Inflation',
+        pillarName: 'Inflation & Multi-Decade Horizon',
         icon: Icons.people_alt_rounded,
       ));
     }
 
-    // Rec 9: Purpose Plan
+    // Rec 9: Next-Chapter Plan
     if (!drpsInputs.hasPostFirePurposePlan) {
       recommendations.add(const DrpsActionItem(
         priority: 3,
-        priorityLabel: 'P3 PURPOSE ARCHITECTURE',
-        title: 'Structure Post-FIRE Active Purpose Plan',
+        priorityLabel: 'P3 NEXT-CHAPTER PLAN',
+        title: 'Map Your Post-Career Routine & Interests',
         description:
-            'Define structured consulting, mentoring, fitness routines, and creative interests for long-term psychological fulfillment.',
+            'Outline advisory work, mentoring, fitness habits, and creative pursuits so life after full-time work stays energizing.',
         scoreBoost: 5,
-        pillarName: 'Purpose & Hygiene',
+        pillarName: 'Legacy Paperwork & Next Chapter',
         icon: Icons.self_improvement_rounded,
       ));
     }

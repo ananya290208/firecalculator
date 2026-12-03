@@ -214,32 +214,32 @@ class RoadmapService {
 
     final pillarScores = <RoadmapPillarItem>[
       RoadmapPillarItem(
-        name: '1. Net Unencumbered Corpus & SWR',
+        name: '1. Free Corpus & Withdrawal Margin',
         score: drps.pillar1Score.round(),
         maxScore: 30,
       ),
       RoadmapPillarItem(
-        name: '2. Sequence-of-Returns & Bucket Liquidity',
+        name: '2. Cashflow Runway & Market Cushion',
         score: drps.pillar2Score.round(),
         maxScore: 20,
       ),
       RoadmapPillarItem(
-        name: '3. Three-Layer Healthcare Defense',
+        name: '3. Medical & Family Health Shield',
         score: drps.pillar3Score.round(),
         maxScore: 20,
       ),
       RoadmapPillarItem(
-        name: '4. Debt & Household Claims Ring-Fence',
+        name: '4. Debt-Free Exit & Family Goals',
         score: drps.pillar4Score.round(),
         maxScore: 10,
       ),
       RoadmapPillarItem(
-        name: '5. Longevity, Inflation & Spousal Horizon',
+        name: '5. Inflation & Multi-Decade Horizon',
         score: drps.pillar5Score.round(),
         maxScore: 10,
       ),
       RoadmapPillarItem(
-        name: '6. Estate, Nomination & Purpose Hygiene',
+        name: '6. Legacy Paperwork & Next-Chapter Plan',
         score: drps.pillar6Score.round(),
         maxScore: 10,
       ),
@@ -287,7 +287,7 @@ class RoadmapService {
     ];
     if (dash.totalMilestoneExpenses > 0) {
       phase2Actions.add(
-        'Ring-fence ${CurrencyFormatter.formatCompactINR(dash.totalMilestoneExpenses)} for life milestones via dedicated ${CurrencyFormatter.formatINR(dash.milestoneMonthlySipNeeded)}/mo sinking fund SIP.',
+        'Set aside ${CurrencyFormatter.formatCompactINR(dash.totalMilestoneExpenses)} for life milestones via dedicated ${CurrencyFormatter.formatINR(dash.milestoneMonthlySipNeeded)}/mo sinking fund SIP.',
       );
     }
     if (emi.postRetirementEmiMonths > 0) {
@@ -323,13 +323,13 @@ class RoadmapService {
       RoadmapPhase(
         phaseCode: 'PHASE 02',
         timeframe: yrs <= 2 ? 'Year 1' : 'Years 1–$midYear',
-        title: 'Compound Capital & Ring-Fence Goals',
+        title: 'Compound Capital & Separate Family Goals',
         actions: phase2Actions,
       ),
       RoadmapPhase(
         phaseCode: 'PHASE 03',
         timeframe: yrs <= 2 ? 'Pre-Exit Window' : 'Years $preFireStart–$yrs',
-        title: 'Build Sequence-of-Returns Shield',
+        title: 'Build 3-Year Cashflow Cushion',
         actions: phase3Actions,
       ),
       RoadmapPhase(
@@ -422,7 +422,7 @@ class RoadmapService {
     buf.writeln('- **PED Timing Note:** ${r.pedGuidance}');
     buf.writeln();
 
-    buf.writeln('## 3. Desi Retirement 6-Pillar Audit (${r.desiScore}/100)');
+    buf.writeln('## 3. Desi Retirement 6-Dimension Check (${r.desiScore}/100)');
     for (final p in r.pillarScores) {
       buf.writeln('- **${p.name}:** ${p.score}/${p.maxScore}');
     }
@@ -725,7 +725,7 @@ class RoadmapService {
                     crossAxisAlignment: pw.CrossAxisAlignment.start,
                     children: [
                       pw.Text(
-                        '1. DESI RETIREMENT 6-PILLAR AUDIT (${r.desiScore}/100)',
+                        '1. DESI RETIREMENT 6-DIMENSION CHECK (${r.desiScore}/100)',
                         style: pw.TextStyle(
                           fontSize: 8,
                           fontWeight: pw.FontWeight.bold,
@@ -1057,7 +1057,7 @@ class RoadmapService {
         '${r.postRetirementEmiMonths} months past target year'
       ),
       (
-        'Ring-Fenced Life Milestones',
+        'Earmarked Life Milestones',
         CurrencyFormatter.formatCompactINR(r.totalMilestoneExpenses),
         'Sinking Fund SIP: ${CurrencyFormatter.formatINR(r.milestoneMonthlySipNeeded)}/mo'
       ),
@@ -1083,7 +1083,7 @@ class RoadmapService {
     ]);
     final pillarHeaderIdx = summarySheet.maxRows;
     summarySheet.appendRow([
-      xl.TextCellValue('Desi Retirement Pillar'),
+      xl.TextCellValue('Desi Retirement Dimension'),
       xl.TextCellValue('Score'),
       xl.TextCellValue('Max Score'),
     ]);

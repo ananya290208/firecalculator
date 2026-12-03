@@ -29,8 +29,8 @@ class LandingHowItWorksSection extends StatelessWidget {
       stepNumber: '02',
       title: 'Stress-test readiness & habits',
       description:
-          'Audit all 6 Desi Retirement pillars—liquidity buckets, healthcare protection, family obligations, and EMI overhangs—while validating daily rhythm in Zen Mode.',
-      detailBadge: '6-Pillar Audit · Zero Guesswork',
+          'Check all 6 Desi Retirement dimensions—cashflow cushions, medical protection, family goals, and loan clearance—while validating daily rhythm in Zen Mode.',
+      detailBadge: '6-Dimension Check · Zero Guesswork',
     );
 
     const step3 = _HowItWorksStepCard(

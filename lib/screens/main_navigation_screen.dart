@@ -173,7 +173,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             _buildLockedFeatureBullet('10-Year Multi-Horizon Trajectory Matrix'),
             _buildLockedFeatureBullet('Scenario Comparison Engine (Save up to 5 Models)'),
             _buildLockedFeatureBullet('Insurance Protection Stack (Life, Health, Critical Illness)'),
-            _buildLockedFeatureBullet('Desi Retirement Scorecard (100-Point Audit)'),
+            _buildLockedFeatureBullet('Desi Retirement Readiness Index (100-Point Check)'),
             const SizedBox(height: 14),
             Container(
               padding: const EdgeInsets.all(10),

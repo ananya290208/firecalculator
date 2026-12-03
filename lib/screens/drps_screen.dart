@@ -162,7 +162,7 @@ class _DrpsScreenState extends State<DrpsScreen> {
                 Row(
                   children: [
                     const Text(
-                      'DESI RETIREMENT SCORECARD',
+                      'DESI RETIREMENT READINESS INDEX',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w900,
@@ -180,7 +180,7 @@ class _DrpsScreenState extends State<DrpsScreen> {
                         border: Border.all(color: AppTheme.primaryGreen),
                       ),
                       child: const Text(
-                        '100-POINT AUDIT',
+                        '100-POINT CHECK',
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w800,
@@ -193,7 +193,7 @@ class _DrpsScreenState extends State<DrpsScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Desi Retirement Preparedness Score — Evaluating Indian Household Capital, Debt, Health, Longevity & Estate Resilience.',
+                  'Measuring Indian household retirement strength across corpus depth, cash runway, medical shield, debt freedom, longevity & legacy.',
                   style: TextStyle(
                     fontSize: 12,
                     color: Colors.white.withOpacity(0.8),
@@ -431,7 +431,7 @@ class _DrpsScreenState extends State<DrpsScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text(
-                'Preparedness Score',
+                'Readiness Index',
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w800,
@@ -588,7 +588,7 @@ class _DrpsScreenState extends State<DrpsScreen> {
               const SizedBox(width: 8),
               const Expanded(
                 child: Text(
-                  'Top Actions to Reach 90+',
+                  'Priority Steps to Reach 90+',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
@@ -606,7 +606,7 @@ class _DrpsScreenState extends State<DrpsScreen> {
                     border: Border.all(color: const Color(0xFF047857)),
                   ),
                   child: const Text(
-                    'FORTRESS SECURED',
+                    'ALL-WEATHER READY',
                     style: TextStyle(
                       fontSize: 9,
                       fontWeight: FontWeight.w800,
@@ -618,7 +618,7 @@ class _DrpsScreenState extends State<DrpsScreen> {
           ),
           const SizedBox(height: 6),
           const Text(
-            'Prioritized adjustments to eliminate vulnerability points and maximize Desi resilience:',
+            'Focused adjustments to close weak spots and strengthen long-term household independence:',
             style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
           ),
           const SizedBox(height: 14),
@@ -636,7 +636,7 @@ class _DrpsScreenState extends State<DrpsScreen> {
                   SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'Outstanding! All 6 core pillars are fully fortified against retirement sequence-of-returns, inflation, healthcare, and estate risks.',
+                      'Well built! All 6 readiness dimensions are solidly covered across corpus depth, market buffers, medical protection, longevity, and legacy planning.',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -781,7 +781,7 @@ class _DrpsScreenState extends State<DrpsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Pillar 1: Net Unencumbered Corpus & SWR',
+                      'Dimension 1: Free Corpus & Withdrawal Margin',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
@@ -789,7 +789,7 @@ class _DrpsScreenState extends State<DrpsScreen> {
                       ),
                     ),
                     Text(
-                      'Projected Corpus minus Ring-Fenced Family Goals & Post-FIRE Loan PV',
+                      'Projected investable wealth after setting aside family milestones & post-exit loan balance',
                       style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
                     ),
                   ],
@@ -814,7 +814,7 @@ class _DrpsScreenState extends State<DrpsScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     const Text(
-                      'Net Unencumbered Corpus:',
+                      'Free Retirement Corpus:',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
@@ -853,11 +853,11 @@ class _DrpsScreenState extends State<DrpsScreen> {
             ),
           ),
           const SizedBox(height: 14),
-          // Editable Ring-fenced Goals Input
+          // Editable Earmarked Family/Goal Reserve Input
           CurrencyInputField(
-            label: 'Ring-Fenced Family/Goal Corpus (₹)',
+            label: 'Earmarked Family & Goal Reserve (₹)',
             guidance:
-                'Capital earmarked for kids education, weddings, or parental obligations (defaults from Milestones)',
+                'Funds set aside for education, weddings, or family commitments (defaults from Milestones)',
             initialValue: results.ringFencedGoalsAmount,
             type: InputType.currency,
             step: 500000,
@@ -931,7 +931,7 @@ class _DrpsScreenState extends State<DrpsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Pillar 2: Sequence-of-Returns & Bucket Liquidity',
+                      'Dimension 2: Cashflow Runway & Market Cushion',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
@@ -939,7 +939,7 @@ class _DrpsScreenState extends State<DrpsScreen> {
                       ),
                     ),
                     Text(
-                      'Debt / Arbitrage cashflow buffer to prevent forced equity liquidations',
+                      'Low-volatility cash & debt reserve to avoid selling equity during market dips',
                       style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
                     ),
                   ],
@@ -963,7 +963,7 @@ class _DrpsScreenState extends State<DrpsScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     const Text(
-                      'Buffer Duration Covered:',
+                      'Cash Runway Covered:',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
@@ -1015,7 +1015,7 @@ class _DrpsScreenState extends State<DrpsScreen> {
                       border: Border.all(color: const Color(0xFFFDE68A)),
                     ),
                     child: Text(
-                      '⚠️ Shortfall of ₹${(results.debtBucketShortfall / 100000.0).toStringAsFixed(1)}L to attain full 3.0-year immunity (+20 pts).',
+                      '⚠️ Shortfall of ₹${(results.debtBucketShortfall / 100000.0).toStringAsFixed(1)}L to reach a full 3.0-year cash cushion (+20 pts).',
                       style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
@@ -1028,11 +1028,11 @@ class _DrpsScreenState extends State<DrpsScreen> {
             ),
           ),
           const SizedBox(height: 14),
-          // Editable Debt Bucket Balance
+          // Editable Liquid / Debt Cushion Balance
           CurrencyInputField(
-            label: 'Debt / Arbitrage Bucket Balance (₹)',
+            label: 'Liquid / Debt Cushion Balance (₹)',
             guidance:
-                'Cash, liquid funds, arbitrage, and fixed deposits available as a drawdown cushion',
+                'Cash, liquid funds, arbitrage, and fixed deposits held as a living-expense cushion',
             initialValue: results.debtBucketBalance,
             type: InputType.currency,
             step: 200000,
@@ -1104,7 +1104,7 @@ class _DrpsScreenState extends State<DrpsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Pillar 3: Three-Layer Healthcare Defense',
+                      'Dimension 3: Medical & Family Health Shield',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
@@ -1112,7 +1112,7 @@ class _DrpsScreenState extends State<DrpsScreen> {
                       ),
                     ),
                     Text(
-                      'Pre-existing waiting periods, super top-up & medical buffers',
+                      'Standalone retail floater, catastrophic top-up & dedicated annual medical reserve',
                       style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
                     ),
                   ],
@@ -1123,9 +1123,9 @@ class _DrpsScreenState extends State<DrpsScreen> {
           ),
           const SizedBox(height: 14),
           _buildToggleTile(
-            title: 'Independent Family Floater outside employer cover (+8 pts)',
+            title: 'Standalone Retail Family Floater beyond employer cover (+8 pts)',
             subtitle:
-                'Bought >= 3 years prior to FIRE so 24-36mo waiting periods are completed before corporate exit.',
+                'Started >= 3 years before work exit so 24–36 month waiting periods finish while still employed.',
             value: inputs.hasIndependentHealthCover,
             onChanged: (val) {
               widget.controller.updateDrpsField(hasIndependentHealthCover: val);
@@ -1133,9 +1133,9 @@ class _DrpsScreenState extends State<DrpsScreen> {
           ),
           const SizedBox(height: 8),
           _buildToggleTile(
-            title: 'Layered Super Top-Up >= ₹25L Sum Insured (+6 pts)',
+            title: 'High-Limit Super Top-Up >= ₹25L Sum Insured (+6 pts)',
             subtitle:
-                'Aggregate annual deductible matched to base floater, safeguarding against tertiary inflation.',
+                'Annual deductible aligned to your base floater to guard savings against major hospital bills.',
             value: inputs.hasSuperTopUp25L,
             onChanged: (val) {
               widget.controller.updateDrpsField(hasSuperTopUp25L: val);
@@ -1143,9 +1143,9 @@ class _DrpsScreenState extends State<DrpsScreen> {
           ),
           const SizedBox(height: 8),
           _buildToggleTile(
-            title: 'Dedicated Medical Buffer & Premiums in FIRE budget (+6 pts)',
+            title: 'Annual Medical Reserve & Premiums factored in budget (+6 pts)',
             subtitle:
-                'Annual insurance premiums and ₹1L–₹1.5L/yr out-of-pocket fund included in baseline expenses.',
+                'Ongoing renewal premiums plus ₹1L–₹1.5L/yr out-of-pocket medical reserve built into expenses.',
             value: inputs.hasDedicatedMedicalBuffer,
             onChanged: (val) {
               widget.controller.updateDrpsField(hasDedicatedMedicalBuffer: val);
@@ -1191,7 +1191,7 @@ class _DrpsScreenState extends State<DrpsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Pillar 4: Debt & Household Claims Ring-Fence',
+                      'Dimension 4: Debt-Free Exit & Family Goals',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
@@ -1199,7 +1199,7 @@ class _DrpsScreenState extends State<DrpsScreen> {
                       ),
                     ),
                     Text(
-                      'Zero debt obligations extending into retirement and family claims partitioned',
+                      'Clearing EMIs before retirement and separating dependent family milestones',
                       style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
                     ),
                   ],
@@ -1241,8 +1241,8 @@ class _DrpsScreenState extends State<DrpsScreen> {
                     children: [
                       Text(
                         results.hasZeroPostFireEmis
-                            ? 'Zero Post-FIRE Debt Overhang (+5 pts Auto-Awarded)'
-                            : 'Post-FIRE Loan Overhang Detected (0 / 5 pts)',
+                            ? 'Debt-Free Retirement Transition (+5 pts Auto-Awarded)'
+                            : 'Active Loan EMIs Past Target Year (0 / 5 pts)',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
@@ -1271,9 +1271,9 @@ class _DrpsScreenState extends State<DrpsScreen> {
           ),
           const SizedBox(height: 10),
           _buildToggleTile(
-            title: 'Parents & Children milestones ring-fenced (+5 pts)',
+            title: 'Parents & children milestones separated from retirement pool (+5 pts)',
             subtitle:
-                'Non-negotiable dependent goals (college, weddings, senior care) isolated from living corpus.',
+                'Essential family goals (higher education, weddings, parent care) funded separately from living corpus.',
             value: inputs.hasRingFencedMilestones,
             onChanged: (val) {
               widget.controller.updateDrpsField(hasRingFencedMilestones: val);
@@ -1319,7 +1319,7 @@ class _DrpsScreenState extends State<DrpsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Pillar 5: Longevity, Inflation & Spousal Horizon',
+                      'Dimension 5: Inflation & Multi-Decade Horizon',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
@@ -1327,7 +1327,7 @@ class _DrpsScreenState extends State<DrpsScreen> {
                       ),
                     ),
                     Text(
-                      'Realistic inflation baseline (>= 6%) and joint dual-longevity safety',
+                      'Stress-testing Indian living cost escalation (>= 6%) and joint spousal life span',
                       style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
                     ),
                   ],
@@ -1447,7 +1447,7 @@ class _DrpsScreenState extends State<DrpsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Pillar 6: Estate, Nomination & Purpose Hygiene',
+                      'Dimension 6: Legacy Paperwork & Next-Chapter Plan',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
@@ -1455,7 +1455,7 @@ class _DrpsScreenState extends State<DrpsScreen> {
                       ),
                     ),
                     Text(
-                      'Seamless inter-generational transfer and psychological retirement roadmap',
+                      'Smooth asset handover for family and a fulfilling post-career routine',
                       style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
                     ),
                   ],
@@ -1468,7 +1468,7 @@ class _DrpsScreenState extends State<DrpsScreen> {
           _buildToggleTile(
             title: 'All MF/EPF/Bank nominations & Will updated (+5 pts)',
             subtitle:
-                '100% legal nominees registered across all folios, bank accounts, and a registered testamentary Will in place.',
+                '100% legal nominees verified across all folios and accounts, backed by a registered Will.',
             value: inputs.hasUpdatedNominationsAndWill,
             onChanged: (val) {
               widget.controller
@@ -1477,9 +1477,9 @@ class _DrpsScreenState extends State<DrpsScreen> {
           ),
           const SizedBox(height: 8),
           _buildToggleTile(
-            title: 'Post-FIRE routine & purpose plan defined (+5 pts)',
+            title: 'Post-career routine & personal engagement plan ready (+5 pts)',
             subtitle:
-                'Structured consulting, mentoring, fitness routines, and passion projects mapped for sustained fulfillment.',
+                'Advisory work, mentoring, fitness habits, and personal projects sketched out for life after work.',
             value: inputs.hasPostFirePurposePlan,
             onChanged: (val) {
               widget.controller.updateDrpsField(hasPostFirePurposePlan: val);

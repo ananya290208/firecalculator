@@ -392,18 +392,18 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify Desi Retirement Screen elements
-    expect(find.text('DESI RETIREMENT SCORECARD'), findsOneWidget);
-    expect(find.text('100-POINT AUDIT'), findsOneWidget);
-    expect(find.text('Preparedness Score'), findsOneWidget);
-    expect(find.text('Top Actions to Reach 90+'), findsOneWidget);
+    expect(find.text('DESI RETIREMENT READINESS INDEX'), findsOneWidget);
+    expect(find.text('100-POINT CHECK'), findsOneWidget);
+    expect(find.text('Readiness Index'), findsOneWidget);
+    expect(find.text('Priority Steps to Reach 90+'), findsOneWidget);
 
-    // Verify all 6 pillars are rendered
-    expect(find.text('Pillar 1: Net Unencumbered Corpus & SWR'), findsOneWidget);
-    expect(find.text('Pillar 2: Sequence-of-Returns & Bucket Liquidity'), findsOneWidget);
-    expect(find.text('Pillar 3: Three-Layer Healthcare Defense'), findsOneWidget);
-    expect(find.text('Pillar 4: Debt & Household Claims Ring-Fence'), findsOneWidget);
-    expect(find.text('Pillar 5: Longevity, Inflation & Spousal Horizon'), findsOneWidget);
-    expect(find.text('Pillar 6: Estate, Nomination & Purpose Hygiene'), findsOneWidget);
+    // Verify all 6 dimensions are rendered
+    expect(find.text('Dimension 1: Free Corpus & Withdrawal Margin'), findsOneWidget);
+    expect(find.text('Dimension 2: Cashflow Runway & Market Cushion'), findsOneWidget);
+    expect(find.text('Dimension 3: Medical & Family Health Shield'), findsOneWidget);
+    expect(find.text('Dimension 4: Debt-Free Exit & Family Goals'), findsOneWidget);
+    expect(find.text('Dimension 5: Inflation & Multi-Decade Horizon'), findsOneWidget);
+    expect(find.text('Dimension 6: Legacy Paperwork & Next-Chapter Plan'), findsOneWidget);
 
     // Verify interactive toggle updates controller
     final nominationsTile = find.textContaining('All MF/EPF/Bank nominations & Will updated');
