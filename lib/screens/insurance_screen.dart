@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../controllers/fire_calculator_controller.dart';
 import '../models/insurance_models.dart';
+import '../services/insurance_service.dart';
 import '../theme/app_theme.dart';
+import '../theme/landing_tokens.dart';
 import '../utils/currency_formatter.dart';
 import '../widgets/currency_input_field.dart';
-import '../widgets/insurance_advisor_panel.dart';
 import 'roadmap_screen.dart';
 
+/// Focused, zero-fluff 2-step Insurance Planner wired directly to live FIRE state.
+///
+/// Step 1: Required Insurance Cover (4 auto-computed cards from FIRE inputs)
+/// Step 2: Existing Insurance Covers -> Live Net Gap / Surplus comparison
 class InsuranceScreen extends StatefulWidget {
   final FireCalculatorController controller;
   final VoidCallback? onNavigateToCalculator;
@@ -26,6 +32,22 @@ class InsuranceScreen extends StatefulWidget {
 }
 
 class _InsuranceScreenState extends State<InsuranceScreen> {
+  late final TextEditingController _termEndController;
+
+  @override
+  void initState() {
+    super.initState();
+    _termEndController = TextEditingController(
+      text: widget.controller.insuranceInputs.termPolicyEndAgeOrYear.toString(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _termEndController.dispose();
+    super.dispose();
+  }
+
   void _openOnePagerRoadmap(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -43,232 +65,123 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
     return ListenableBuilder(
       listenable: widget.controller,
       builder: (context, _) {
-        final results = widget.controller.insuranceResults;
         final inputs = widget.controller.insuranceInputs;
+        final results = widget.controller.insuranceResults;
+
+        final syncedEnd = inputs.termPolicyEndAgeOrYear.toString();
+        if (_termEndController.text != syncedEnd &&
+            !FocusScope.of(context).hasFocus) {
+          _termEndController.text = syncedEnd;
+        }
 
         return Scaffold(
-          backgroundColor: AppTheme.bgLight,
+          backgroundColor: LandingTokens.canvas,
           body: SafeArea(
             child: SelectionArea(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 16, vertical: 20),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1200),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _buildHeroHeader(results, inputs),
-                        const SizedBox(height: 18),
-                        _buildAdditionalCoverRecommendationSection(
-                            results, inputs),
-                        const SizedBox(height: 20),
-                        InsuranceAdvisorPanel(controller: widget.controller),
-                        const SizedBox(height: 20),
-                        _buildHorizonMatrixSection(results),
-                        const SizedBox(height: 20),
-                        _buildTermLifeStepDownSection(results, inputs),
-                        const SizedBox(height: 20),
-                        _buildHealthArchitectureSection(results, inputs),
-                        const SizedBox(height: 20),
-                        _buildDisabilityCriticalIllnessSection(results),
-                        const SizedBox(height: 20),
-                        _buildBlueprintCustomizer(inputs),
-                        const SizedBox(height: 30),
-                      ],
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final double width = constraints.maxWidth;
+                  final bool isMobile = width < 600;
+                  final bool isDesktop = width >= 1024;
+                  final double hPad = isMobile ? 14 : 24;
+
+                  return SingleChildScrollView(
+                    padding: EdgeInsets.symmetric(horizontal: hPad, vertical: 18),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 1200),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _buildTopSummaryHeader(
+                              context,
+                              inputs: inputs,
+                              results: results,
+                              isMobile: isMobile,
+                            ),
+                            const SizedBox(height: 18),
+                            if (isDesktop)
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    flex: 5,
+                                    child: _buildStep1RequiredSection(
+                                      inputs: inputs,
+                                      results: results,
+                                      isMobile: false,
+                                      isTablet: false,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 20),
+                                  Expanded(
+                                    flex: 6,
+                                    child: _buildStep2ExistingAndGapSection(
+                                      inputs: inputs,
+                                      results: results,
+                                      isMobile: false,
+                                    ),
+                                  ),
+                                ],
+                              )
+                            else
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  _buildStep1RequiredSection(
+                                    inputs: inputs,
+                                    results: results,
+                                    isMobile: isMobile,
+                                    isTablet: !isMobile,
+                                  ),
+                                  const SizedBox(height: 18),
+                                  _buildStep2ExistingAndGapSection(
+                                    inputs: inputs,
+                                    results: results,
+                                    isMobile: isMobile,
+                                  ),
+                                ],
+                              ),
+                            const SizedBox(height: 16),
+                            _buildEstimateFooterNote(),
+                            const SizedBox(height: 16),
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
             ),
           ),
         );
-            },
+      },
     );
   }
 
-  // =========================================================================
-  // TOP EXECUTIVE HERO HEADER & PROTECTION STATUS
-  // =========================================================================
+  // ===========================================================================
+  // COMPACT TOP HEADER BAR (LIVE FIRE CONTEXT + TARGET TOGGLE)
+  // ===========================================================================
 
-  Widget _buildHeroHeader(InsuranceResults results, InsuranceInputs inputs) {
-    Color badgeBg;
-    Color badgeColor;
-    IconData badgeIcon;
-
-    if (results.overallProtectionScore == 'Fully Protected') {
-      badgeBg = const Color(0xFFDCFCE7);
-      badgeColor = const Color(0xFF166534);
-      badgeIcon = Icons.verified_rounded;
-    } else if (results.overallProtectionScore == 'Partially Protected') {
-      badgeBg = const Color(0xFFFEF3C7);
-      badgeColor = const Color(0xFFB45309);
-      badgeIcon = Icons.warning_amber_rounded;
-    } else {
-      badgeBg = const Color(0xFFFEE2E2);
-      badgeColor = const Color(0xFFB91C1C);
-      badgeIcon = Icons.error_outline_rounded;
-    }
+  Widget _buildTopSummaryHeader(
+    BuildContext context, {
+    required InsuranceInputs inputs,
+    required InsuranceResults results,
+    required bool isMobile,
+  }) {
+    final bool covered = results.isFullyCovered;
+    final Color statusFg =
+        covered ? LandingTokens.emeraldReadiness : const Color(0xFFB91C1C);
+    final Color statusBg =
+        covered ? LandingTokens.emeraldSoft : const Color(0xFFFEF2F2);
+    final Color statusBorder =
+        covered ? LandingTokens.emeraldBorder : const Color(0xFFFECACA);
 
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(isMobile ? 16 : 20),
       decoration: BoxDecoration(
         color: AppTheme.primaryNavy,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFF334155)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 12,
-            runSpacing: 10,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: AppTheme.primaryGreen,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(
-                      Icons.health_and_safety_rounded,
-                      color: Colors.white,
-                      size: 22,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  const Flexible(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'INSURANCE & RISK PROTECTION STACK',
-                          style: TextStyle(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF94A3B8),
-                            letterSpacing: 0.8,
-                          ),
-                        ),
-                        SizedBox(height: 2),
-                        Text(
-                          'Horizon-Mapped Asset & Income Shield',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: badgeBg,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(badgeIcon, size: 14, color: badgeColor),
-                    const SizedBox(width: 6),
-                    Text(
-                      results.overallProtectionScore.toUpperCase(),
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        color: badgeColor,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          const Divider(color: Color(0xFF1E293B)),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 12,
-            runSpacing: 10,
-            children: [
-              _buildHeaderStat(
-                label: 'Current Liquid Corpus',
-                value: CurrencyFormatter.formatCrores(
-                    results.currentLiquidCorpus / 10000000.0),
-                sub: '₹3.50 Cr MF + ₹50L EPF',
-              ),
-              _buildHeaderStat(
-                label: 'Monthly Savings Engine',
-                value: '₹${CurrencyFormatter.formatINR(results.monthlySavingsEngine)}/mo',
-                sub: '₹90k MF SIP + ₹50k EPF',
-              ),
-              _buildHeaderStat(
-                label: '6-Yr Compounded Inflows',
-                value: CurrencyFormatter.formatCrores(
-                    results.compoundedEngineValue6Yr / 10000000.0),
-                sub: '₹1.01 Cr principal deposited',
-              ),
-              _buildHeaderStat(
-                label: 'Selected FIRE Runway',
-                value: '${inputs.selectedHorizonYears} Years',
-                sub: 'Target: ${CurrencyFormatter.formatCrores(results.targetFireCorpusSelected / 10000000.0)}',
-              ),
-              FilledButton.icon(
-                key: const ValueKey('open_one_pager_roadmap_button'),
-                onPressed: () => _openOnePagerRoadmap(context),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppTheme.secondaryTeal,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  minimumSize: const Size(0, 48),
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 10),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-                icon: const Icon(Icons.description_outlined, size: 17),
-                label: const Text(
-                  'Generate One-Pager Roadmap',
-                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  // =========================================================================
-  // PROJECTION-BASED ADDITIONAL TERM & HEALTH COVER RECOMMENDATIONS
-  // =========================================================================
-
-  Widget _buildAdditionalCoverRecommendationSection(
-    InsuranceResults results,
-    InsuranceInputs inputs,
-  ) {
-    final liveYears = widget.controller.inputs.targetYears.round();
-    final bool needsTerm = results.additionalTermCoverRecommended > 0;
-    final bool needsHealth = results.totalAdditionalHealthCoverRecommended > 0;
-
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.borderLight),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -277,166 +190,359 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 12,
-            runSpacing: 8,
+            runSpacing: 10,
             children: [
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'PROJECTION-BASED ADDITIONAL COVER RECOMMENDATION',
+                    'INSURANCE PLANNER',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 10.5,
                       fontWeight: FontWeight.w800,
-                      color: AppTheme.secondaryTeal,
-                      letterSpacing: 0.7,
+                      color: Color(0xFF94A3B8),
+                      letterSpacing: 0.9,
                     ),
                   ),
-                  const SizedBox(height: 3),
+                  const SizedBox(height: 2),
                   Text(
-                    'Additional Term & Health Cover for Your $liveYears-Year Retirement Plan',
-                    style: const TextStyle(
-                      fontSize: 16,
+                    'Step 1: What You Need  →  Step 2: Net Gap / Surplus',
+                    style: TextStyle(
+                      fontSize: isMobile ? 15.5 : 18,
                       fontWeight: FontWeight.w800,
-                      color: AppTheme.primaryNavy,
+                      color: Colors.white,
                     ),
                   ),
                 ],
               ),
-              OutlinedButton.icon(
-                onPressed: () => _openOnePagerRoadmap(context),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppTheme.primaryNavy,
-                  side: const BorderSide(color: AppTheme.borderLight),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                ),
-                icon: const Icon(Icons.article_outlined, size: 15),
-                label: const Text(
-                  'View One-Pager Roadmap',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-                ),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: statusBg,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: statusBorder),
+                    ),
+                    child: Text(
+                      covered
+                          ? 'ALL 5 LAYERS COVERED'
+                          : '${results.shortfallCount} SHORTFALL${results.shortfallCount == 1 ? '' : 'S'}',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: statusFg,
+                        letterSpacing: 0.4,
+                      ),
+                    ),
+                  ),
+                  FilledButton.icon(
+                    key: const ValueKey('open_one_pager_roadmap_button'),
+                    onPressed: () => _openOnePagerRoadmap(context),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: LandingTokens.tealPrimary,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      minimumSize: const Size(0, 40),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 8),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    icon: const Icon(Icons.description_outlined, size: 15),
+                    label: const Text(
+                      'One-Pager Roadmap',
+                      style:
+                          TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: 16),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final bool stacked = constraints.maxWidth < 760;
-
-              final termCard = _buildCoverGapCard(
-                icon: Icons.verified_user_outlined,
-                category: 'ADDITIONAL TERM LIFE COVER',
-                headline: results.termRecommendationHeadline,
-                hasGap: needsTerm,
-                actionBadge: needsTerm
-                    ? 'Add +${CurrencyFormatter.formatCompactINR(results.additionalTermCoverRecommended)}'
-                    : 'Sufficient Cover',
-                metrics: [
-                  (
-                    'Existing Term Policy',
-                    CurrencyFormatter.formatCompactINR(
-                        inputs.existingTermLifeCover),
-                  ),
-                  (
-                    'Projection Target (30x)',
-                    CurrencyFormatter.formatCompactINR(
-                        results.liveProjectedTermTarget),
-                  ),
-                  (
-                    'Suggested Bridge Tenure',
-                    '${results.recommendedTermTenureYears} Years',
-                  ),
-                  (
-                    'Est. Additional Premium',
-                    needsTerm
-                        ? '~${CurrencyFormatter.formatINR(results.estimatedAdditionalTermPremiumAnnual)}/yr'
-                        : '₹0/yr',
-                  ),
-                ],
-                rationale: results.termRecommendationRationale,
-              );
-
-              final healthCard = _buildCoverGapCard(
-                icon: Icons.local_hospital_outlined,
-                category: 'ADDITIONAL HEALTH INSURANCE COVER',
-                headline: results.healthRecommendationHeadline,
-                hasGap: needsHealth,
-                actionBadge: needsHealth
-                    ? 'Add +${CurrencyFormatter.formatCompactINR(results.totalAdditionalHealthCoverRecommended)}'
-                    : 'Retirement Ready',
-                metrics: [
-                  (
-                    'Existing Base + Top-Up',
-                    '${CurrencyFormatter.formatCompactINR(inputs.existingHealthBaseCover)} + ${CurrencyFormatter.formatCompactINR(inputs.existingSuperTopUpCover)}',
-                  ),
-                  (
-                    'Projected Base Target',
-                    CurrencyFormatter.formatCompactINR(
-                        results.liveProjectedHealthBaseTarget),
-                  ),
-                  (
-                    'Projected Super Top-Up',
-                    CurrencyFormatter.formatCompactINR(
-                        results.liveProjectedHealthSuperTopUpTarget),
-                  ),
-                  (
-                    'Est. Additional Premium',
-                    needsHealth
-                        ? '~${CurrencyFormatter.formatINR(results.estimatedAdditionalHealthPremiumAnnual)}/yr'
-                        : '₹0/yr',
-                  ),
-                ],
-                rationale: results.healthRecommendationRationale,
-              );
-
-              if (stacked) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+          const SizedBox(height: 14),
+          const Divider(color: Color(0xFF334155), height: 1),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              _headerContextChip(
+                'Horizon',
+                '${results.horizonYears} Yrs',
+              ),
+              _headerContextChip(
+                'Current Corpus',
+                CurrencyFormatter.formatCompactINR(
+                  results.currentInvestableCorpus,
+                ),
+              ),
+              _headerContextChip(
+                inputs.use30xTarget ? 'Target (30x)' : 'Target (25x)',
+                CurrencyFormatter.formatCompactINR(results.targetFireCorpus),
+              ),
+              _headerContextChip(
+                'Future Spend',
+                '${CurrencyFormatter.formatINR(results.futureMonthlyExpenses)}/mo',
+              ),
+              _headerContextChip(
+                'Loans',
+                CurrencyFormatter.formatCompactINR(
+                  results.outstandingLoanPrincipal,
+                ),
+              ),
+              // 25x / 30x Target Switcher
+              Container(
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0F172A),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: const Color(0xFF334155)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    termCard,
-                    const SizedBox(height: 14),
-                    healthCard,
+                    _targetTogglePill(
+                      label: '30x Target',
+                      selected: inputs.use30xTarget,
+                      onTap: () => widget.controller
+                          .updateInsuranceField(use30xTarget: true),
+                    ),
+                    _targetTogglePill(
+                      label: '25x Target',
+                      selected: !inputs.use30xTarget,
+                      onTap: () => widget.controller
+                          .updateInsuranceField(use30xTarget: false),
+                    ),
                   ],
-                );
-              }
-
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: termCard),
-                  const SizedBox(width: 16),
-                  Expanded(child: healthCard),
-                ],
-              );
-            },
+                ),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
 
-  Widget _buildCoverGapCard({
-    required IconData icon,
-    required String category,
-    required String headline,
-    required bool hasGap,
-    required String actionBadge,
-    required List<(String, String)> metrics,
-    required String rationale,
+  Widget _headerContextChip(String label, String value) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0F172A),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFF334155)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            '$label: ',
+            style: const TextStyle(
+              fontSize: 11,
+              color: Color(0xFF94A3B8),
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          Text(
+            value,
+            style: LandingTokens.tabularMetric(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
+              letterSpacing: 0,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _targetTogglePill({
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
   }) {
-    final Color borderColor =
-        hasGap ? const Color(0xFFFDE68A) : const Color(0xFFBBF7D0);
-    final Color badgeBg =
-        hasGap ? const Color(0xFFFEF3C7) : const Color(0xFFDCFCE7);
-    final Color badgeFg =
-        hasGap ? const Color(0xFFB45309) : const Color(0xFF166534);
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(6),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          color: selected ? LandingTokens.tealPrimary : Colors.transparent,
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            color: selected ? Colors.white : const Color(0xFF94A3B8),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ===========================================================================
+  // STEP 1: REQUIRED INSURANCE COVER (4 AUTO-COMPUTED CARDS)
+  // ===========================================================================
+
+  Widget _buildStep1RequiredSection({
+    required InsuranceInputs inputs,
+    required InsuranceResults results,
+    required bool isMobile,
+    required bool isTablet,
+  }) {
+    final cards = [
+      _buildRequiredCard(
+        key: const ValueKey('step1_term_life_card'),
+        indexLabel: '1. TERM LIFE COVER NEEDED',
+        amountText: results.requiredTermLifeCover <= 0
+            ? '₹0 (Self-Insured)'
+            : CurrencyFormatter.formatCompactINR(results.requiredTermLifeCover),
+        exactRupees: CurrencyFormatter.formatINR(results.requiredTermLifeCover),
+        accent: AppTheme.primaryNavy,
+        icon: Icons.verified_user_outlined,
+        breakdownLines: [
+          'Corpus Gap: ${CurrencyFormatter.formatCompactINR((results.targetFireCorpus - results.currentInvestableCorpus).clamp(0.0, double.infinity))}  +  Loans: ${CurrencyFormatter.formatCompactINR(results.outstandingLoanPrincipal)}  +  Ring-Fenced Goals: ${CurrencyFormatter.formatCompactINR(results.ringFencedLifeGoals)}',
+        ],
+        footnote: results.termStepDownNote,
+      ),
+      _buildRequiredCard(
+        key: const ValueKey('step1_health_card'),
+        indexLabel: '2. HEALTH INSURANCE NEEDED (BASE + SUPER TOP-UP)',
+        amountText:
+            CurrencyFormatter.formatCompactINR(results.requiredHealthTotalCover),
+        exactRupees:
+            'Base ${CurrencyFormatter.formatINR(results.requiredHealthBaseCover)} + Super Top-Up ${CurrencyFormatter.formatINR(results.requiredHealthSuperTopUpCover)}',
+        accent: LandingTokens.tealPrimary,
+        icon: Icons.local_hospital_outlined,
+        breakdownLines: const [
+          'Base Family Floater: ₹15,00,000 (independent retail policy outside employer cover)',
+          'Aggregate Super Top-Up: ₹35,00,000 (deductible matched to ₹15L base to protect equity MF corpus)',
+        ],
+      ),
+      _buildRequiredCard(
+        key: const ValueKey('step1_disability_ci_card'),
+        indexLabel: '3. DISABILITY & CRITICAL ILLNESS SHIELD NEEDED',
+        amountText: CurrencyFormatter.formatCompactINR(
+          results.requiredDisabilityCiCover,
+        ),
+        exactRupees:
+            CurrencyFormatter.formatINR(results.requiredDisabilityCiCover),
+        accent: const Color(0xFFB45309),
+        icon: Icons.shield_outlined,
+        breakdownLines: [
+          '36 months × (${CurrencyFormatter.formatINR(results.futureMonthlyExpenses)} Spend + ${CurrencyFormatter.formatINR(results.activeMonthlyEmi)} EMI + ${CurrencyFormatter.formatINR(results.monthlySipAndEpf)} SIP/EPF)',
+        ],
+        footnote:
+            'Protects 3 years of living costs, EMIs, and MF/EPF compounding before FIRE.',
+      ),
+      _buildRequiredCard(
+        key: const ValueKey('step1_emi_medical_reserve_card'),
+        indexLabel: '4. POST-FIRE EMI & MEDICAL LIQUIDITY RESERVE NEEDED',
+        amountText: CurrencyFormatter.formatCompactINR(
+          results.requiredEmiMedicalReserve,
+        ),
+        exactRupees:
+            CurrencyFormatter.formatINR(results.requiredEmiMedicalReserve),
+        accent: LandingTokens.emeraldReadiness,
+        icon: Icons.account_balance_wallet_outlined,
+        breakdownLines: [
+          'Post-FIRE EMI PV: ${CurrencyFormatter.formatCompactINR(results.postFireOverlappingEmiPv)}  +  30-mo Expenses: ${CurrencyFormatter.formatCompactINR(results.futureMonthlyExpenses * 30)}',
+        ],
+        footnote:
+            'Held in low-volatility debt / arbitrage bucket for overlapping EMIs & medical deductibles.',
+      ),
+    ];
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(isMobile ? 16 : 20),
       decoration: BoxDecoration(
-        color: const Color(0xFFFAF9F6),
+        color: LandingTokens.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: LandingTokens.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              _stepPill('STEP 1', LandingTokens.navyPrimary),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Text(
+                  'Required Insurance Cover (Auto-Computed)',
+                  style: TextStyle(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w800,
+                    color: AppTheme.primaryNavy,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          if (isTablet)
+            Column(
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: cards[0]),
+                    const SizedBox(width: 12),
+                    Expanded(child: cards[1]),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: cards[2]),
+                    const SizedBox(width: 12),
+                    Expanded(child: cards[3]),
+                  ],
+                ),
+              ],
+            )
+          else
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (int i = 0; i < cards.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 12),
+                  cards[i],
+                ],
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRequiredCard({
+    Key? key,
+    required String indexLabel,
+    required String amountText,
+    required String exactRupees,
+    required Color accent,
+    required IconData icon,
+    required List<String> breakdownLines,
+    String? footnote,
+  }) {
+    return Container(
+      key: key,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: LandingTokens.canvas,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: borderColor, width: 1.2),
+        border: Border.all(color: LandingTokens.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -444,221 +550,351 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
         children: [
           Row(
             children: [
-              Icon(icon, size: 17, color: AppTheme.primaryNavy),
-              const SizedBox(width: 8),
+              Icon(icon, size: 16, color: accent),
+              const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  category,
-                  style: const TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w800,
-                    color: AppTheme.textMuted,
-                    letterSpacing: 0.6,
-                  ),
-                ),
-              ),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: badgeBg,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Text(
-                  actionBadge,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    color: badgeFg,
-                  ),
+                  indexLabel,
+                  style: LandingTokens.eyebrow(
+                    color: LandingTokens.slateMuted,
+                  ).copyWith(fontSize: 10),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          Text(
-            headline,
-            style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w800,
-              color: AppTheme.primaryNavy,
+          const SizedBox(height: 8),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              amountText,
+              style: LandingTokens.tabularMetric(
+                fontSize: 24,
+                color: accent,
+              ),
             ),
           ),
-          const SizedBox(height: 10),
-          ...metrics.map(
-            (m) => Padding(
-              padding: const EdgeInsets.only(bottom: 5),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          const SizedBox(height: 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              exactRupees,
+              style: LandingTokens.tabularMetric(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                color: LandingTokens.slateSecondary,
+                letterSpacing: 0,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Divider(color: LandingTokens.border, height: 1),
+          const SizedBox(height: 8),
+          for (final line in breakdownLines)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 3),
+              child: Text(
+                line,
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  color: AppTheme.textDark,
+                  height: 1.35,
+                ),
+              ),
+            ),
+          if (footnote != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              footnote,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: accent,
+                height: 1.35,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // ===========================================================================
+  // STEP 2: ENTER EXISTING COVERS + LIVE NET GAP / SURPLUS COMPARISON
+  // ===========================================================================
+
+  Widget _buildStep2ExistingAndGapSection({
+    required InsuranceInputs inputs,
+    required InsuranceResults results,
+    required bool isMobile,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // 2A. Existing Cover Inputs Card
+        Container(
+          padding: EdgeInsets.all(isMobile ? 16 : 20),
+          decoration: BoxDecoration(
+            color: LandingTokens.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: LandingTokens.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
                 children: [
-                  Expanded(
+                  _stepPill('STEP 2', LandingTokens.tealPrimary),
+                  const SizedBox(width: 10),
+                  const Expanded(
                     child: Text(
-                      m.$1,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppTheme.textMuted,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      m.$2,
-                      textAlign: TextAlign.right,
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.textDark,
+                      'Enter Existing Insurance Covers',
+                      style: TextStyle(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w800,
+                        color: AppTheme.primaryNavy,
                       ),
                     ),
                   ),
                 ],
               ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          const Divider(color: AppTheme.borderLight, height: 1),
-          const SizedBox(height: 8),
-          Text(
-            rationale,
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppTheme.textMuted,
-              height: 1.45,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+              const SizedBox(height: 14),
 
-  Widget _buildHeaderStat({
-    required String label,
-    required String value,
-    required String sub,
-  }) {
-    return Container(
-      constraints: const BoxConstraints(minWidth: 160),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFF334155)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF94A3B8),
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w800,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(height: 1),
-          Text(
-            sub,
-            style: const TextStyle(
-              fontSize: 9.5,
-              color: Color(0xFF64748B),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+              // Term Life Cover + Policy End Year/Age
+              _buildTwoFieldRow(
+                isMobile: isMobile,
+                left: CurrencyInputField(
+                  label: 'Existing Personal Term Life Cover (₹)',
+                  guidance: 'Pure personal term sum assured (excluding employer cover)',
+                  initialValue: inputs.existingTermLifeCover,
+                  type: InputType.currency,
+                  step: 2500000,
+                  min: 0,
+                  max: 250000000,
+                  onChanged: (v) => widget.controller
+                      .updateInsuranceField(existingTermLifeCover: v),
+                ),
+                right: _buildTermEndField(inputs),
+              ),
+              const SizedBox(height: 12),
 
-  // =========================================================================
-  // SECTION 1: HORIZON VS REQUIRED INSURANCE PROTECTION MATRIX
-  // =========================================================================
-
-  Widget _buildHorizonMatrixSection(InsuranceResults results) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppTheme.borderLight),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '1. FIRE HORIZON VS. REQUIRED INSURANCE PROTECTION MATRIX',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.primaryNavy,
-                        letterSpacing: 0.6,
-                      ),
-                    ),
-                    SizedBox(height: 3),
-                    Text(
-                      'As investable corpus expands from ₹4.00 Cr to ₹10.47 Cr, insurance shifts from income/debt protection to health/corpus preservation.',
-                      style: TextStyle(fontSize: 11.5, color: AppTheme.textMuted),
-                    ),
-                  ],
+              // Health Base + Super Top-Up
+              _buildTwoFieldRow(
+                isMobile: isMobile,
+                left: CurrencyInputField(
+                  label: 'Existing Personal Health Base Cover (₹)',
+                  guidance: 'Standalone retail family floater outside employer plan',
+                  initialValue: inputs.existingHealthBaseCover,
+                  type: InputType.currency,
+                  step: 500000,
+                  min: 0,
+                  max: 20000000,
+                  onChanged: (v) => widget.controller
+                      .updateInsuranceField(existingHealthBaseCover: v),
+                ),
+                right: CurrencyInputField(
+                  label: 'Existing Health Super Top-Up (₹)',
+                  guidance: 'Aggregate super top-up sum insured above base cover',
+                  initialValue: inputs.existingSuperTopUpCover,
+                  type: InputType.currency,
+                  step: 500000,
+                  min: 0,
+                  max: 50000000,
+                  onChanged: (v) => widget.controller
+                      .updateInsuranceField(existingSuperTopUpCover: v),
                 ),
               ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: AppTheme.bgLight,
-                  borderRadius: BorderRadius.circular(4),
-                  border: Border.all(color: AppTheme.borderLight),
+              const SizedBox(height: 8),
+              _buildSwitchRow(
+                key: const ValueKey('employer_health_cover_switch'),
+                title: 'Employer group health cover is also active',
+                subtitle:
+                    'Informational only — retail base + super top-up still tracked independently.',
+                value: inputs.hasEmployerHealthCover,
+                onChanged: (v) => widget.controller
+                    .updateInsuranceField(hasEmployerHealthCover: v),
+              ),
+              const SizedBox(height: 12),
+
+              // Personal Accident + Critical Illness
+              _buildTwoFieldRow(
+                isMobile: isMobile,
+                left: CurrencyInputField(
+                  label: 'Existing Personal Accident / Disability (₹)',
+                  guidance: 'Standalone accident disability lump-sum cover',
+                  initialValue: inputs.existingPersonalAccidentCover,
+                  type: InputType.currency,
+                  step: 500000,
+                  min: 0,
+                  max: 100000000,
+                  onChanged: (v) => widget.controller
+                      .updateInsuranceField(existingPersonalAccidentCover: v),
                 ),
-                child: const Text(
-                  '6% CPI Inflated',
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.primaryNavy,
-                  ),
+                right: CurrencyInputField(
+                  label: 'Existing Critical Illness Cover (₹)',
+                  guidance: 'Standalone diagnosis lump-sum critical illness cover',
+                  initialValue: inputs.existingCriticalIllnessCover,
+                  type: InputType.currency,
+                  step: 500000,
+                  min: 0,
+                  max: 50000000,
+                  onChanged: (v) => widget.controller
+                      .updateInsuranceField(existingCriticalIllnessCover: v),
                 ),
+              ),
+              const SizedBox(height: 12),
+
+              // Liquid / Debt Medical Buffer + Link Toggle
+              CurrencyInputField(
+                label: 'Existing Liquid / Debt Medical Buffer (₹)',
+                guidance: inputs.linkDebtBucketToMedicalBuffer
+                    ? 'Added on top of linked 7% debt/arbitrage bucket (Total: ${CurrencyFormatter.formatCompactINR(results.effectiveLiquidMedicalBuffer)})'
+                    : 'Manual liquid / debt reserve set aside for post-FIRE EMIs & medical buffer',
+                initialValue: inputs.existingLiquidMedicalBuffer,
+                type: InputType.currency,
+                step: 200000,
+                min: 0,
+                max: 100000000,
+                onChanged: (v) => widget.controller
+                    .updateInsuranceField(existingLiquidMedicalBuffer: v),
+              ),
+              const SizedBox(height: 8),
+              _buildSwitchRow(
+                key: const ValueKey('link_debt_bucket_switch'),
+                title: 'Link existing 7% debt / arbitrage bucket',
+                subtitle:
+                    'Automatically counts your debt/arbitrage bucket toward the Post-FIRE EMI & Medical Reserve.',
+                value: inputs.linkDebtBucketToMedicalBuffer,
+                onChanged: (v) => widget.controller
+                    .updateInsuranceField(linkDebtBucketToMedicalBuffer: v),
+              ),
+              const SizedBox(height: 12),
+              const Divider(color: LandingTokens.border, height: 1),
+              const SizedBox(height: 12),
+
+              // Annual Retail Premiums + Add to FIRE Expense Baseline Toggle
+              CurrencyInputField(
+                label: 'Annual Retail Insurance Premiums (₹/yr)',
+                guidance:
+                    'Monthly equivalent: ${CurrencyFormatter.formatINR(inputs.monthlyRetailPremiumEquivalent)}/mo',
+                initialValue: inputs.annualRetailInsurancePremium,
+                type: InputType.currency,
+                step: 6000,
+                min: 0,
+                max: 2000000,
+                onChanged: (v) => widget.controller
+                    .updateInsuranceField(annualRetailInsurancePremium: v),
+              ),
+              const SizedBox(height: 8),
+              _buildSwitchRow(
+                key: const ValueKey('include_premiums_in_fire_switch'),
+                title: 'Add annual retail premiums to FIRE monthly expenses',
+                subtitle: inputs.includePremiumsInFireExpenses
+                    ? 'Active: +${CurrencyFormatter.formatINR(inputs.monthlyRetailPremiumEquivalent)}/mo included in live FIRE baseline.'
+                    : 'Optional: fold retail term & health renewals directly into your FIRE monthly spend.',
+                value: inputs.includePremiumsInFireExpenses,
+                onChanged: (v) => widget.controller
+                    .updateInsuranceField(includePremiumsInFireExpenses: v),
               ),
             ],
           ),
-          const SizedBox(height: 16),
+        ),
+        const SizedBox(height: 16),
 
-          // Responsive Table / Matrix of the 4 Horizons
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final bool isWide = constraints.maxWidth >= 780;
-
-              if (isWide) {
-                return SingleChildScrollView(
+        // 2B. Live Net Gap / Surplus Comparison Output
+        Container(
+          padding: EdgeInsets.all(isMobile ? 16 : 20),
+          decoration: BoxDecoration(
+            color: LandingTokens.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: LandingTokens.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'LIVE NET GAP / SURPLUS',
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w800,
+                  color: LandingTokens.tealPrimary,
+                  letterSpacing: 0.7,
+                ),
+              ),
+              const SizedBox(height: 2),
+              const Text(
+                'Required Cover vs. Existing Cover',
+                style: TextStyle(
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.primaryNavy,
+                ),
+              ),
+              const SizedBox(height: 14),
+              if (isMobile)
+                // Strict responsive guardrail: Stacked cards on < 600dp (never DataTable)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (int i = 0; i < results.gapRows.length; i++) ...[
+                      if (i > 0) const SizedBox(height: 10),
+                      _buildMobileGapCard(results.gapRows[i]),
+                    ],
+                  ],
+                )
+              else
+                // Tablet & Desktop (>= 600dp): Clean DataTable
+                SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: DataTable(
-                    headingRowColor: WidgetStateProperty.all(const Color(0xFFF8FAFC)),
-                    columnSpacing: 20,
-                    dataRowMinHeight: 76,
-                    dataRowMaxHeight: 88,
+                    key: const ValueKey('insurance_gap_datatable'),
+                    headingRowColor:
+                        WidgetStateProperty.all(LandingTokens.canvas),
+                    columnSpacing: 18,
+                    dataRowMinHeight: 54,
+                    dataRowMaxHeight: 68,
                     columns: const [
-                      DataColumn(label: Text('Horizon & Corpus', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 11.5))),
-                      DataColumn(label: Text('Expense Runway', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 11.5))),
-                      DataColumn(label: Text('25x / 30x Targets', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 11.5))),
-                      DataColumn(label: Text('Core Insurance Priority & Strategy', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 11.5))),
+                      DataColumn(
+                        label: Text(
+                          'Cover Layer',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                      DataColumn(
+                        numeric: true,
+                        label: Text(
+                          'Required',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                      DataColumn(
+                        numeric: true,
+                        label: Text(
+                          'Existing',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                      DataColumn(
+                        label: Text(
+                          'Net Shortfall / Surplus',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
                     ],
-                    rows: results.horizonSnapshots.map((s) {
+                    rows: results.gapRows.map((row) {
                       return DataRow(
                         cells: [
                           DataCell(
@@ -666,840 +902,368 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Text(s.label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: AppTheme.primaryNavy)),
-                                const SizedBox(height: 2),
                                 Text(
-                                  'Corpus: ${CurrencyFormatter.formatCrores(s.projectedCorpus / 10000000.0)}',
-                                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 11, color: AppTheme.primaryGreen),
+                                  row.label,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 12.5,
+                                    color: AppTheme.primaryNavy,
+                                  ),
+                                ),
+                                Text(
+                                  row.subtitle,
+                                  style: const TextStyle(
+                                    fontSize: 10.5,
+                                    color: AppTheme.textMuted,
+                                  ),
                                 ),
                               ],
                             ),
                           ),
                           DataCell(
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text('Base: ₹${CurrencyFormatter.formatINR(s.monthlyExpenseBase)}/mo', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
-                                const SizedBox(height: 2),
-                                Text('Upper: ₹${CurrencyFormatter.formatINR(s.monthlyExpenseUpper)}/mo', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppTheme.accentAmber)),
-                              ],
-                            ),
-                          ),
-                          DataCell(
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text('Base: ${CurrencyFormatter.formatCrores(s.fireTarget25xBase / 10000000.0)} / ${CurrencyFormatter.formatCrores(s.fireTarget30xBase / 10000000.0)}', style: const TextStyle(fontSize: 11)),
-                                const SizedBox(height: 2),
-                                Text('Upper: ${CurrencyFormatter.formatCrores(s.fireTarget25xUpper / 10000000.0)} / ${CurrencyFormatter.formatCrores(s.fireTarget30xUpper / 10000000.0)}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
-                              ],
-                            ),
-                          ),
-                          DataCell(
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 380),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
                               child: Text(
-                                s.corePriority,
-                                style: const TextStyle(fontSize: 11, height: 1.35, color: AppTheme.textDark),
+                                CurrencyFormatter.formatCompactINR(
+                                  row.requiredCover,
+                                ),
+                                style: LandingTokens.tabularMetric(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppTheme.primaryNavy,
+                                  letterSpacing: 0,
+                                ),
                               ),
                             ),
                           ),
+                          DataCell(
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                CurrencyFormatter.formatCompactINR(
+                                  row.existingCover,
+                                ),
+                                style: LandingTokens.tabularMetric(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppTheme.textDark,
+                                  letterSpacing: 0,
+                                ),
+                              ),
+                            ),
+                          ),
+                          DataCell(_buildGapStatusBadge(row)),
                         ],
                       );
                     }).toList(),
                   ),
-                );
-              }
-
-              // Card-based view for narrower mobile screens
-              return Column(
-                children: results.horizonSnapshots.map((s) => _buildMobileHorizonCard(s)).toList(),
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMobileHorizonCard(HorizonInsuranceSnapshot s) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppTheme.borderLight),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              Text(s.label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: AppTheme.primaryNavy)),
-              Text('Corpus: ${CurrencyFormatter.formatCrores(s.projectedCorpus / 10000000.0)}',
-                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: AppTheme.primaryGreen)),
+                ),
             ],
-          ),
-          const SizedBox(height: 8),
-          Text('Base: ₹${CurrencyFormatter.formatINR(s.monthlyExpenseBase)}/mo (25x: ${CurrencyFormatter.formatCrores(s.fireTarget25xBase / 10000000.0)})', style: const TextStyle(fontSize: 11.5)),
-          Text('Upper: ₹${CurrencyFormatter.formatINR(s.monthlyExpenseUpper)}/mo (30x: ${CurrencyFormatter.formatCrores(s.fireTarget30xUpper / 10000000.0)})', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 8),
-          Text(s.corePriority, style: const TextStyle(fontSize: 11, height: 1.35, color: AppTheme.textMuted)),
-        ],
-      ),
-    );
-  }
-
-  // =========================================================================
-  // SECTION 2A: TERM LIFE COVER FORMULA (DYNAMIC STEP-DOWN)
-  // =========================================================================
-
-  Widget _buildTermLifeStepDownSection(
-      InsuranceResults results, InsuranceInputs inputs) {
-    final bool hasGap = results.netTermLifeGap > 0;
-
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppTheme.borderLight),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '2A. TERM LIFE COVER FORMULA (DYNAMIC STEP-DOWN)',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.primaryNavy,
-                        letterSpacing: 0.6,
-                      ),
-                    ),
-                    SizedBox(height: 2),
-                    Text(
-                      'Term Cover = max(0, Target FIRE Corpus - Liquid Corpus) + Outstanding Loans + Dependent Milestones',
-                      style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: hasGap ? const Color(0xFFFEF3C7) : const Color(0xFFDCFCE7),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Text(
-                  hasGap
-                      ? 'Gap: ${CurrencyFormatter.formatCrores(results.netTermLifeGap / 10000000.0)}'
-                      : 'Fully Covered',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    color: hasGap ? const Color(0xFFB45309) : const Color(0xFF166534),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-
-          // Math Breakdown Container
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppTheme.borderLight),
-            ),
-            child: Wrap(
-              spacing: 12,
-              runSpacing: 10,
-              alignment: WrapAlignment.spaceBetween,
-              children: [
-                _buildFormulaComponent(
-                  label: 'Lifestyle Gap to Target',
-                  value: CurrencyFormatter.formatCrores(
-                      results.lifestyleGapSelected / 10000000.0),
-                  sub: 'Target - Liquid Corpus',
-                ),
-                const Padding(
-                  padding: EdgeInsets.only(top: 10),
-                  child: Text('+', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textMuted)),
-                ),
-                _buildFormulaComponent(
-                  label: 'Active Loan Balances',
-                  value: CurrencyFormatter.formatCrores(
-                      results.totalActiveLiabilities / 10000000.0),
-                  sub: 'From Liabilities Module',
-                ),
-                const Padding(
-                  padding: EdgeInsets.only(top: 10),
-                  child: Text('+', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textMuted)),
-                ),
-                _buildFormulaComponent(
-                  label: 'Dependent Milestones',
-                  value: CurrencyFormatter.formatCrores(
-                      results.totalDependentMilestones / 10000000.0),
-                  sub: 'Education & Marriage',
-                ),
-                const Padding(
-                  padding: EdgeInsets.only(top: 10),
-                  child: Text('=', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textMuted)),
-                ),
-                _buildFormulaComponent(
-                  label: 'Total Required Term',
-                  value: CurrencyFormatter.formatCrores(
-                      results.recommendedTermLifeCover / 10000000.0),
-                  sub: 'Existing: ${CurrencyFormatter.formatCrores(inputs.existingTermLifeCover / 10000000.0)}',
-                  isHighlight: true,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-
-          // Step Down Trajectory Insight
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF1F5F9),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Row(
-              children: [
-                Icon(Icons.trending_down_rounded, size: 18, color: AppTheme.primaryNavy),
-                SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'Dynamic Step-Down Trajectory: At Year 0, term cover peaks to protect your family from lifestyle disruption & debt. By Year 6–7, as liquid corpus hits ₹9.39 Cr–₹10.47 Cr, you reach Full Corpus Autonomy and term life can step down to zero or minimal legacy amounts.',
-                    style: TextStyle(fontSize: 11.5, color: AppTheme.textDark, height: 1.35),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFormulaComponent({
-    required String label,
-    required String value,
-    required String sub,
-    bool isHighlight = false,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(fontSize: 10, color: AppTheme.textMuted, fontWeight: FontWeight.w600)),
-        const SizedBox(height: 2),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w900,
-            color: isHighlight ? AppTheme.primaryNavy : AppTheme.textDark,
           ),
         ),
-        const SizedBox(height: 1),
-        Text(sub, style: const TextStyle(fontSize: 9.5, color: AppTheme.textMuted)),
       ],
     );
   }
 
-  // =========================================================================
-  // SECTION 2B: HEALTH INSURANCE ARCHITECTURE (3 LAYERS)
-  // =========================================================================
-
-  Widget _buildHealthArchitectureSection(
-      InsuranceResults results, InsuranceInputs inputs) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppTheme.borderLight),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '2B. HEALTH INSURANCE ARCHITECTURE (BASE + SUPER TOP-UP)',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.primaryNavy,
-                        letterSpacing: 0.6,
-                      ),
-                    ),
-                    SizedBox(height: 2),
-                    Text(
-                      'Multi-layered medical shield to protect your ₹5.40 Cr–₹9.02 Cr equity mutual fund bucket from medical inflation.',
-                      style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFECFDF5),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: const Text(
-                  '3-Layer Stack',
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.primaryGreen,
-                  ),
-                ),
-              ),
-            ],
+  Widget _buildTermEndField(InsuranceInputs inputs) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Term Policy End Age / Year',
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w700,
+            color: AppTheme.primaryNavy,
           ),
-          const SizedBox(height: 16),
-
-          // 3-Tier Layer Cards
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final bool isWide = constraints.maxWidth >= 720;
-
-              final layers = [
-                _buildHealthLayerCard(
-                  layer: 'LAYER 1: INDEPENDENT BASE POLICY',
-                  cover: CurrencyFormatter.formatCrores(
-                      results.recommendedBaseHealthCover / 10000000.0),
-                  color: AppTheme.primaryNavy,
-                  title: '₹10L–₹15L Family Floater',
-                  desc:
-                      'Acquire outside employer cover 3–4 years prior to retirement. Ensures 24–36 month pre-existing disease (PED) waiting periods elapse before corporate exit.',
-                  existing:
-                      'Existing: ${CurrencyFormatter.formatCrores(inputs.existingHealthBaseCover / 10000000.0)}',
-                ),
-                _buildHealthLayerCard(
-                  layer: 'LAYER 2: AGGREGATE SUPER TOP-UP',
-                  cover: CurrencyFormatter.formatCrores(
-                      results.recommendedSuperTopUpCover / 10000000.0),
-                  color: AppTheme.primaryGreen,
-                  title: '₹25L–₹50L High-Deductible Top-Up',
-                  desc:
-                      'Annual aggregate deductible matched to your base cover. Protects equity compounding bucket from catastrophic hospital bills at extremely cost-effective premiums (~₹10.5k/yr).',
-                  existing:
-                      'Existing: ${CurrencyFormatter.formatCrores(inputs.existingSuperTopUpCover / 10000000.0)}',
-                ),
-                _buildHealthLayerCard(
-                  layer: 'LAYER 3: EXPENSE BUDGET INTEGRATION',
-                  cover: '₹${CurrencyFormatter.formatINR(results.monthlyHealthcareImpact)}/mo',
-                  color: AppTheme.accentAmber,
-                  title: 'Perpetual FIRE Medical Reserve',
-                  desc:
-                      'Combines annual premiums (~₹38.5k) + ₹1.5L/yr out-of-pocket medical buffer directly into monthly living expenses. Sized to add ${CurrencyFormatter.formatCrores(results.additionalFireCorpusRequired30x / 10000000.0)} at 30x.',
-                  existing:
-                      'Annual Budget: ₹${CurrencyFormatter.formatINR(results.totalAnnualHealthcareBudget)}/yr',
-                ),
-              ];
-
-              if (isWide) {
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(child: layers[0]),
-                    const SizedBox(width: 12),
-                    Expanded(child: layers[1]),
-                    const SizedBox(width: 12),
-                    Expanded(child: layers[2]),
-                  ],
-                );
-              }
-
-              return Column(
-                children: layers.map((l) => Padding(padding: const EdgeInsets.only(bottom: 12), child: l)).toList(),
-              );
-            },
+        ),
+        const SizedBox(height: 6),
+        TextField(
+          key: const ValueKey('term_policy_end_field'),
+          controller: _termEndController,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          style: LandingTokens.tabularMetric(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            color: AppTheme.primaryNavy,
+            letterSpacing: 0,
           ),
-          const SizedBox(height: 14),
-
-          // Pre-Existing Disease (PED) Waiting Period Warning
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFFBEB),
+          decoration: InputDecoration(
+            hintText: 'e.g. 60 or 2036',
+            isDense: true,
+            filled: true,
+            fillColor: LandingTokens.canvas,
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFFDE68A)),
+              borderSide: const BorderSide(color: LandingTokens.border),
             ),
-            child: Row(
-              children: [
-                const Icon(Icons.timer_outlined, size: 20, color: AppTheme.accentAmber),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    results.pedWaitingPeriodGuidance,
-                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFF92400E), height: 1.35),
-                  ),
-                ),
-              ],
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: LandingTokens.border),
             ),
           ),
-        ],
-      ),
+          onChanged: (raw) {
+            final parsed = int.tryParse(raw.trim());
+            if (parsed != null && parsed > 0) {
+              widget.controller
+                  .updateInsuranceField(termPolicyEndAgeOrYear: parsed);
+            }
+          },
+        ),
+      ],
     );
   }
 
-  Widget _buildHealthLayerCard({
-    required String layer,
-    required String cover,
-    required Color color,
+  Widget _buildTwoFieldRow({
+    required bool isMobile,
+    required Widget left,
+    required Widget right,
+  }) {
+    if (isMobile) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          left,
+          const SizedBox(height: 12),
+          right,
+        ],
+      );
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: left),
+        const SizedBox(width: 14),
+        Expanded(child: right),
+      ],
+    );
+  }
+
+  Widget _buildSwitchRow({
+    Key? key,
     required String title,
-    required String desc,
-    required String existing,
+    required String subtitle,
+    required bool value,
+    required ValueChanged<bool> onChanged,
   }) {
     return Container(
-      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
+        color: LandingTokens.canvas,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppTheme.borderLight),
+        border: Border.all(color: LandingTokens.border),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(layer, style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w800, color: color, letterSpacing: 0.6)),
-          const SizedBox(height: 4),
-          Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppTheme.primaryNavy)),
-          const SizedBox(height: 2),
-          Text(cover, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: color)),
-          const SizedBox(height: 6),
-          Text(desc, style: const TextStyle(fontSize: 11, color: AppTheme.textMuted, height: 1.35)),
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(4),
-              border: Border.all(color: AppTheme.borderLight),
-            ),
-            child: Text(existing, style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w600, color: AppTheme.textDark)),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // =========================================================================
-  // SECTION 2C: DISABILITY & CRITICAL ILLNESS (PROTECTING SAVINGS ENGINE)
-  // =========================================================================
-
-  Widget _buildDisabilityCriticalIllnessSection(InsuranceResults results) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppTheme.borderLight),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            '2C. DISABILITY & CRITICAL ILLNESS (PROTECTING THE ₹1.40L/MO ACCUMULATION ENGINE)',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
+      child: Material(
+        color: Colors.transparent,
+        child: SwitchListTile(
+          key: key,
+          dense: true,
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+          activeThumbColor: LandingTokens.tealPrimary,
+          title: Text(
+            title,
+            style: const TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
               color: AppTheme.primaryNavy,
-              letterSpacing: 0.6,
             ),
           ),
-          const SizedBox(height: 3),
-          const Text(
-            'Over 6 years, your ₹90k/mo MF SIP + ₹50k/mo EPF contributes ₹1.01 Cr of principal and compounds to ~₹1.89 Cr of your final corpus.',
-            style: TextStyle(fontSize: 11.5, color: AppTheme.textMuted),
+          subtitle: Text(
+            subtitle,
+            style: const TextStyle(
+              fontSize: 11,
+              color: AppTheme.textMuted,
+              height: 1.3,
+            ),
           ),
-          const SizedBox(height: 14),
-
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final bool isWide = constraints.maxWidth >= 640;
-
-              final cards = [
-                _buildProtectionCard(
-                  icon: Icons.personal_injury_outlined,
-                  color: AppTheme.primaryNavy,
-                  title: 'Personal Accident (PA) with Permanent Disability',
-                  recommended: CurrencyFormatter.formatCrores(
-                      results.recommendedPersonalAccidentCover / 10000000.0),
-                  desc:
-                      'Sized to 5x annual expenses + active debt. Protects against total/partial disablement to keep wealth accumulation on track.',
-                ),
-                _buildProtectionCard(
-                  icon: Icons.healing_rounded,
-                  color: AppTheme.primaryGreen,
-                  title: 'Critical Illness (CI) Lump-Sum Rider',
-                  recommended: CurrencyFormatter.formatCrores(
-                      results.recommendedCriticalIllnessCover / 10000000.0),
-                  desc:
-                      'Sized to 3–5 years living expenses (~₹60L–₹1.20 Cr). Disburses lump sum on diagnosis (cancer, stroke, cardiac) to keep SIPs uninterrupted without selling equities.',
-                ),
-              ];
-
-              if (isWide) {
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(child: cards[0]),
-                    const SizedBox(width: 14),
-                    Expanded(child: cards[1]),
-                  ],
-                );
-              }
-
-              return Column(
-                children: [
-                  cards[0],
-                  const SizedBox(height: 12),
-                  cards[1],
-                ],
-              );
-            },
-          ),
-        ],
+          value: value,
+          onChanged: onChanged,
+        ),
       ),
     );
   }
 
-  Widget _buildProtectionCard({
-    required IconData icon,
-    required Color color,
-    required String title,
-    required String recommended,
-    required String desc,
-  }) {
+  Widget _buildMobileGapCard(InsuranceGapRow row) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppTheme.borderLight),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.08),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(icon, size: 20, color: color),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: AppTheme.primaryNavy)),
-                const SizedBox(height: 2),
-                Text('Recommended: $recommended', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: color)),
-                const SizedBox(height: 4),
-                Text(desc, style: const TextStyle(fontSize: 11, color: AppTheme.textMuted, height: 1.35)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // =========================================================================
-  // SECTION 3: INTERACTIVE BLUEPRINT CUSTOMIZER (STRICTLY 2 CONTROLS PER ROW)
-  // =========================================================================
-
-  Widget _buildBlueprintCustomizer(InsuranceInputs inputs) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
+        color: LandingTokens.canvas,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppTheme.borderLight),
+        border: Border.all(
+          color: row.hasShortfall
+              ? const Color(0xFFFECACA)
+              : LandingTokens.emeraldBorder,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '3. CUSTOMIZE YOUR EXACT INSURANCE BLUEPRINT',
-                      style: TextStyle(
-                        fontSize: 12,
+                      row.label,
+                      style: const TextStyle(
+                        fontSize: 13.5,
                         fontWeight: FontWeight.w800,
                         color: AppTheme.primaryNavy,
-                        letterSpacing: 0.6,
                       ),
                     ),
-                    SizedBox(height: 2),
+                    const SizedBox(height: 2),
                     Text(
-                      'Fine-tune your horizon, active dependents, and existing policies to calculate exact policy numbers.',
-                      style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
+                      row.subtitle,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppTheme.textMuted,
+                      ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: 8),
-              TextButton.icon(
-                icon: const Icon(Icons.refresh_rounded, size: 14),
-                label: const Text('Reset Defaults', style: TextStyle(fontSize: 11)),
-                onPressed: () {
-                  widget.controller.updateInsuranceInputs(const InsuranceInputs());
-                },
-              ),
+              _buildGapStatusBadge(row),
             ],
           ),
-          const SizedBox(height: 16),
-
-          // Two controls per row on Desktop / Tablet
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final bool isWide = constraints.maxWidth >= 680;
-
-              final fields = [
-                // 1. Target Horizon Selector
-                _buildHorizonSelectorField(inputs),
-                // 2. Expense Baseline Scenario
-                _buildExpenseScenarioField(inputs),
-                // 3. Existing Term Life Cover
-                CurrencyInputField(
-                  label: 'Existing Term Life Cover (₹)',
-                  guidance: 'Your current active personal term life sum insured',
-                  initialValue: inputs.existingTermLifeCover,
-                  type: InputType.currency,
-                  quickChips: const [10000000.0, 15000000.0, 20000000.0, 30000000.0],
-                  onChanged: (val) {
-                    widget.controller.updateInsuranceInputs(
-                      inputs.copyWith(existingTermLifeCover: val),
-                    );
-                  },
-                ),
-                // 4. Existing Base Health Cover
-                CurrencyInputField(
-                  label: 'Existing Base Health Floater (₹)',
-                  guidance: 'Personal independent health insurance sum insured outside employer',
-                  initialValue: inputs.existingHealthBaseCover,
-                  type: InputType.currency,
-                  quickChips: const [500000.0, 1000000.0, 1500000.0, 2500000.0],
-                  onChanged: (val) {
-                    widget.controller.updateInsuranceInputs(
-                      inputs.copyWith(existingHealthBaseCover: val),
-                    );
-                  },
-                ),
-                // 5. Existing Super Top-Up Cover
-                CurrencyInputField(
-                  label: 'Existing Super Top-Up Cover (₹)',
-                  guidance: 'High-deductible aggregate super top-up policy',
-                  initialValue: inputs.existingSuperTopUpCover,
-                  type: InputType.currency,
-                  quickChips: const [1500000.0, 2500000.0, 5000000.0, 10000000.0],
-                  onChanged: (val) {
-                    widget.controller.updateInsuranceInputs(
-                      inputs.copyWith(existingSuperTopUpCover: val),
-                    );
-                  },
-                ),
-                // 6. Existing Critical Illness Cover
-                CurrencyInputField(
-                  label: 'Existing Critical Illness / PA Cover (₹)',
-                  guidance: 'Active lump-sum critical illness or personal accident policies',
-                  initialValue: inputs.existingCriticalIllnessCover,
-                  type: InputType.currency,
-                  quickChips: const [1000000.0, 2500000.0, 5000000.0, 10000000.0],
-                  onChanged: (val) {
-                    widget.controller.updateInsuranceInputs(
-                      inputs.copyWith(existingCriticalIllnessCover: val),
-                    );
-                  },
-                ),
-              ];
-
-              if (isWide) {
-                return Column(
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(child: fields[0]),
-                        const SizedBox(width: 18),
-                        Expanded(child: fields[1]),
-                      ],
+                    const Text(
+                      'REQUIRED',
+                      style: TextStyle(
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.textMuted,
+                      ),
                     ),
-                    const SizedBox(height: 16),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(child: fields[2]),
-                        const SizedBox(width: 18),
-                        Expanded(child: fields[3]),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(child: fields[4]),
-                        const SizedBox(width: 18),
-                        Expanded(child: fields[5]),
-                      ],
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        CurrencyFormatter.formatCompactINR(row.requiredCover),
+                        style: LandingTokens.tabularMetric(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: AppTheme.primaryNavy,
+                          letterSpacing: 0,
+                        ),
+                      ),
                     ),
                   ],
-                );
-              }
-
-              return Column(
-                children: fields
-                    .map((f) => Padding(padding: const EdgeInsets.only(bottom: 14), child: f))
-                    .toList(),
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHorizonSelectorField(InsuranceInputs inputs) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppTheme.bgLight,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppTheme.borderLight),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Target FIRE Horizon Runway',
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.primaryNavy),
-          ),
-          const SizedBox(height: 2),
-          const Text(
-            'Select horizon to evaluate lifestyle gap and dynamic term step-down',
-            style: TextStyle(fontSize: 10, color: AppTheme.textMuted),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [3, 6, 7].map((yr) {
-              final isSel = inputs.selectedHorizonYears == yr;
-              return ChoiceChip(
-                label: Text('$yr Years Runway', style: TextStyle(fontSize: 11, fontWeight: isSel ? FontWeight.w700 : FontWeight.w500)),
-                selected: isSel,
-                selectedColor: AppTheme.primaryNavy,
-                labelStyle: TextStyle(color: isSel ? Colors.white : AppTheme.textDark),
-                onSelected: (_) {
-                  widget.controller.updateInsuranceInputs(
-                    inputs.copyWith(selectedHorizonYears: yr),
-                  );
-                },
-              );
-            }).toList(),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildExpenseScenarioField(InsuranceInputs inputs) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppTheme.bgLight,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppTheme.borderLight),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Lifestyle Sizing Scenario',
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.primaryNavy),
-          ),
-          const SizedBox(height: 2),
-          const Text(
-            'Base (₹1.25L/mo) vs. Upper (₹2.00L/mo) 30x FIRE benchmark',
-            style: TextStyle(fontSize: 10, color: AppTheme.textMuted),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              ChoiceChip(
-                label: const Text('Upper (₹2.00L/mo)', style: TextStyle(fontSize: 11)),
-                selected: inputs.expenseScenario == ExpenseScenarioType.upper,
-                selectedColor: AppTheme.primaryGreen,
-                labelStyle: TextStyle(
-                    color: inputs.expenseScenario == ExpenseScenarioType.upper
-                        ? Colors.white
-                        : AppTheme.textDark,
-                    fontWeight: FontWeight.w700),
-                onSelected: (_) {
-                  widget.controller.updateInsuranceInputs(
-                    inputs.copyWith(expenseScenario: ExpenseScenarioType.upper),
-                  );
-                },
+                ),
               ),
-              ChoiceChip(
-                label: const Text('Base (₹1.25L/mo)', style: TextStyle(fontSize: 11)),
-                selected: inputs.expenseScenario == ExpenseScenarioType.base,
-                selectedColor: AppTheme.primaryNavy,
-                labelStyle: TextStyle(
-                    color: inputs.expenseScenario == ExpenseScenarioType.base
-                        ? Colors.white
-                        : AppTheme.textDark,
-                    fontWeight: FontWeight.w700),
-                onSelected: (_) {
-                  widget.controller.updateInsuranceInputs(
-                    inputs.copyWith(expenseScenario: ExpenseScenarioType.base),
-                  );
-                },
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'EXISTING',
+                      style: TextStyle(
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.textMuted,
+                      ),
+                    ),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        CurrencyFormatter.formatCompactINR(row.existingCover),
+                        style: LandingTokens.tabularMetric(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.textDark,
+                          letterSpacing: 0,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildGapStatusBadge(InsuranceGapRow row) {
+    final bool shortfall = row.hasShortfall;
+    final Color fg =
+        shortfall ? const Color(0xFFB91C1C) : LandingTokens.emeraldReadiness;
+    final Color bg =
+        shortfall ? const Color(0xFFFEF2F2) : LandingTokens.emeraldSoft;
+    final Color border =
+        shortfall ? const Color(0xFFFECACA) : LandingTokens.emeraldBorder;
+
+    final String text = shortfall
+        ? 'Shortfall ${CurrencyFormatter.formatCompactINR(row.shortfallAmount)}'
+        : (row.surplusAmount > 0
+            ? 'Surplus +${CurrencyFormatter.formatCompactINR(row.surplusAmount)}'
+            : 'Covered');
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: border),
+      ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          text,
+          style: LandingTokens.tabularMetric(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w800,
+            color: fg,
+            letterSpacing: 0,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _stepPill(String label, Color bg) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.w800,
+          color: Colors.white,
+          letterSpacing: 0.6,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEstimateFooterNote() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Text(
+        InsuranceService.planningEstimateNote,
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          fontSize: 11.5,
+          color: AppTheme.textMuted,
+          height: 1.4,
+        ),
       ),
     );
   }

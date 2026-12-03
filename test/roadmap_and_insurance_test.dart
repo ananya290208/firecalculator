@@ -18,7 +18,7 @@ void main() {
   });
 
   group('Projection-Based Additional Insurance & One-Pager Roadmap Tests', () {
-    test('Calculates additional Term & Health cover gaps dynamically from live retirement projection', () async {
+    test('Calculates Term & Health cover shortfalls dynamically from live retirement projection', () async {
       SharedPreferences.setMockInitialValues({});
       final history = HistoryService();
       await history.loadHistory();
@@ -33,26 +33,19 @@ void main() {
         autoSave: false,
       );
       controller.updateInsuranceField(
-        selfAge: 40,
-        hasSpouse: true,
-        numberOfChildren: 2,
-        hasDependentParents: true,
         existingTermLifeCover: 10000000.0, // ₹1 Cr
         existingHealthBaseCover: 1000000.0, // ₹10L
         existingSuperTopUpCover: 2500000.0, // ₹25L
       );
 
       final ins = controller.insuranceResults;
-      expect(ins.liveProjectedTermTarget, greaterThan(10000000.0));
-      expect(ins.additionalTermCoverRecommended, greaterThan(0.0));
-      expect(ins.termRecommendationHeadline, contains('Add +₹'));
-      expect(ins.estimatedAdditionalTermPremiumAnnual, greaterThan(0.0));
-
-      expect(ins.liveProjectedHealthBaseTarget, greaterThanOrEqualTo(2500000.0));
-      expect(ins.liveProjectedHealthSuperTopUpTarget, equals(10000000.0));
-      expect(ins.additionalHealthBaseRecommended, greaterThan(0.0));
-      expect(ins.additionalHealthSuperTopUpRecommended, equals(7500000.0));
-      expect(ins.healthRecommendationHeadline, contains('Add '));
+      expect(ins.requiredTermLifeCover, greaterThan(10000000.0));
+      expect(ins.termLifeShortfall, greaterThan(0.0));
+      expect(ins.requiredHealthBaseCover, equals(1500000.0));
+      expect(ins.requiredHealthSuperTopUpCover, equals(3500000.0));
+      expect(ins.healthBaseShortfall, equals(500000.0));
+      expect(ins.healthSuperTopUpShortfall, equals(1000000.0));
+      expect(ins.totalHealthShortfall, equals(1500000.0));
     });
 
     test('RoadmapService generates complete 4-phase plan, Markdown, and Printable HTML', () async {
@@ -123,14 +116,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(
-        find.text('PROJECTION-BASED ADDITIONAL COVER RECOMMENDATION'),
-        findsOneWidget,
-      );
-      expect(find.text('ADDITIONAL TERM LIFE COVER'), findsOneWidget);
-      expect(find.text('ADDITIONAL HEALTH INSURANCE COVER'), findsOneWidget);
+      expect(find.text('INSURANCE PLANNER'), findsOneWidget);
+      expect(find.text('1. TERM LIFE COVER NEEDED'), findsOneWidget);
+      expect(find.text('LIVE NET GAP / SURPLUS'), findsOneWidget);
 
-      // Tap Generate One-Pager Roadmap
+      // Tap One-Pager Roadmap button
       final roadmapBtn =
           find.byKey(const ValueKey('open_one_pager_roadmap_button'));
       expect(roadmapBtn, findsOneWidget);

@@ -91,13 +91,16 @@ class FireStateNotifier extends StateNotifier<FireState> {
       physicalResults: physicalResults,
       milestoneSummary: milestoneSummary,
     );
-    final insuranceResults = InsuranceService().calculateInsuranceStack(
+    final insuranceResults = InsuranceService().calculate(
       insuranceInputs: insuranceInputs,
       fireInputs: fireInputs,
       fireResults: fireResults,
       emiInputs: emiInputs,
       emiResults: emiResults,
       milestoneSummary: milestoneSummary,
+      drpsInputs: drpsInputs,
+      debtBucketResults: debtResults,
+      physicalAssetsResults: physicalResults,
     );
     final dashboardSummary = DashboardService.calculate(
       fireInputs: fireInputs,
@@ -188,6 +191,67 @@ class FireStateNotifier extends StateNotifier<FireState> {
       milestoneSummary: state.milestoneSummary,
       milestoneGoals: state.milestoneGoals,
       insuranceInputs: state.insuranceInputs,
+    );
+  }
+
+  void updateInsuranceInputs(InsuranceInputs newInputs) {
+    final double oldApplied = state.insuranceInputs.includePremiumsInFireExpenses
+        ? state.insuranceInputs.monthlyRetailPremiumEquivalent
+        : 0.0;
+    final double newApplied = newInputs.includePremiumsInFireExpenses
+        ? newInputs.monthlyRetailPremiumEquivalent
+        : 0.0;
+    final double delta = newApplied - oldApplied;
+    final FireInputs adjustedFireInputs = delta.abs() > 0.001
+        ? state.fireInputs.copyWith(
+            currentMonthlyExpenses: (state.fireInputs.currentMonthlyExpenses + delta)
+                .clamp(0.0, double.infinity),
+          )
+        : state.fireInputs;
+
+    state = _computeState(
+      fireInputs: adjustedFireInputs,
+      swpInputs: state.swpSipInputs,
+      debtInputs: state.debtBucketInputs,
+      emiInputs: state.liabilitiesInputs,
+      drpsInputs: state.drpsInputs,
+      physicalInputs: state.physicalInputs,
+      milestoneSummary: state.milestoneSummary,
+      milestoneGoals: state.milestoneGoals,
+      insuranceInputs: newInputs,
+    );
+    InsuranceService.saveInputsLocally(newInputs);
+  }
+
+  void updateInsuranceField({
+    bool? use30xTarget,
+    double? existingTermLifeCover,
+    int? termPolicyEndAgeOrYear,
+    double? existingHealthBaseCover,
+    double? existingSuperTopUpCover,
+    bool? hasEmployerHealthCover,
+    double? existingPersonalAccidentCover,
+    double? existingCriticalIllnessCover,
+    double? existingLiquidMedicalBuffer,
+    bool? linkDebtBucketToMedicalBuffer,
+    double? annualRetailInsurancePremium,
+    bool? includePremiumsInFireExpenses,
+  }) {
+    updateInsuranceInputs(
+      state.insuranceInputs.copyWith(
+        use30xTarget: use30xTarget,
+        existingTermLifeCover: existingTermLifeCover,
+        termPolicyEndAgeOrYear: termPolicyEndAgeOrYear,
+        existingHealthBaseCover: existingHealthBaseCover,
+        existingSuperTopUpCover: existingSuperTopUpCover,
+        hasEmployerHealthCover: hasEmployerHealthCover,
+        existingPersonalAccidentCover: existingPersonalAccidentCover,
+        existingCriticalIllnessCover: existingCriticalIllnessCover,
+        existingLiquidMedicalBuffer: existingLiquidMedicalBuffer,
+        linkDebtBucketToMedicalBuffer: linkDebtBucketToMedicalBuffer,
+        annualRetailInsurancePremium: annualRetailInsurancePremium,
+        includePremiumsInFireExpenses: includePremiumsInFireExpenses,
+      ),
     );
   }
 

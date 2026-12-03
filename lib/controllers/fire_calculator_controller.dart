@@ -43,6 +43,7 @@ class FireCalculatorController extends ChangeNotifier {
   InsuranceInputs _insuranceInputs = const InsuranceInputs();
   late InsuranceResults _insuranceResults;
   final InsuranceService _insuranceService = InsuranceService();
+  double _appliedMonthlyInsurancePremium = 0.0;
 
   DrpsInputs _drpsInputs = const DrpsInputs();
   late DrpsResults _drpsResults;
@@ -65,6 +66,23 @@ class FireCalculatorController extends ChangeNotifier {
     if (autoRecordInitial && _inputs.currentMFValue > 0) {
       historyService.recordCombination(_inputs, _results, customTitle: 'Excel Initial Baseline');
     }
+    _hydratePersistedInsuranceInputs();
+  }
+
+  Future<void> _hydratePersistedInsuranceInputs() async {
+    final saved = await InsuranceService.loadInputsLocally();
+    if (saved == null) return;
+    _insuranceInputs = saved;
+    if (saved.includePremiumsInFireExpenses &&
+        _appliedMonthlyInsurancePremium == 0.0) {
+      final monthly = saved.monthlyRetailPremiumEquivalent;
+      _inputs = _inputs.copyWith(
+        currentMonthlyExpenses: _inputs.currentMonthlyExpenses + monthly,
+      );
+      _appliedMonthlyInsurancePremium = monthly;
+    }
+    _recalculate();
+    notifyListeners();
   }
 
   FireInputs get inputs => _inputs;
@@ -210,51 +228,51 @@ class FireCalculatorController extends ChangeNotifier {
   }
 
   void updateInsuranceInputs(InsuranceInputs newInputs) {
+    final double newMonthlyApplied = newInputs.includePremiumsInFireExpenses
+        ? newInputs.monthlyRetailPremiumEquivalent
+        : 0.0;
+    final double delta = newMonthlyApplied - _appliedMonthlyInsurancePremium;
+    if (delta.abs() > 0.001) {
+      _inputs = _inputs.copyWith(
+        currentMonthlyExpenses: max(0.0, _inputs.currentMonthlyExpenses + delta),
+      );
+      _appliedMonthlyInsurancePremium = newMonthlyApplied;
+    }
     _insuranceInputs = newInputs;
     _recalculate();
     notifyListeners();
+    InsuranceService.saveInputsLocally(_insuranceInputs);
   }
 
   void updateInsuranceField({
-    int? selfAge,
-    int? spouseAge,
-    bool? hasSpouse,
-    int? numberOfChildren,
-    bool? hasDependentParents,
-    int? selectedHorizonYears,
-    ExpenseScenarioType? expenseScenario,
+    bool? use30xTarget,
     double? existingTermLifeCover,
+    int? termPolicyEndAgeOrYear,
     double? existingHealthBaseCover,
     double? existingSuperTopUpCover,
-    double? existingCriticalIllnessCover,
+    bool? hasEmployerHealthCover,
     double? existingPersonalAccidentCover,
-    double? manualOutstandingLoans,
-    double? manualDependentMilestones,
-    double? outOfPocketMedicalBuffer,
-    double? baseHealthFloaterTarget,
-    double? superTopUpTarget,
+    double? existingCriticalIllnessCover,
+    double? existingLiquidMedicalBuffer,
+    bool? linkDebtBucketToMedicalBuffer,
+    double? annualRetailInsurancePremium,
+    bool? includePremiumsInFireExpenses,
   }) {
-    _insuranceInputs = _insuranceInputs.copyWith(
-      selfAge: selfAge,
-      spouseAge: spouseAge,
-      hasSpouse: hasSpouse,
-      numberOfChildren: numberOfChildren,
-      hasDependentParents: hasDependentParents,
-      selectedHorizonYears: selectedHorizonYears,
-      expenseScenario: expenseScenario,
+    final updated = _insuranceInputs.copyWith(
+      use30xTarget: use30xTarget,
       existingTermLifeCover: existingTermLifeCover,
+      termPolicyEndAgeOrYear: termPolicyEndAgeOrYear,
       existingHealthBaseCover: existingHealthBaseCover,
       existingSuperTopUpCover: existingSuperTopUpCover,
-      existingCriticalIllnessCover: existingCriticalIllnessCover,
+      hasEmployerHealthCover: hasEmployerHealthCover,
       existingPersonalAccidentCover: existingPersonalAccidentCover,
-      manualOutstandingLoans: manualOutstandingLoans,
-      manualDependentMilestones: manualDependentMilestones,
-      outOfPocketMedicalBuffer: outOfPocketMedicalBuffer,
-      baseHealthFloaterTarget: baseHealthFloaterTarget,
-      superTopUpTarget: superTopUpTarget,
+      existingCriticalIllnessCover: existingCriticalIllnessCover,
+      existingLiquidMedicalBuffer: existingLiquidMedicalBuffer,
+      linkDebtBucketToMedicalBuffer: linkDebtBucketToMedicalBuffer,
+      annualRetailInsurancePremium: annualRetailInsurancePremium,
+      includePremiumsInFireExpenses: includePremiumsInFireExpenses,
     );
-    _recalculate();
-    notifyListeners();
+    updateInsuranceInputs(updated);
   }
 
   void updateInputs(FireInputs newInputs, {bool autoSave = true}) {
@@ -577,16 +595,19 @@ class FireCalculatorController extends ChangeNotifier {
       physicalResults: _physicalAssetsResults,
       milestoneGoals: _milestoneGoals,
     );
-    _insuranceResults = _insuranceService.calculateInsuranceStack(
+    _swpSipResults = SwpSipService.calculate(_swpSipInputs);
+    _debtBucketResults = DebtBucketService.calculate(_debtBucketInputs);
+    _insuranceResults = _insuranceService.calculate(
       insuranceInputs: _insuranceInputs,
       fireInputs: _inputs,
       fireResults: _results,
       emiInputs: _emiInputs,
       emiResults: _emiResults,
       milestoneSummary: _milestoneSummary,
+      drpsInputs: _drpsInputs,
+      debtBucketResults: _debtBucketResults,
+      physicalAssetsResults: _physicalAssetsResults,
     );
-    _swpSipResults = SwpSipService.calculate(_swpSipInputs);
-    _debtBucketResults = DebtBucketService.calculate(_debtBucketInputs);
     _drpsResults = DrpsService.calculate(
       drpsInputs: _drpsInputs,
       fireInputs: _inputs,

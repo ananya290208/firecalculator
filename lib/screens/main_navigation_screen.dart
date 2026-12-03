@@ -91,7 +91,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       case 7:
         return 'Saved Combinations';
       case 8:
-        return 'Insurance & Risk Stack';
+        return 'Insurance Planner';
       case 9:
         return 'Desi Retirement';
       case 10:
@@ -627,7 +627,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                             ? const Icon(Icons.lock_rounded, color: Colors.grey)
                             : const Icon(Icons.health_and_safety_rounded),
                         label: Text(
-                          isDemo ? 'Insurance & Risk 🔒' : 'Insurance & Risk',
+                          isDemo ? 'Insurance 🔒' : 'Insurance',
                           style: isDemo ? const TextStyle(color: Colors.grey) : null,
                         ),
                       ),

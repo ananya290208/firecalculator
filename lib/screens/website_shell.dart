@@ -363,7 +363,6 @@ class _WebsiteShellState extends State<WebsiteShell> {
       return LandingPageScreen(
         onOpenFireTracker: () => _openFireModule(initialIndex: 0),
         onOpenDrpsScorecard: () => _openFireModule(initialIndex: 9),
-        onOpenInsuranceAdvisor: () => _openFireModule(initialIndex: 8),
         onOpenHabitTracker: () => _onTabSelected(WebsiteTab.habitTracker),
       );
     }

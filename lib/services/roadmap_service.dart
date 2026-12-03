@@ -168,49 +168,17 @@ class RoadmapService {
         (userName != null && userName.trim().isNotEmpty) ? userName.trim() : 'Household Member';
     final String resolvedEmail = userEmail?.trim() ?? '';
 
-    final insuranceRows = <RoadmapInsuranceRow>[
-      RoadmapInsuranceRow(
-        coverType: 'Term Life Insurance',
-        existingCover: insInputs.existingTermLifeCover,
-        targetCover: ins.liveProjectedTermTarget,
-        additionalNeeded: ins.additionalTermCoverRecommended,
-        note: ins.additionalTermCoverRecommended > 0
-            ? '${ins.recommendedTermTenureYears}-Yr bridge to corpus self-insurance'
-            : 'Fully funded for $yrs-Yr projection',
-      ),
-      RoadmapInsuranceRow(
-        coverType: 'Health Base Floater',
-        existingCover: insInputs.existingHealthBaseCover,
-        targetCover: ins.liveProjectedHealthBaseTarget,
-        additionalNeeded: ins.additionalHealthBaseRecommended,
-        note: ins.additionalHealthBaseRecommended > 0
-            ? 'Retail base before corporate exit'
-            : 'Meets inflation-adjusted target',
-      ),
-      RoadmapInsuranceRow(
-        coverType: 'Health Super Top-Up',
-        existingCover: insInputs.existingSuperTopUpCover,
-        targetCover: ins.liveProjectedHealthSuperTopUpTarget,
-        additionalNeeded: ins.additionalHealthSuperTopUpRecommended,
-        note: ins.additionalHealthSuperTopUpRecommended > 0
-            ? 'Catastrophic hospital shield'
-            : 'Adequate high-deductible shield',
-      ),
-      RoadmapInsuranceRow(
-        coverType: 'Critical Illness (CI)',
-        existingCover: insInputs.existingCriticalIllnessCover,
-        targetCover: ins.recommendedCriticalIllnessCover,
-        additionalNeeded: ins.netCriticalIllnessGap,
-        note: '3.5-Yr living expense buffer during recovery',
-      ),
-      RoadmapInsuranceRow(
-        coverType: 'Personal Accident (PA)',
-        existingCover: insInputs.existingPersonalAccidentCover,
-        targetCover: ins.recommendedPersonalAccidentCover,
-        additionalNeeded: ins.netPersonalAccidentGap,
-        note: 'Protects monthly SIP/EPF income engine',
-      ),
-    ];
+    final insuranceRows = ins.gapRows
+        .map(
+          (row) => RoadmapInsuranceRow(
+            coverType: row.label,
+            existingCover: row.existingCover,
+            targetCover: row.requiredCover,
+            additionalNeeded: row.shortfallAmount,
+            note: row.hasShortfall ? row.subtitle : 'Covered (${row.subtitle})',
+          ),
+        )
+        .toList();
 
     final pillarScores = <RoadmapPillarItem>[
       RoadmapPillarItem(
@@ -249,11 +217,20 @@ class RoadmapService {
         .map((a) => '${a.title} (+${a.scoreBoost} pts)')
         .toList();
 
+    final String termHeadline = ins.termLifeShortfall > 0
+        ? 'Add +${CurrencyFormatter.formatCompactINR(ins.termLifeShortfall)} Term Life cover (through Year ${ins.recommendedTermHorizonYears})'
+        : 'Term Life cover sufficient for your $yrs-Yr horizon';
+    final String healthHeadline = ins.totalHealthShortfall > 0
+        ? 'Add +${CurrencyFormatter.formatCompactINR(ins.totalHealthShortfall)} Retail Health cover (Base ₹15L + Super Top-Up ₹35L)'
+        : 'Retail Health Base (₹15L) + Super Top-Up (₹35L) covered';
+    final String pedGuidance =
+        'Start standalone retail health cover 3+ years before work exit so 24–36 month waiting periods complete before leaving employer insurance.';
+
     // Build Dynamic 4-Phase Execution Roadmap
     final phase1Actions = <String>[];
-    if (ins.additionalTermCoverRecommended > 0) {
+    if (ins.termLifeShortfall > 0) {
       phase1Actions.add(
-        'Purchase ${CurrencyFormatter.formatCompactINR(ins.additionalTermCoverRecommended)} additional Term Life cover (${ins.recommendedTermTenureYears}-Yr term, est. ~${CurrencyFormatter.formatINR(ins.estimatedAdditionalTermPremiumAnnual)}/yr).',
+        'Close ${CurrencyFormatter.formatCompactINR(ins.termLifeShortfall)} Term Life shortfall (${ins.termStepDownNote}).',
       );
     } else {
       phase1Actions.add(
@@ -261,9 +238,9 @@ class RoadmapService {
       );
     }
 
-    if (ins.totalAdditionalHealthCoverRecommended > 0) {
+    if (ins.totalHealthShortfall > 0) {
       phase1Actions.add(
-        'Upgrade retail health stack: ${ins.healthRecommendationHeadline} (est. +${CurrencyFormatter.formatINR(ins.estimatedAdditionalHealthPremiumAnnual)}/yr) to start 24–36 month PED waiting clocks immediately.',
+        'Close ${CurrencyFormatter.formatCompactINR(ins.totalHealthShortfall)} retail health shortfall (Base ₹15L + Super Top-Up ₹35L) so waiting periods finish before leaving employer cover.',
       );
     } else {
       phase1Actions.add(
@@ -309,7 +286,7 @@ class RoadmapService {
 
     final phase4Actions = <String>[
       'Draw inflation-adjusted monthly expenses starting at ${CurrencyFormatter.formatINR(results.futureMonthlyExpenses)}/mo using a 3-bucket SWP (keep SWR within 3.33%–4.0%).',
-      'Maintain ${CurrencyFormatter.formatINR(ins.totalAnnualHealthcareBudget)}/yr dedicated healthcare budget (premiums + out-of-pocket medical reserve).',
+      'Maintain ${CurrencyFormatter.formatINR(ins.annualRetailPremiumBudget)}/yr dedicated retail insurance premium budget alongside your ${CurrencyFormatter.formatCompactINR(ins.requiredEmiMedicalReserve)} post-FIRE liquidity reserve.',
       'Harvest LTCG annually within the ₹1.25L tax-free exemption slab and rebalance equity/debt bands once a year.',
     ];
 
@@ -369,16 +346,15 @@ class RoadmapService {
       pillarScores: pillarScores,
       topDesiActions: topActions,
       insuranceRows: insuranceRows,
-      additionalTermCoverNeeded: ins.additionalTermCoverRecommended,
-      recommendedTermTenureYears: ins.recommendedTermTenureYears,
-      additionalHealthBaseNeeded: ins.additionalHealthBaseRecommended,
-      additionalHealthSuperTopUpNeeded:
-          ins.additionalHealthSuperTopUpRecommended,
-      totalAdditionalHealthNeeded: ins.totalAdditionalHealthCoverRecommended,
-      totalAnnualPremiumOutlay: ins.totalAnnualPremiumOutlay,
-      pedGuidance: ins.pedWaitingPeriodGuidance,
-      termHeadline: ins.termRecommendationHeadline,
-      healthHeadline: ins.healthRecommendationHeadline,
+      additionalTermCoverNeeded: ins.termLifeShortfall,
+      recommendedTermTenureYears: ins.recommendedTermHorizonYears,
+      additionalHealthBaseNeeded: ins.healthBaseShortfall,
+      additionalHealthSuperTopUpNeeded: ins.healthSuperTopUpShortfall,
+      totalAdditionalHealthNeeded: ins.totalHealthShortfall,
+      totalAnnualPremiumOutlay: ins.annualRetailPremiumBudget,
+      pedGuidance: pedGuidance,
+      termHeadline: termHeadline,
+      healthHeadline: healthHeadline,
       phases: phases,
     );
   }

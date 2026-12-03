@@ -347,24 +347,22 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    // Verify Insurance & Risk is available in NavigationRail
-    expect(find.text('Insurance & Risk'), findsOneWidget);
+    // Verify Insurance is available in NavigationRail
+    expect(find.text('Insurance'), findsOneWidget);
 
-    // Tap Insurance & Risk tab
-    await tester.tap(find.text('Insurance & Risk'), warnIfMissed: false);
+    // Tap Insurance tab
+    await tester.tap(find.text('Insurance'), warnIfMissed: false);
     await tester.pumpAndSettle();
 
-    // Verify Insurance Screen elements
-    expect(find.text('INSURANCE & RISK PROTECTION STACK'), findsOneWidget);
-    expect(find.textContaining('1. FIRE HORIZON VS. REQUIRED INSURANCE PROTECTION MATRIX'), findsOneWidget);
-    expect(find.text('Today (Year 0)'), findsOneWidget);
-    expect(find.text('3-Year Horizon'), findsOneWidget);
-    expect(find.text('6-Year Horizon'), findsOneWidget);
-    expect(find.text('7-Year Horizon'), findsOneWidget);
-    expect(find.textContaining('2A. TERM LIFE COVER FORMULA (DYNAMIC STEP-DOWN)'), findsOneWidget);
-    expect(find.textContaining('2B. HEALTH INSURANCE ARCHITECTURE (BASE + SUPER TOP-UP)'), findsOneWidget);
-    expect(find.textContaining('2C. DISABILITY & CRITICAL ILLNESS'), findsOneWidget);
-    expect(find.textContaining('3. CUSTOMIZE YOUR EXACT INSURANCE BLUEPRINT'), findsOneWidget);
+    // Verify 2-Step Insurance Planner elements
+    expect(find.text('INSURANCE PLANNER'), findsOneWidget);
+    expect(find.text('Required Insurance Cover (Auto-Computed)'), findsOneWidget);
+    expect(find.text('Enter Existing Insurance Covers'), findsOneWidget);
+    expect(find.text('1. TERM LIFE COVER NEEDED'), findsOneWidget);
+    expect(find.text('2. HEALTH INSURANCE NEEDED (BASE + SUPER TOP-UP)'), findsOneWidget);
+    expect(find.text('3. DISABILITY & CRITICAL ILLNESS SHIELD NEEDED'), findsOneWidget);
+    expect(find.text('4. POST-FIRE EMI & MEDICAL LIQUIDITY RESERVE NEEDED'), findsOneWidget);
+    expect(find.byKey(const ValueKey('insurance_gap_datatable')), findsOneWidget);
   });
 
   testWidgets('DRPS Readiness Scorecard screen loads, displays gauge, 6 pillars, and reacts to toggles', (WidgetTester tester) async {

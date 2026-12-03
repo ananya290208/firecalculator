@@ -1,235 +1,257 @@
-enum ExpenseScenarioType {
-  base, // ₹1.25 Lakh / mo baseline
-  upper, // ₹2.00 Lakh / mo upper target
-  current, // Live monthlyExpenses from controller
-}
+import 'dart:convert';
 
+/// User-entered existing insurance covers & preferences for the 2-step
+/// Insurance Planner. Persisted locally via SharedPreferences.
 class InsuranceInputs {
-  final int selfAge;
-  final int spouseAge;
-  final bool hasSpouse;
-  final int numberOfChildren;
-  final bool hasDependentParents;
-  final int selectedHorizonYears; // 3, 6, 7 (or custom)
-  final ExpenseScenarioType expenseScenario;
+  /// Whether Step 1 Term Life target uses 30x (3.33% SWR) vs 25x (4.0% SWR).
+  final bool use30xTarget;
 
-  // Existing Insurance Policies
+  // Step 2: Existing Personal Covers
   final double existingTermLifeCover;
+  final int termPolicyEndAgeOrYear; // e.g. 60 (age) or 2036 (year)
+
   final double existingHealthBaseCover;
   final double existingSuperTopUpCover;
-  final double existingCriticalIllnessCover;
-  final double existingPersonalAccidentCover;
+  final bool hasEmployerHealthCover;
 
-  // Overrides / Customizations (null = auto-linked from liabilities & milestones)
-  final double? manualOutstandingLoans;
-  final double? manualDependentMilestones;
-  final double outOfPocketMedicalBuffer; // default ₹1.5L/year
-  final double baseHealthFloaterTarget; // default ₹15 Lakh
-  final double superTopUpTarget; // default ₹50 Lakh
+  final double existingPersonalAccidentCover;
+  final double existingCriticalIllnessCover;
+
+  final double existingLiquidMedicalBuffer;
+  final bool linkDebtBucketToMedicalBuffer;
+
+  /// Annual retail insurance premiums (₹/yr) & optional toggle to fold
+  /// monthly equivalent directly into the FIRE monthly expense baseline.
+  final double annualRetailInsurancePremium;
+  final bool includePremiumsInFireExpenses;
 
   const InsuranceInputs({
-    this.selfAge = 38,
-    this.spouseAge = 35,
-    this.hasSpouse = true,
-    this.numberOfChildren = 1,
-    this.hasDependentParents = true,
-    this.selectedHorizonYears = 7,
-    this.expenseScenario = ExpenseScenarioType.upper,
-    this.existingTermLifeCover = 20000000.0, // ₹2.00 Cr
-    this.existingHealthBaseCover = 1000000.0, // ₹10 Lakh
-    this.existingSuperTopUpCover = 2500000.0, // ₹25 Lakh
-    this.existingCriticalIllnessCover = 2500000.0, // ₹25 Lakh
-    this.existingPersonalAccidentCover = 5000000.0, // ₹50 Lakh
-    this.manualOutstandingLoans,
-    this.manualDependentMilestones,
-    this.outOfPocketMedicalBuffer = 150000.0, // ₹1.5 Lakh/year
-    this.baseHealthFloaterTarget = 1500000.0, // ₹15 Lakh
-    this.superTopUpTarget = 5000000.0, // ₹50 Lakh
+    this.use30xTarget = true,
+    this.existingTermLifeCover = 0.0,
+    this.termPolicyEndAgeOrYear = 60,
+    this.existingHealthBaseCover = 0.0,
+    this.existingSuperTopUpCover = 0.0,
+    this.hasEmployerHealthCover = true,
+    this.existingPersonalAccidentCover = 0.0,
+    this.existingCriticalIllnessCover = 0.0,
+    this.existingLiquidMedicalBuffer = 0.0,
+    this.linkDebtBucketToMedicalBuffer = true,
+    this.annualRetailInsurancePremium = 48000.0,
+    this.includePremiumsInFireExpenses = false,
   });
 
+  double get existingDisabilityAndCiTotal =>
+      existingPersonalAccidentCover + existingCriticalIllnessCover;
+
+  double get monthlyRetailPremiumEquivalent =>
+      annualRetailInsurancePremium / 12.0;
+
   InsuranceInputs copyWith({
-    int? selfAge,
-    int? spouseAge,
-    bool? hasSpouse,
-    int? numberOfChildren,
-    bool? hasDependentParents,
-    int? selectedHorizonYears,
-    ExpenseScenarioType? expenseScenario,
+    bool? use30xTarget,
     double? existingTermLifeCover,
+    int? termPolicyEndAgeOrYear,
     double? existingHealthBaseCover,
     double? existingSuperTopUpCover,
-    double? existingCriticalIllnessCover,
+    bool? hasEmployerHealthCover,
     double? existingPersonalAccidentCover,
-    double? manualOutstandingLoans,
-    double? manualDependentMilestones,
-    double? outOfPocketMedicalBuffer,
-    double? baseHealthFloaterTarget,
-    double? superTopUpTarget,
+    double? existingCriticalIllnessCover,
+    double? existingLiquidMedicalBuffer,
+    bool? linkDebtBucketToMedicalBuffer,
+    double? annualRetailInsurancePremium,
+    bool? includePremiumsInFireExpenses,
   }) {
     return InsuranceInputs(
-      selfAge: selfAge ?? this.selfAge,
-      spouseAge: spouseAge ?? this.spouseAge,
-      hasSpouse: hasSpouse ?? this.hasSpouse,
-      numberOfChildren: numberOfChildren ?? this.numberOfChildren,
-      hasDependentParents: hasDependentParents ?? this.hasDependentParents,
-      selectedHorizonYears: selectedHorizonYears ?? this.selectedHorizonYears,
-      expenseScenario: expenseScenario ?? this.expenseScenario,
-      existingTermLifeCover: existingTermLifeCover ?? this.existingTermLifeCover,
-      existingHealthBaseCover: existingHealthBaseCover ?? this.existingHealthBaseCover,
-      existingSuperTopUpCover: existingSuperTopUpCover ?? this.existingSuperTopUpCover,
-      existingCriticalIllnessCover:
-          existingCriticalIllnessCover ?? this.existingCriticalIllnessCover,
+      use30xTarget: use30xTarget ?? this.use30xTarget,
+      existingTermLifeCover:
+          existingTermLifeCover ?? this.existingTermLifeCover,
+      termPolicyEndAgeOrYear:
+          termPolicyEndAgeOrYear ?? this.termPolicyEndAgeOrYear,
+      existingHealthBaseCover:
+          existingHealthBaseCover ?? this.existingHealthBaseCover,
+      existingSuperTopUpCover:
+          existingSuperTopUpCover ?? this.existingSuperTopUpCover,
+      hasEmployerHealthCover:
+          hasEmployerHealthCover ?? this.hasEmployerHealthCover,
       existingPersonalAccidentCover:
           existingPersonalAccidentCover ?? this.existingPersonalAccidentCover,
-      manualOutstandingLoans: manualOutstandingLoans ?? this.manualOutstandingLoans,
-      manualDependentMilestones:
-          manualDependentMilestones ?? this.manualDependentMilestones,
-      outOfPocketMedicalBuffer:
-          outOfPocketMedicalBuffer ?? this.outOfPocketMedicalBuffer,
-      baseHealthFloaterTarget:
-          baseHealthFloaterTarget ?? this.baseHealthFloaterTarget,
-      superTopUpTarget: superTopUpTarget ?? this.superTopUpTarget,
+      existingCriticalIllnessCover:
+          existingCriticalIllnessCover ?? this.existingCriticalIllnessCover,
+      existingLiquidMedicalBuffer:
+          existingLiquidMedicalBuffer ?? this.existingLiquidMedicalBuffer,
+      linkDebtBucketToMedicalBuffer:
+          linkDebtBucketToMedicalBuffer ?? this.linkDebtBucketToMedicalBuffer,
+      annualRetailInsurancePremium:
+          annualRetailInsurancePremium ?? this.annualRetailInsurancePremium,
+      includePremiumsInFireExpenses:
+          includePremiumsInFireExpenses ?? this.includePremiumsInFireExpenses,
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'use30xTarget': use30xTarget,
+      'existingTermLifeCover': existingTermLifeCover,
+      'termPolicyEndAgeOrYear': termPolicyEndAgeOrYear,
+      'existingHealthBaseCover': existingHealthBaseCover,
+      'existingSuperTopUpCover': existingSuperTopUpCover,
+      'hasEmployerHealthCover': hasEmployerHealthCover,
+      'existingPersonalAccidentCover': existingPersonalAccidentCover,
+      'existingCriticalIllnessCover': existingCriticalIllnessCover,
+      'existingLiquidMedicalBuffer': existingLiquidMedicalBuffer,
+      'linkDebtBucketToMedicalBuffer': linkDebtBucketToMedicalBuffer,
+      'annualRetailInsurancePremium': annualRetailInsurancePremium,
+      'includePremiumsInFireExpenses': includePremiumsInFireExpenses,
+    };
+  }
+
+  factory InsuranceInputs.fromJson(Map<String, dynamic> json) {
+    return InsuranceInputs(
+      use30xTarget: (json['use30xTarget'] as bool?) ?? true,
+      existingTermLifeCover:
+          (json['existingTermLifeCover'] as num?)?.toDouble() ?? 0.0,
+      termPolicyEndAgeOrYear:
+          (json['termPolicyEndAgeOrYear'] as num?)?.toInt() ?? 60,
+      existingHealthBaseCover:
+          (json['existingHealthBaseCover'] as num?)?.toDouble() ?? 0.0,
+      existingSuperTopUpCover:
+          (json['existingSuperTopUpCover'] as num?)?.toDouble() ?? 0.0,
+      hasEmployerHealthCover:
+          (json['hasEmployerHealthCover'] as bool?) ?? true,
+      existingPersonalAccidentCover:
+          (json['existingPersonalAccidentCover'] as num?)?.toDouble() ?? 0.0,
+      existingCriticalIllnessCover:
+          (json['existingCriticalIllnessCover'] as num?)?.toDouble() ?? 0.0,
+      existingLiquidMedicalBuffer:
+          (json['existingLiquidMedicalBuffer'] as num?)?.toDouble() ?? 0.0,
+      linkDebtBucketToMedicalBuffer:
+          (json['linkDebtBucketToMedicalBuffer'] as bool?) ?? true,
+      annualRetailInsurancePremium:
+          (json['annualRetailInsurancePremium'] as num?)?.toDouble() ?? 48000.0,
+      includePremiumsInFireExpenses:
+          (json['includePremiumsInFireExpenses'] as bool?) ?? false,
+    );
+  }
+
+  String encode() => jsonEncode(toJson());
+
+  static InsuranceInputs? tryDecode(String? raw) {
+    if (raw == null || raw.trim().isEmpty) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) {
+        return InsuranceInputs.fromJson(decoded);
+      }
+    } catch (_) {}
+    return null;
   }
 }
 
-class HorizonInsuranceSnapshot {
+/// Single row in Step 2: Required Cover vs Existing Cover -> Net Shortfall / Surplus.
+class InsuranceGapRow {
+  final String id;
   final String label;
-  final int years;
-  final double projectedCorpus;
-  final double monthlyExpenseBase;
-  final double monthlyExpenseUpper;
-  final double fireTarget25xBase;
-  final double fireTarget30xBase;
-  final double fireTarget25xUpper;
-  final double fireTarget30xUpper;
-  final double requiredTermLifeBase;
-  final double requiredTermLifeUpper;
-  final String corePriority;
-  final String statusBase;
-  final String statusUpper;
+  final String subtitle;
+  final double requiredCover;
+  final double existingCover;
 
-  const HorizonInsuranceSnapshot({
+  const InsuranceGapRow({
+    required this.id,
     required this.label,
-    required this.years,
-    required this.projectedCorpus,
-    required this.monthlyExpenseBase,
-    required this.monthlyExpenseUpper,
-    required this.fireTarget25xBase,
-    required this.fireTarget30xBase,
-    required this.fireTarget25xUpper,
-    required this.fireTarget30xUpper,
-    required this.requiredTermLifeBase,
-    required this.requiredTermLifeUpper,
-    required this.corePriority,
-    required this.statusBase,
-    required this.statusUpper,
+    required this.subtitle,
+    required this.requiredCover,
+    required this.existingCover,
   });
+
+  /// Positive means surplus (covered); negative means shortfall.
+  double get netSurplusOrShortfall => existingCover - requiredCover;
+
+  /// Positive amount still needed (`0` when covered).
+  double get shortfallAmount =>
+      requiredCover > existingCover ? requiredCover - existingCover : 0.0;
+
+  /// Positive surplus above requirement (`0` when in shortfall).
+  double get surplusAmount =>
+      existingCover > requiredCover ? existingCover - requiredCover : 0.0;
+
+  bool get hasShortfall => shortfallAmount > 0.0;
 }
 
+/// Complete live output of the 2-step Insurance Planner wired to FIRE state.
 class InsuranceResults {
-  final double currentLiquidCorpus;
-  final double monthlySavingsEngine;
-  final double principalContributed6Yr;
-  final double compoundedEngineValue6Yr;
-  final double totalActiveLiabilities;
-  final double totalDependentMilestones;
+  // Live FIRE context echoed for clarity
+  final int horizonYears;
+  final double targetFireCorpus;
+  final double currentInvestableCorpus;
+  final double projectedCorpusAtHorizon;
+  final double outstandingLoanPrincipal;
+  final double ringFencedLifeGoals;
+  final double futureMonthlyExpenses;
+  final double activeMonthlyEmi;
+  final double monthlySipAndEpf;
+  final double postFireOverlappingEmiPv;
+  final int remainingLoanMonths;
 
-  // Horizon snapshots (Today, 3-Yr, 6-Yr, 7-Yr)
-  final List<HorizonInsuranceSnapshot> horizonSnapshots;
-  final HorizonInsuranceSnapshot selectedSnapshot;
+  // Step 1: 4 Required Insurance Covers
+  final double requiredTermLifeCover;
+  final String termStepDownNote;
+  final int recommendedTermHorizonYears;
 
-  // Sizing recommendations
-  final double targetFireCorpusSelected;
-  final double lifestyleGapSelected;
-  final double recommendedTermLifeCover;
-  final double netTermLifeGap;
+  final double requiredHealthBaseCover; // ₹15,00,000
+  final double requiredHealthSuperTopUpCover; // ₹35,00,000
 
-  // Health Insurance Stack
-  final double recommendedBaseHealthCover;
-  final double netBaseHealthGap;
-  final double recommendedSuperTopUpCover;
-  final double netSuperTopUpGap;
-  final double annualHealthPremiumEstimate;
-  final double annualOutOfPocketReserve;
-  final double totalAnnualHealthcareBudget;
-  final double monthlyHealthcareImpact;
-  final double additionalFireCorpusRequired30x;
-  final String pedWaitingPeriodGuidance;
+  final double requiredDisabilityCiCover;
+  final double requiredEmiMedicalReserve;
 
-  // Income & Savings Engine Protection (PA & CI)
-  final double recommendedPersonalAccidentCover;
-  final double netPersonalAccidentGap;
-  final double recommendedCriticalIllnessCover;
-  final double netCriticalIllnessGap;
-  final double annualPaCiPremiumEstimate;
+  // Step 2: Effective Existing Covers & Net Gaps / Surpluses
+  final double effectiveLiquidMedicalBuffer;
+  final List<InsuranceGapRow> gapRows;
 
-  // Total summary
-  final double totalAnnualPremiumOutlay;
-  final double totalMonthlyPremiumBudget;
-  final String overallProtectionScore; // 'Adequate', 'Partially Covered', 'Critical Under-Insurance'
+  final double termLifeShortfall;
+  final double healthBaseShortfall;
+  final double healthSuperTopUpShortfall;
+  final double disabilityCiShortfall;
+  final double emiMedicalReserveShortfall;
 
-  // Projection-Driven Additional Cover Recommendations (tied directly to live FIRE inputs)
-  final double liveProjectedTermTarget;
-  final double additionalTermCoverRecommended;
-  final int recommendedTermTenureYears;
-  final double estimatedAdditionalTermPremiumAnnual;
-  final String termRecommendationHeadline;
-  final String termRecommendationRationale;
-
-  final double liveProjectedHealthBaseTarget;
-  final double liveProjectedHealthSuperTopUpTarget;
-  final double additionalHealthBaseRecommended;
-  final double additionalHealthSuperTopUpRecommended;
-  final double totalAdditionalHealthCoverRecommended;
-  final double estimatedAdditionalHealthPremiumAnnual;
-  final String healthRecommendationHeadline;
-  final String healthRecommendationRationale;
+  final double annualRetailPremiumBudget;
+  final double monthlyRetailPremiumImpact;
 
   const InsuranceResults({
-    required this.currentLiquidCorpus,
-    required this.monthlySavingsEngine,
-    required this.principalContributed6Yr,
-    required this.compoundedEngineValue6Yr,
-    required this.totalActiveLiabilities,
-    required this.totalDependentMilestones,
-    required this.horizonSnapshots,
-    required this.selectedSnapshot,
-    required this.targetFireCorpusSelected,
-    required this.lifestyleGapSelected,
-    required this.recommendedTermLifeCover,
-    required this.netTermLifeGap,
-    required this.recommendedBaseHealthCover,
-    required this.netBaseHealthGap,
-    required this.recommendedSuperTopUpCover,
-    required this.netSuperTopUpGap,
-    required this.annualHealthPremiumEstimate,
-    required this.annualOutOfPocketReserve,
-    required this.totalAnnualHealthcareBudget,
-    required this.monthlyHealthcareImpact,
-    required this.additionalFireCorpusRequired30x,
-    required this.pedWaitingPeriodGuidance,
-    required this.recommendedPersonalAccidentCover,
-    required this.netPersonalAccidentGap,
-    required this.recommendedCriticalIllnessCover,
-    required this.netCriticalIllnessGap,
-    required this.annualPaCiPremiumEstimate,
-    required this.totalAnnualPremiumOutlay,
-    required this.totalMonthlyPremiumBudget,
-    required this.overallProtectionScore,
-    this.liveProjectedTermTarget = 0.0,
-    this.additionalTermCoverRecommended = 0.0,
-    this.recommendedTermTenureYears = 10,
-    this.estimatedAdditionalTermPremiumAnnual = 0.0,
-    this.termRecommendationHeadline = '',
-    this.termRecommendationRationale = '',
-    this.liveProjectedHealthBaseTarget = 1500000.0,
-    this.liveProjectedHealthSuperTopUpTarget = 5000000.0,
-    this.additionalHealthBaseRecommended = 0.0,
-    this.additionalHealthSuperTopUpRecommended = 0.0,
-    this.totalAdditionalHealthCoverRecommended = 0.0,
-    this.estimatedAdditionalHealthPremiumAnnual = 0.0,
-    this.healthRecommendationHeadline = '',
-    this.healthRecommendationRationale = '',
+    required this.horizonYears,
+    required this.targetFireCorpus,
+    required this.currentInvestableCorpus,
+    required this.projectedCorpusAtHorizon,
+    required this.outstandingLoanPrincipal,
+    required this.ringFencedLifeGoals,
+    required this.futureMonthlyExpenses,
+    required this.activeMonthlyEmi,
+    required this.monthlySipAndEpf,
+    required this.postFireOverlappingEmiPv,
+    required this.remainingLoanMonths,
+    required this.requiredTermLifeCover,
+    required this.termStepDownNote,
+    required this.recommendedTermHorizonYears,
+    required this.requiredHealthBaseCover,
+    required this.requiredHealthSuperTopUpCover,
+    required this.requiredDisabilityCiCover,
+    required this.requiredEmiMedicalReserve,
+    required this.effectiveLiquidMedicalBuffer,
+    required this.gapRows,
+    required this.termLifeShortfall,
+    required this.healthBaseShortfall,
+    required this.healthSuperTopUpShortfall,
+    required this.disabilityCiShortfall,
+    required this.emiMedicalReserveShortfall,
+    required this.annualRetailPremiumBudget,
+    required this.monthlyRetailPremiumImpact,
   });
+
+  double get requiredHealthTotalCover =>
+      requiredHealthBaseCover + requiredHealthSuperTopUpCover;
+
+  double get totalHealthShortfall =>
+      healthBaseShortfall + healthSuperTopUpShortfall;
+
+  int get shortfallCount => gapRows.where((r) => r.hasShortfall).length;
+
+  bool get isFullyCovered => shortfallCount == 0;
 }
