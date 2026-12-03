@@ -161,6 +161,11 @@ class _WebsiteShellState extends State<WebsiteShell> {
           queryParam == 'goodhabits' ||
           queryParam == 'goodhabit') {
         _activeTab = WebsiteTab.habitTracker;
+      } else if (path.contains('insurance') ||
+          fragment.contains('insurance') ||
+          queryParam == 'insurance') {
+        _activeTab = WebsiteTab.fireCalculator;
+        _fireInitialTabIndex = 8;
       } else if (path.contains('drps') ||
           fragment.contains('drps') ||
           queryParam == 'drps') {
@@ -358,6 +363,7 @@ class _WebsiteShellState extends State<WebsiteShell> {
       return LandingPageScreen(
         onOpenFireTracker: () => _openFireModule(initialIndex: 0),
         onOpenDrpsScorecard: () => _openFireModule(initialIndex: 9),
+        onOpenInsuranceAdvisor: () => _openFireModule(initialIndex: 8),
         onOpenHabitTracker: () => _onTabSelected(WebsiteTab.habitTracker),
       );
     }

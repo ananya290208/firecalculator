@@ -4,21 +4,24 @@ import '../../theme/landing_tokens.dart';
 import 'widgets/landing_footer_section.dart';
 import 'widgets/landing_hero_section.dart';
 import 'widgets/landing_how_it_works_section.dart';
+import 'widgets/landing_insurance_shield_section.dart';
 import 'widgets/landing_navbar.dart';
 import 'widgets/landing_pillars_section.dart';
 
 /// Refined, editorial landing page for aananya.in combining FIRE Tracker,
-/// Desi Retirement (DRPS), and Habit Tracker across Web, Mobile, and Desktop.
+/// Desi Retirement (DRPS), Insurance Shield, and Habit Tracker across Web, Mobile, and Desktop.
 class LandingPageScreen extends StatefulWidget {
   final VoidCallback onOpenFireTracker;
   final VoidCallback onOpenDrpsScorecard;
   final VoidCallback onOpenHabitTracker;
+  final VoidCallback? onOpenInsuranceAdvisor;
 
   const LandingPageScreen({
     super.key,
     required this.onOpenFireTracker,
     required this.onOpenDrpsScorecard,
     required this.onOpenHabitTracker,
+    this.onOpenInsuranceAdvisor,
   });
 
   @override
@@ -131,6 +134,14 @@ class _LandingPageScreenState extends State<LandingPageScreen> {
                               onOpenFireTracker: widget.onOpenFireTracker,
                               onOpenDrpsScorecard: widget.onOpenDrpsScorecard,
                               onOpenHabitTracker: widget.onOpenHabitTracker,
+                            ),
+
+                            // Protection Layer / Insurance Shield Preview
+                            LandingInsuranceShieldSection(
+                              viewportWidth: viewportWidth,
+                              onOpenInsuranceAdvisor:
+                                  widget.onOpenInsuranceAdvisor ??
+                                      widget.onOpenFireTracker,
                             ),
 
                             // How It Works (3-Step Flow)

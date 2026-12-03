@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'fire_state.dart';
 import 'fire_state_notifier.dart';
 
+export 'insurance_advisor_providers.dart';
+
 final fireStateNotifierProvider =
     StateNotifierProvider<FireStateNotifier, FireState>((ref) {
   return FireStateNotifier();

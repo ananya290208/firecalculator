@@ -4,6 +4,7 @@ import '../models/insurance_models.dart';
 import '../theme/app_theme.dart';
 import '../utils/currency_formatter.dart';
 import '../widgets/currency_input_field.dart';
+import '../widgets/insurance_advisor_panel.dart';
 import 'roadmap_screen.dart';
 
 class InsuranceScreen extends StatefulWidget {
@@ -48,37 +49,41 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
         return Scaffold(
           backgroundColor: AppTheme.bgLight,
           body: SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 16, vertical: 20),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1120),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _buildHeroHeader(results, inputs),
-                      const SizedBox(height: 18),
-                      _buildAdditionalCoverRecommendationSection(
-                          results, inputs),
-                      const SizedBox(height: 20),
-                      _buildHorizonMatrixSection(results),
-                            const SizedBox(height: 20),
-                            _buildTermLifeStepDownSection(results, inputs),
-                            const SizedBox(height: 20),
-                            _buildHealthArchitectureSection(results, inputs),
-                            const SizedBox(height: 20),
-                            _buildDisabilityCriticalIllnessSection(results),
-                            const SizedBox(height: 20),
-                            _buildBlueprintCustomizer(inputs),
-                            const SizedBox(height: 30),
-                          ],
-                        ),
-                      ),
+            child: SelectionArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 16, vertical: 20),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1200),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _buildHeroHeader(results, inputs),
+                        const SizedBox(height: 18),
+                        _buildAdditionalCoverRecommendationSection(
+                            results, inputs),
+                        const SizedBox(height: 20),
+                        InsuranceAdvisorPanel(controller: widget.controller),
+                        const SizedBox(height: 20),
+                        _buildHorizonMatrixSection(results),
+                        const SizedBox(height: 20),
+                        _buildTermLifeStepDownSection(results, inputs),
+                        const SizedBox(height: 20),
+                        _buildHealthArchitectureSection(results, inputs),
+                        const SizedBox(height: 20),
+                        _buildDisabilityCriticalIllnessSection(results),
+                        const SizedBox(height: 20),
+                        _buildBlueprintCustomizer(inputs),
+                        const SizedBox(height: 30),
+                      ],
                     ),
                   ),
                 ),
-              );
+              ),
+            ),
+          ),
+        );
             },
     );
   }
@@ -116,10 +121,14 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 10,
             children: [
               Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
                     padding: const EdgeInsets.all(8),
@@ -134,28 +143,30 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'INSURANCE & RISK PROTECTION STACK',
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF94A3B8),
-                          letterSpacing: 0.8,
+                  const Flexible(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'INSURANCE & RISK PROTECTION STACK',
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF94A3B8),
+                            letterSpacing: 0.8,
+                          ),
                         ),
-                      ),
-                      SizedBox(height: 2),
-                      Text(
-                        'Horizon-Mapped Asset & Income Shield',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white,
+                        SizedBox(height: 2),
+                        Text(
+                          'Horizon-Mapped Asset & Income Shield',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -725,8 +736,10 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 8,
+            runSpacing: 4,
             children: [
               Text(s.label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: AppTheme.primaryNavy)),
               Text('Corpus: ${CurrencyFormatter.formatCrores(s.projectedCorpus / 10000000.0)}',
