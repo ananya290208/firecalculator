@@ -53,7 +53,7 @@ void main() {
         expect(find.text('Desi Retirement'), findsAtLeastNWidgets(1));
         expect(find.text('Habit Tracker'), findsAtLeastNWidgets(2));
         expect(find.text('How It Works'), findsAtLeastNWidgets(2));
-        expect(find.text('Open Platform'), findsOneWidget);
+        expect(find.text('Login'), findsOneWidget);
 
         // 2. Hero & Visual Preview Card with Indian rupee formatting
         expect(
@@ -183,7 +183,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(SafeArea), findsAtLeastNWidgets(1));
-        expect(find.text('Launch'), findsOneWidget);
+        expect(find.text('Login'), findsOneWidget);
 
         // Verify primary Hero CTA tap target height >= 48dp
         final heroCtaFinder = find.widgetWithText(
@@ -263,8 +263,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(LandingPageScreen), findsOneWidget);
 
-        // 5. Click Open Platform -> return via Landing Page button
-        await tester.tap(find.text('Open Platform'));
+        // 5. Click Login -> return via Landing Page button
+        await tester.tap(find.text('Login'));
         await tester.pumpAndSettle();
         expect(find.byType(LandingPageScreen), findsNothing);
         await tester.tap(find.byKey(const ValueKey('back_to_landing_button')));
@@ -333,8 +333,8 @@ void main() {
 
         expect(find.byType(LandingPageScreen), findsOneWidget);
 
-        // Click Open Platform -> lands on unified AuthScreen with zero FIRE-specific copy
-        await tester.tap(find.text('Open Platform'));
+        // Click Login -> lands on unified AuthScreen with zero FIRE-specific copy
+        await tester.tap(find.text('Login'));
         await tester.pumpAndSettle();
 
         expect(find.text('Sign in to your account'), findsOneWidget);

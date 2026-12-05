@@ -117,7 +117,7 @@ class LandingNavbar extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  'Open Platform',
+                  'Login',
                   style: LandingTokens.labelMedium(
                     color: Colors.white,
                     fontWeight: FontWeight.w700,
@@ -135,14 +135,14 @@ class LandingNavbar extends StatelessWidget {
                   elevation: 0,
                   minimumSize: Size(0, isMobile ? 48 : 44),
                   padding: EdgeInsets.symmetric(
-                    horizontal: isMobile ? 12 : 16,
+                    horizontal: isMobile ? 14 : 18,
                   ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
                 child: Text(
-                  isMobile ? 'Launch' : 'Open Platform',
+                  'Login',
                   style: LandingTokens.labelMedium(
                     color: Colors.white,
                     fontWeight: FontWeight.w700,
