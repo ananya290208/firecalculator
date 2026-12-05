@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fire_calculator/controllers/fire_calculator_controller.dart';
+import 'package:fire_calculator/models/milestone_expense_models.dart';
 import 'package:fire_calculator/screens/insurance_screen.dart';
 import 'package:fire_calculator/screens/main_navigation_screen.dart';
 import 'package:fire_calculator/screens/roadmap_screen.dart';
@@ -81,7 +82,7 @@ void main() {
       expect(pdfBytes.length, greaterThan(1000));
       expect(String.fromCharCodes(pdfBytes.sublist(0, 5)), '%PDF-');
 
-      // Real Excel .xlsx bytes (PK zip header + 3 workbook sheets)
+      // Real Excel .xlsx bytes (PK zip header + 4 workbook sheets including Goals & SIP Adjustments)
       final excelBytes = RoadmapService.buildExcelBytes(roadmap);
       expect(excelBytes.length, greaterThan(1000));
       expect(excelBytes[0], 0x50); // 'P'
@@ -90,6 +91,64 @@ void main() {
       expect(decodedBook.tables.keys, contains('Executive Summary'));
       expect(decodedBook.tables.keys, contains('Insurance Blueprint'));
       expect(decodedBook.tables.keys, contains('Execution Roadmap'));
+      expect(decodedBook.tables.keys, contains('Goals & SIP Adjustments'));
+    });
+
+    test('RoadmapService quantifies Life Goals & Liabilities drag on FIRE accumulation and computes SIP adjustments', () async {
+      SharedPreferences.setMockInitialValues({});
+      final history = HistoryService();
+      await history.loadHistory();
+      final controller = FireCalculatorController(historyService: history);
+
+      // Configure 6-year FIRE baseline
+      controller.updateField(
+        targetYears: 6.0,
+        currentMonthlyExpenses: 125000.0,
+        expectedInflationRate: 0.06,
+        currentMFValue: 35000000.0,
+        monthlyMFSIP: 90000.0,
+        expectedMFReturn: 0.12,
+        currentEPFBalance: 5000000.0,
+        monthlyEPFContribution: 50000.0,
+        autoSave: false,
+      );
+
+      // Add a ₹1.50 Cr pre-retirement goal due in 3 years + ₹60k/mo loan running past retirement
+      controller.addMilestoneGoal(
+        MilestoneExpenseGoal(
+          id: 'edu_1',
+          name: 'Higher Education Fund',
+          category: MilestoneCategory.education,
+          targetAmount: 15000000.0, // ₹1.50 Cr
+          endDate: DateTime.now().add(const Duration(days: 365 * 3)),
+        ),
+      );
+      controller.updateEmiField(
+        homeLoanEmi: 60000.0,
+        remainingEmiMonths: 108, // 9 yrs -> 36 mo post-FIRE
+        outstandingLoanPrincipal: 4500000.0,
+      );
+
+      final roadmap = RoadmapService.generate(
+        controller: controller,
+        userName: 'Ananya Virmalwar',
+      );
+
+      expect(roadmap.preRetirementGoals.length, 1);
+      expect(roadmap.preRetirementGoals.first.name, 'Higher Education Fund');
+      expect(roadmap.preRetirementGoalsTotal, 15000000.0);
+      expect(roadmap.preRetirementGoalsCorpusDrag, greaterThan(15000000.0));
+      expect(roadmap.totalAccumulationDrag, greaterThan(roadmap.preRetirementGoalsCorpusDrag));
+      expect(roadmap.dedicatedGoalsMonthlySip, greaterThan(0.0));
+      expect(
+        roadmap.recommendedTotalMonthlySip,
+        greaterThan(roadmap.monthlySipEngine),
+      );
+      expect(roadmap.planningAdjustments, isNotEmpty);
+
+      final md = RoadmapService.toMarkdown(roadmap);
+      expect(md, contains('Life Goals & Liabilities Impact on FIRE Accumulation'));
+      expect(md, contains('Higher Education Fund'));
     });
 
     testWidgets('InsuranceScreen shows projection-based additional cover card and opens One-Pager Roadmap cleanly', (WidgetTester tester) async {
@@ -184,11 +243,15 @@ void main() {
         MaterialApp(
           home: MainNavigationScreen(
             controller: controller,
-            initialIndex: 8,
+            initialIndex: 6,
           ),
         ),
       );
       await tester.pumpAndSettle();
+
+      // Verify SWP vs SIP and SIP Debt Bucket are hidden from navigation
+      expect(find.text('SWP vs SIP'), findsNothing);
+      expect(find.text('SIP Debt Bucket'), findsNothing);
 
       // Pinned top bar button right below top banner
       final pinnedBtn = find.byKey(const ValueKey('pinned_roadmap_button'));
@@ -197,12 +260,13 @@ void main() {
       // Left sidebar NavigationRail destination + pinned header button
       expect(find.text('One-Pager Roadmap'), findsAtLeastNWidgets(2));
 
-      // Tap pinned header button -> opens embedded RoadmapScreen with Download PDF & Excel
+      // Tap pinned header button -> opens embedded RoadmapScreen with Download PDF, Excel & Life Goals Impact
       await tester.tap(pinnedBtn);
       await tester.pumpAndSettle();
 
       expect(find.byKey(const ValueKey('roadmap_download_pdf_button')), findsOneWidget);
       expect(find.byKey(const ValueKey('roadmap_download_excel_button')), findsOneWidget);
+      expect(find.byKey(const ValueKey('roadmap_life_goals_impact_section')), findsOneWidget);
       expect(find.text('3. PHASED EXECUTION ROADMAP'), findsOneWidget);
       expect(
         find.text('4. PROJECTION-BASED INSURANCE & ADDITIONAL COVER PLAN'),

@@ -165,12 +165,12 @@ class _WebsiteShellState extends State<WebsiteShell> {
           fragment.contains('insurance') ||
           queryParam == 'insurance') {
         _activeTab = WebsiteTab.fireCalculator;
-        _fireInitialTabIndex = 8;
+        _fireInitialTabIndex = 6;
       } else if (path.contains('drps') ||
           fragment.contains('drps') ||
           queryParam == 'drps') {
         _activeTab = WebsiteTab.fireCalculator;
-        _fireInitialTabIndex = 9;
+        _fireInitialTabIndex = 7;
       } else if (path.contains('fire') ||
           path.contains('calculator') ||
           queryParam == 'fire' ||
@@ -362,7 +362,7 @@ class _WebsiteShellState extends State<WebsiteShell> {
     if (_activeTab == WebsiteTab.home) {
       return LandingPageScreen(
         onOpenFireTracker: () => _openFireModule(initialIndex: 0),
-        onOpenDrpsScorecard: () => _openFireModule(initialIndex: 9),
+        onOpenDrpsScorecard: () => _openFireModule(initialIndex: 7),
         onOpenHabitTracker: () => _onTabSelected(WebsiteTab.habitTracker),
       );
     }
@@ -645,7 +645,7 @@ class _WebsiteShellState extends State<WebsiteShell> {
       case WebsiteTab.home:
         return LandingPageScreen(
           onOpenFireTracker: () => _openFireModule(initialIndex: 0),
-          onOpenDrpsScorecard: () => _openFireModule(initialIndex: 9),
+          onOpenDrpsScorecard: () => _openFireModule(initialIndex: 7),
           onOpenHabitTracker: () => _onTabSelected(WebsiteTab.habitTracker),
         );
       case WebsiteTab.fireCalculator:
@@ -692,7 +692,7 @@ class _WebsiteShellState extends State<WebsiteShell> {
   Widget _buildFireCalculatorContent() {
     final effectiveAuth = widget.authService;
     final String destinationLabel =
-        _fireInitialTabIndex == 9 ? 'Desi Retirement' : 'FIRE Tracker';
+        _fireInitialTabIndex == 7 ? 'Desi Retirement' : 'FIRE Tracker';
 
     if (effectiveAuth != null) {
       return ListenableBuilder(

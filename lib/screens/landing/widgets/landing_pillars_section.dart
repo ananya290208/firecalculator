@@ -42,7 +42,7 @@ class LandingPillarsSection extends StatelessWidget {
           'Model retirement timelines, inflation-adjusted expenses, corpus growth, and target milestones with clarity.',
       highlights: const [
         'Dual MF & EPF monthly compounding in ₹ Cr / ₹ L',
-        'SWP vs SIP and Debt/Arbitrage safety-bucket stress tests',
+        '10-year multi-horizon trajectory matrix & saved scenario comparisons',
         'Post-retirement EMI overhangs & milestone sinking funds',
       ],
       ctaLabel: 'Open FIRE Tracker',

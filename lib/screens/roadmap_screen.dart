@@ -261,7 +261,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
-                                        'Download as a print-ready PDF or 3-sheet Excel workbook',
+                                        'Download as a print-ready PDF or 4-sheet Excel workbook',
                                         style: LandingTokens.bodyMedium(
                                           color: LandingTokens.slateSecondary,
                                         ).copyWith(fontSize: 13),
@@ -298,6 +298,16 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
                                   ),
                                   const SizedBox(height: 22),
                                   _buildDesiAuditAndCashflow(roadmap, isMobile),
+                                  const SizedBox(height: 24),
+                                  const Divider(
+                                    color: LandingTokens.border,
+                                    height: 1,
+                                  ),
+                                  const SizedBox(height: 22),
+                                  _buildLifeGoalsAndSipImpactSection(
+                                    roadmap,
+                                    isMobile,
+                                  ),
                                   const SizedBox(height: 24),
                                   const Divider(
                                     color: LandingTokens.border,
@@ -837,6 +847,280 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
                 color: LandingTokens.slateInk,
                 letterSpacing: 0,
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLifeGoalsAndSipImpactSection(PersonalRoadmap r, bool isMobile) {
+    final bool hasShortfall = r.netSurplus30xAfterDrag < 0;
+    final Color statusAccent = hasShortfall
+        ? const Color(0xFFB45309)
+        : LandingTokens.emeraldReadiness;
+    final Color statusBg = hasShortfall
+        ? const Color(0xFFFFFBEB)
+        : LandingTokens.emeraldSoft;
+    final Color statusBorder = hasShortfall
+        ? const Color(0xFFFDE68A)
+        : LandingTokens.emeraldBorder;
+
+    final metrics = [
+      _kpiTile(
+        label: 'GROSS PROJECTED CORPUS',
+        value: CurrencyFormatter.formatCompactINR(r.projectedTotalCorpus),
+        sub: 'At Year ${r.targetYears.toStringAsFixed(0)} before goal/debt outflows',
+        accent: LandingTokens.navyPrimary,
+      ),
+      _kpiTile(
+        label: 'GOALS & DEBT ACCUMULATION DRAG',
+        value: r.totalAccumulationDrag > 0
+            ? '-${CurrencyFormatter.formatCompactINR(r.totalAccumulationDrag)}'
+            : '₹0',
+        sub:
+            'Goals impact ${CurrencyFormatter.formatCompactINR(r.preRetirementGoalsCorpusDrag)} + Debt PV ${CurrencyFormatter.formatCompactINR(r.postRetirementEmiPv)}',
+        accent: r.totalAccumulationDrag > 0
+            ? const Color(0xFFB91C1C)
+            : LandingTokens.emeraldReadiness,
+      ),
+      _kpiTile(
+        label: 'NET CORPUS VS. 30X FIRE',
+        value: CurrencyFormatter.formatCompactINR(
+          r.netCorpusAfterGoalsAndLiabilities,
+        ),
+        sub: CurrencyFormatter.formatSurplusBadge(r.netSurplus30xAfterDrag),
+        accent: statusAccent,
+      ),
+      _kpiTile(
+        label: 'SUGGESTED MONTHLY SAVINGS',
+        value: '${CurrencyFormatter.formatINR(r.recommendedTotalMonthlySip)}/mo',
+        sub: r.dedicatedGoalsMonthlySip + r.extraFireMonthlySipFor30x > 0
+            ? '+${CurrencyFormatter.formatINR(r.dedicatedGoalsMonthlySip + r.extraFireMonthlySipFor30x)}/mo above current engine'
+            : 'Current ${CurrencyFormatter.formatINR(r.monthlySipEngine)}/mo is sufficient',
+        accent: LandingTokens.tealPrimary,
+      ),
+    ];
+
+    return Container(
+      key: const ValueKey('roadmap_life_goals_impact_section'),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: LandingTokens.canvas,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: LandingTokens.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 10,
+            runSpacing: 6,
+            children: [
+              Text(
+                'LIFE GOALS & LIABILITIES IMPACT ON FIRE ACCUMULATION (NOW → YEAR ${r.targetYears.toStringAsFixed(0)})',
+                style: LandingTokens.eyebrow(color: LandingTokens.navyPrimary),
+              ),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: statusBg,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: statusBorder),
+                ),
+                child: Text(
+                  hasShortfall
+                      ? 'SIP / Planning Adjustment Needed'
+                      : 'Comfortably On Track for 30x FIRE',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: statusAccent,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          if (isMobile)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (int i = 0; i < metrics.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 10),
+                  metrics[i],
+                ],
+              ],
+            )
+          else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: metrics[0]),
+                const SizedBox(width: 10),
+                Expanded(child: metrics[1]),
+                const SizedBox(width: 10),
+                Expanded(child: metrics[2]),
+                const SizedBox(width: 10),
+                Expanded(child: metrics[3]),
+              ],
+            ),
+          if (r.preRetirementGoals.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Text(
+              'UPCOMING PRE-RETIREMENT LIFE GOALS (${r.preRetirementGoals.length})',
+              style: LandingTokens.eyebrow(
+                color: LandingTokens.slateMuted,
+              ).copyWith(fontSize: 10),
+            ),
+            const SizedBox(height: 8),
+            for (final g in r.preRetirementGoals)
+              Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: LandingTokens.surface,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: LandingTokens.border),
+                ),
+                child: isMobile
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${g.name} · ${g.dueLabel}',
+                            style: LandingTokens.labelMedium(
+                              color: LandingTokens.slateInk,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Target: ${CurrencyFormatter.formatCompactINR(g.targetAmount)} · Dedicated Goal SIP: ${CurrencyFormatter.formatINR(g.monthlySipNeeded)}/mo · Corpus Impact: -${CurrencyFormatter.formatCompactINR(g.compoundedCorpusImpact)}',
+                            style: LandingTokens.tabularMetric(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: LandingTokens.slateSecondary,
+                              letterSpacing: 0,
+                            ),
+                          ),
+                        ],
+                      )
+                    : Row(
+                        children: [
+                          Expanded(
+                            flex: 3,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  g.name,
+                                  style: LandingTokens.labelMedium(
+                                    color: LandingTokens.slateInk,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                Text(
+                                  '${g.categoryLabel} · ${g.dueLabel}',
+                                  style: LandingTokens.bodyMedium(
+                                    color: LandingTokens.slateMuted,
+                                  ).copyWith(fontSize: 11.5),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Expanded(
+                            flex: 2,
+                            child: Text(
+                              'Target: ${CurrencyFormatter.formatCompactINR(g.targetAmount)}',
+                              textAlign: TextAlign.right,
+                              style: LandingTokens.tabularMetric(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: LandingTokens.navyPrimary,
+                                letterSpacing: 0,
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            flex: 2,
+                            child: Text(
+                              'Goal SIP: ${CurrencyFormatter.formatINR(g.monthlySipNeeded)}/mo',
+                              textAlign: TextAlign.right,
+                              style: LandingTokens.tabularMetric(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: LandingTokens.tealPrimary,
+                                letterSpacing: 0,
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            flex: 2,
+                            child: Text(
+                              'Drag: -${CurrencyFormatter.formatCompactINR(g.compoundedCorpusImpact)}',
+                              textAlign: TextAlign.right,
+                              style: LandingTokens.tabularMetric(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: const Color(0xFFB91C1C),
+                                letterSpacing: 0,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+              ),
+          ],
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: statusBg,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: statusBorder),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'RECOMMENDED SIP & PLANNING ADJUSTMENTS',
+                  style: LandingTokens.eyebrow(
+                    color: statusAccent,
+                  ).copyWith(fontSize: 10),
+                ),
+                const SizedBox(height: 8),
+                for (final note in r.planningAdjustments)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(top: 3),
+                          child: Icon(
+                            Icons.arrow_right_rounded,
+                            size: 16,
+                            color: statusAccent,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            note,
+                            style: LandingTokens.bodyMedium(
+                              color: LandingTokens.slateInk,
+                            ).copyWith(fontSize: 12.5, height: 1.45),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
             ),
           ),
         ],

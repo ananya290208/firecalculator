@@ -6,7 +6,30 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import '../controllers/fire_calculator_controller.dart';
 import '../models/drps_models.dart';
+import '../models/milestone_expense_models.dart';
 import '../utils/currency_formatter.dart';
+
+class RoadmapLifeGoalItem {
+  final String name;
+  final String categoryLabel;
+  final String dueLabel;
+  final double yearsRemaining;
+  final double targetAmount;
+  final bool isBeforeRetirement;
+  final double monthlySipNeeded;
+  final double compoundedCorpusImpact;
+
+  const RoadmapLifeGoalItem({
+    required this.name,
+    required this.categoryLabel,
+    required this.dueLabel,
+    required this.yearsRemaining,
+    required this.targetAmount,
+    required this.isBeforeRetirement,
+    required this.monthlySipNeeded,
+    required this.compoundedCorpusImpact,
+  });
+}
 
 class RoadmapInsuranceRow {
   final String coverType;
@@ -77,9 +100,26 @@ class PersonalRoadmap {
   // Liabilities, Milestones & Safety Buffer
   final double postRetirementEmiPv;
   final int postRetirementEmiMonths;
+  final double activeMonthlyEmi;
+  final int remainingEmiMonths;
+  final double sipSqueezeCorpusDrag;
   final double totalMilestoneExpenses;
   final double milestoneMonthlySipNeeded;
   final double debtBufferProjected;
+
+  // Life Goals & Liabilities Impact on FIRE Accumulation
+  final List<RoadmapLifeGoalItem> preRetirementGoals;
+  final List<RoadmapLifeGoalItem> postRetirementGoals;
+  final double preRetirementGoalsTotal;
+  final double preRetirementGoalsCorpusDrag;
+  final double totalAccumulationDrag;
+  final double netCorpusAfterGoalsAndLiabilities;
+  final double netSurplus30xAfterDrag;
+  final double netSurplus25xAfterDrag;
+  final double dedicatedGoalsMonthlySip;
+  final double extraFireMonthlySipFor30x;
+  final double recommendedTotalMonthlySip;
+  final List<String> planningAdjustments;
 
   // Desi Retirement Audit
   final int desiScore;
@@ -123,9 +163,24 @@ class PersonalRoadmap {
     required this.monthlySipEngine,
     required this.postRetirementEmiPv,
     required this.postRetirementEmiMonths,
+    required this.activeMonthlyEmi,
+    required this.remainingEmiMonths,
+    required this.sipSqueezeCorpusDrag,
     required this.totalMilestoneExpenses,
     required this.milestoneMonthlySipNeeded,
     required this.debtBufferProjected,
+    required this.preRetirementGoals,
+    required this.postRetirementGoals,
+    required this.preRetirementGoalsTotal,
+    required this.preRetirementGoalsCorpusDrag,
+    required this.totalAccumulationDrag,
+    required this.netCorpusAfterGoalsAndLiabilities,
+    required this.netSurplus30xAfterDrag,
+    required this.netSurplus25xAfterDrag,
+    required this.dedicatedGoalsMonthlySip,
+    required this.extraFireMonthlySipFor30x,
+    required this.recommendedTotalMonthlySip,
+    required this.planningAdjustments,
     required this.desiScore,
     required this.desiTierTitle,
     required this.pillarScores,
@@ -156,17 +211,157 @@ class RoadmapService {
     final inputs = controller.inputs;
     final results = controller.results;
     final dash = controller.dashboardSummary;
+    final emiInputs = controller.emiInputs;
     final emi = controller.emiResults;
     final insInputs = controller.insuranceInputs;
     final ins = controller.insuranceResults;
     final drps = controller.drpsResults;
     final drpsIn = controller.drpsInputs;
     final debtBucket = controller.debtBucketResults;
+    final milestoneGoals = controller.milestoneGoals;
 
     final int yrs = max(1, inputs.targetYears.round());
     final String resolvedName =
         (userName != null && userName.trim().isNotEmpty) ? userName.trim() : 'Household Member';
     final String resolvedEmail = userEmail?.trim() ?? '';
+
+    // -------------------------------------------------------------------------
+    // LIFE GOALS & LIABILITIES IMPACT ON FIRE ACCUMULATION
+    // -------------------------------------------------------------------------
+    final double mfAnnualRate =
+        inputs.expectedMFReturn > 0 ? inputs.expectedMFReturn : 0.12;
+    final double mfMonthlyRate = pow(1.0 + mfAnnualRate, 1.0 / 12.0) - 1.0;
+
+    double sipNeededForTarget(double target, int months) {
+      if (target <= 0) return 0.0;
+      if (months <= 0) return target;
+      if (mfMonthlyRate <= 0) return target / months;
+      final double factor =
+          (pow(1.0 + mfMonthlyRate, months) - 1.0) / mfMonthlyRate;
+      return factor > 0 ? target / factor : target / months;
+    }
+
+    final preRetirementGoals = <RoadmapLifeGoalItem>[];
+    final postRetirementGoals = <RoadmapLifeGoalItem>[];
+
+    for (final g in milestoneGoals) {
+      final double yrsRem = g.yearsRemaining;
+      final bool beforeRet = yrsRem <= inputs.targetYears + 0.05;
+      final double yearsToCompoundAfterGoal =
+          beforeRet ? max(0.0, inputs.targetYears - yrsRem) : 0.0;
+      final double compoundedImpact = beforeRet
+          ? g.targetAmount * pow(1.0 + mfAnnualRate, yearsToCompoundAfterGoal)
+          : g.targetAmount;
+      final double sipNeeded = sipNeededForTarget(g.targetAmount, g.monthsRemaining);
+
+      final item = RoadmapLifeGoalItem(
+        name: g.name,
+        categoryLabel: g.category.displayName,
+        dueLabel:
+            '${DateFormat('MMM yyyy').format(g.endDate)} (${g.durationFormatted})',
+        yearsRemaining: yrsRem,
+        targetAmount: g.targetAmount,
+        isBeforeRetirement: beforeRet,
+        monthlySipNeeded: sipNeeded,
+        compoundedCorpusImpact: compoundedImpact,
+      );
+      if (beforeRet) {
+        preRetirementGoals.add(item);
+      } else {
+        postRetirementGoals.add(item);
+      }
+    }
+
+    preRetirementGoals
+        .sort((a, b) => a.yearsRemaining.compareTo(b.yearsRemaining));
+    postRetirementGoals
+        .sort((a, b) => a.yearsRemaining.compareTo(b.yearsRemaining));
+
+    final double preRetirementGoalsTotal = preRetirementGoals.fold(
+      0.0,
+      (sum, g) => sum + g.targetAmount,
+    );
+    final double preRetirementGoalsCorpusDrag = preRetirementGoals.fold(
+      0.0,
+      (sum, g) => sum + g.compoundedCorpusImpact,
+    );
+    final double dedicatedGoalsMonthlySip = preRetirementGoals.fold(
+      0.0,
+      (sum, g) => sum + g.monthlySipNeeded,
+    );
+
+    final double sipSqueezeDrag = max(0.0, emi.sipSqueezeCorpusDelta);
+    final double totalAccumulationDrag =
+        preRetirementGoalsCorpusDrag + emi.postRetirementEmiPv + sipSqueezeDrag;
+    final double netCorpusAfterDrag =
+        max(0.0, results.totalProjectedCorpus - totalAccumulationDrag);
+    final double netSurplus30xAfterDrag =
+        netCorpusAfterDrag - results.fireTarget30x;
+    final double netSurplus25xAfterDrag =
+        netCorpusAfterDrag - results.fireTarget25x;
+
+    // If pre-retirement goals are funded via dedicated sinking-fund SIPs,
+    // calculate any remaining 30x FIRE shortfall after loan overhang & SIP squeeze:
+    final double corpusAfterDebtOnly = max(
+      0.0,
+      results.totalProjectedCorpus - emi.postRetirementEmiPv - sipSqueezeDrag,
+    );
+    final double remaining30xShortfallAfterDebt =
+        max(0.0, results.fireTarget30x - corpusAfterDebtOnly);
+    final int horizonMonths = max(1, (inputs.targetYears * 12).round());
+    final double extraFireMonthlySipFor30x =
+        sipNeededForTarget(remaining30xShortfallAfterDebt, horizonMonths);
+
+    final double currentEngine =
+        inputs.monthlyMFSIP + inputs.monthlyEPFContribution;
+    final double recommendedTotalMonthlySip =
+        currentEngine + dedicatedGoalsMonthlySip + extraFireMonthlySipFor30x;
+
+    final planningAdjustments = <String>[];
+    if (preRetirementGoals.isEmpty && emiInputs.totalMonthlyEmi <= 0) {
+      planningAdjustments.add(
+        'No pre-retirement milestone outflows or active loan EMIs are currently entered — 100% of your ${CurrencyFormatter.formatINR(currentEngine)}/mo savings engine compounds uninterrupted toward Year $yrs FIRE.',
+      );
+    } else {
+      if (preRetirementGoals.isNotEmpty) {
+        planningAdjustments.add(
+          'Funding ${preRetirementGoals.length} pre-retirement goal${preRetirementGoals.length == 1 ? '' : 's'} (${CurrencyFormatter.formatCompactINR(preRetirementGoalsTotal)}) directly from your MF corpus reduces Year $yrs wealth by ${CurrencyFormatter.formatCompactINR(preRetirementGoalsCorpusDrag)} (including lost compounding). Ring-fence them with a separate ${CurrencyFormatter.formatINR(dedicatedGoalsMonthlySip)}/mo sinking-fund SIP so your FIRE corpus stays untouched.',
+        );
+      }
+      if (emiInputs.totalMonthlyEmi > 0) {
+        if (emi.postRetirementEmiMonths > 0) {
+          planningAdjustments.add(
+            'Active loan EMIs (${CurrencyFormatter.formatINR(emiInputs.totalMonthlyEmi)}/mo) extend ${emi.postRetirementEmiMonths} months past Year $yrs, adding ${CurrencyFormatter.formatCompactINR(emi.postRetirementEmiPv)} of post-retirement present-value drag. Prepay principal before Year $yrs or earmark this PV in low-volatility debt.',
+          );
+        } else {
+          planningAdjustments.add(
+            'Active loan EMIs (${CurrencyFormatter.formatINR(emiInputs.totalMonthlyEmi)}/mo for ${emiInputs.remainingEmiMonths} mo) finish before Year $yrs — redirect the freed EMI straight into MF SIP once the loan closes.',
+          );
+        }
+        if (sipSqueezeDrag > 0) {
+          planningAdjustments.add(
+            'EMI SIP-squeeze lowers your projected Year $yrs MF corpus by ${CurrencyFormatter.formatCompactINR(sipSqueezeDrag)}; stepping up SIP by 8–10% annually after increments helps recover this gap.',
+          );
+        }
+      }
+    }
+
+    if (netSurplus30xAfterDrag < 0) {
+      final double deficitIfFromCorpus = -netSurplus30xAfterDrag;
+      final double sipIfFromCorpus =
+          sipNeededForTarget(deficitIfFromCorpus, horizonMonths);
+      planningAdjustments.add(
+        'SIP Adjustment to hit 30x comfortably: After goal & liability drag, Year $yrs net corpus (${CurrencyFormatter.formatCompactINR(netCorpusAfterDrag)}) trails 30x FIRE by ${CurrencyFormatter.formatCompactINR(deficitIfFromCorpus)}. Either add +${CurrencyFormatter.formatINR(dedicatedGoalsMonthlySip + extraFireMonthlySipFor30x)}/mo (separate goal SIP + FIRE top-up) — or add +${CurrencyFormatter.formatINR(sipIfFromCorpus)}/mo to MF SIP if goals are drawn from your core corpus.',
+      );
+    } else if (extraFireMonthlySipFor30x > 0) {
+      planningAdjustments.add(
+        'Top up your FIRE MF SIP by +${CurrencyFormatter.formatINR(extraFireMonthlySipFor30x)}/mo to reach a full 30x cushion comfortably alongside your goals.',
+      );
+    } else {
+      planningAdjustments.add(
+        'On Track for 30x FIRE: Even after absorbing ${CurrencyFormatter.formatCompactINR(totalAccumulationDrag)} in life goals & loan drag, your net projected corpus (${CurrencyFormatter.formatCompactINR(netCorpusAfterDrag)}) clears 30x FIRE with a ${CurrencyFormatter.formatCompactINR(netSurplus30xAfterDrag)} surplus.',
+      );
+    }
 
     final insuranceRows = ins.gapRows
         .map(
@@ -338,9 +533,24 @@ class RoadmapService {
       monthlySipEngine: inputs.monthlyMFSIP + inputs.monthlyEPFContribution,
       postRetirementEmiPv: emi.postRetirementEmiPv,
       postRetirementEmiMonths: emi.postRetirementEmiMonths,
+      activeMonthlyEmi: emiInputs.totalMonthlyEmi,
+      remainingEmiMonths: emiInputs.remainingEmiMonths,
+      sipSqueezeCorpusDrag: sipSqueezeDrag,
       totalMilestoneExpenses: dash.totalMilestoneExpenses,
       milestoneMonthlySipNeeded: dash.milestoneMonthlySipNeeded,
       debtBufferProjected: debtBucket.accumulatedDebtBucket,
+      preRetirementGoals: preRetirementGoals,
+      postRetirementGoals: postRetirementGoals,
+      preRetirementGoalsTotal: preRetirementGoalsTotal,
+      preRetirementGoalsCorpusDrag: preRetirementGoalsCorpusDrag,
+      totalAccumulationDrag: totalAccumulationDrag,
+      netCorpusAfterGoalsAndLiabilities: netCorpusAfterDrag,
+      netSurplus30xAfterDrag: netSurplus30xAfterDrag,
+      netSurplus25xAfterDrag: netSurplus25xAfterDrag,
+      dedicatedGoalsMonthlySip: dedicatedGoalsMonthlySip,
+      extraFireMonthlySipFor30x: extraFireMonthlySipFor30x,
+      recommendedTotalMonthlySip: recommendedTotalMonthlySip,
+      planningAdjustments: planningAdjustments,
       desiScore: drps.totalScore.round(),
       desiTierTitle: drps.tier.title,
       pillarScores: pillarScores,
@@ -377,6 +587,19 @@ class RoadmapService {
     buf.writeln('- **Projected Corpus (MF + EPF):** ${CurrencyFormatter.formatCompactINR(r.projectedTotalCorpus)} (Est. Post-Tax: ${CurrencyFormatter.formatCompactINR(r.postTaxCorpus)})');
     buf.writeln('- **25x Target (4.0% SWR):** ${CurrencyFormatter.formatCompactINR(r.fireTarget25x)} (${CurrencyFormatter.formatSurplusBadge(r.surplus25x)})');
     buf.writeln('- **30x Target (3.33% SWR):** ${CurrencyFormatter.formatCompactINR(r.fireTarget30x)} (${CurrencyFormatter.formatSurplusBadge(r.surplus30x)})');
+    buf.writeln();
+
+    buf.writeln('## Life Goals & Liabilities Impact on FIRE Accumulation');
+    buf.writeln('- **Pre-Retirement Life Goals (Now → Year ${r.targetYears.toStringAsFixed(0)}):** ${CurrencyFormatter.formatCompactINR(r.preRetirementGoalsTotal)} (Compounded FIRE Corpus Impact: -${CurrencyFormatter.formatCompactINR(r.preRetirementGoalsCorpusDrag)})');
+    buf.writeln('- **Active Loans & Post-FIRE EMI Drag:** ${CurrencyFormatter.formatINR(r.activeMonthlyEmi)}/mo (${r.remainingEmiMonths} mo) | Post-FIRE EMI PV: ${CurrencyFormatter.formatCompactINR(r.postRetirementEmiPv)}');
+    buf.writeln('- **Net Projected Corpus After Goals & Debt Drag:** ${CurrencyFormatter.formatCompactINR(r.netCorpusAfterGoalsAndLiabilities)} (${CurrencyFormatter.formatSurplusBadge(r.netSurplus30xAfterDrag)} vs 30x Target)');
+    buf.writeln('- **Recommended Monthly SIP / Savings Engine:** ${CurrencyFormatter.formatINR(r.recommendedTotalMonthlySip)}/mo (Current ${CurrencyFormatter.formatINR(r.monthlySipEngine)}/mo + Goals SIP ${CurrencyFormatter.formatINR(r.dedicatedGoalsMonthlySip)}/mo + FIRE Top-Up ${CurrencyFormatter.formatINR(r.extraFireMonthlySipFor30x)}/mo)');
+    for (final g in r.preRetirementGoals) {
+      buf.writeln('  - ${g.name} [${g.dueLabel}]: Target ${CurrencyFormatter.formatCompactINR(g.targetAmount)} · Sinking-Fund SIP ${CurrencyFormatter.formatINR(g.monthlySipNeeded)}/mo · Corpus Impact -${CurrencyFormatter.formatCompactINR(g.compoundedCorpusImpact)}');
+    }
+    for (final note in r.planningAdjustments) {
+      buf.writeln('- **Adjustment:** $note');
+    }
     buf.writeln();
 
     buf.writeln('## 2. Insurance & Additional Cover Blueprint');
@@ -819,7 +1042,72 @@ class RoadmapService {
               ),
             ],
           ),
-          pw.SizedBox(height: 12),
+          pw.SizedBox(height: 10),
+
+          // Life Goals & Liabilities Impact on FIRE Accumulation + SIP Adjustments
+          pw.Container(
+            padding: const pw.EdgeInsets.all(9),
+            decoration: pw.BoxDecoration(
+              color: canvas,
+              borderRadius: pw.BorderRadius.circular(6),
+              border: pw.Border.all(color: border, width: 0.7),
+            ),
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Text(
+                  _pdfSafe(
+                    'LIFE GOALS & LIABILITIES IMPACT ON FIRE ACCUMULATION (NOW -> YR ${r.targetYears.toStringAsFixed(0)})',
+                  ),
+                  style: pw.TextStyle(
+                    fontSize: 8,
+                    fontWeight: pw.FontWeight.bold,
+                    color: navy,
+                  ),
+                ),
+                pw.SizedBox(height: 5),
+                pw.Text(
+                  _pdfSafe(
+                    'Gross Projected: ${CurrencyFormatter.formatCompactINR(r.projectedTotalCorpus)}  |  Goals & Debt Drag: -${CurrencyFormatter.formatCompactINR(r.totalAccumulationDrag)}  |  Net Corpus: ${CurrencyFormatter.formatCompactINR(r.netCorpusAfterGoalsAndLiabilities)} (${CurrencyFormatter.formatSurplusBadge(r.netSurplus30xAfterDrag)} vs 30x)  |  Suggested Total SIP: ${CurrencyFormatter.formatINR(r.recommendedTotalMonthlySip)}/mo',
+                  ),
+                  style: pw.TextStyle(
+                    fontSize: 7.3,
+                    fontWeight: pw.FontWeight.bold,
+                    color: r.netSurplus30xAfterDrag >= 0 ? emerald : amber,
+                  ),
+                ),
+                if (r.preRetirementGoals.isNotEmpty) ...[
+                  pw.SizedBox(height: 4),
+                  ...r.preRetirementGoals.map(
+                    (g) => pw.Padding(
+                      padding: const pw.EdgeInsets.only(bottom: 2, left: 4),
+                      child: pw.Text(
+                        _pdfSafe(
+                          '- ${g.name} (${g.dueLabel}): ${CurrencyFormatter.formatCompactINR(g.targetAmount)} | Goal SIP: ${CurrencyFormatter.formatINR(g.monthlySipNeeded)}/mo | Corpus Impact: -${CurrencyFormatter.formatCompactINR(g.compoundedCorpusImpact)}',
+                        ),
+                        style: pw.TextStyle(fontSize: 7.1, color: slateInk),
+                      ),
+                    ),
+                  ),
+                ],
+                pw.SizedBox(height: 4),
+                ...r.planningAdjustments.map(
+                  (note) => pw.Padding(
+                    padding: const pw.EdgeInsets.only(bottom: 2, left: 4),
+                    child: pw.Text(
+                      _pdfSafe('* $note'),
+                      style: pw.TextStyle(
+                        fontSize: 7.1,
+                        color: slateMuted,
+                        lineSpacing: 1.2,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          pw.SizedBox(height: 10),
 
           // Section 3: Phased Execution Roadmap
           pw.Text(
@@ -1038,6 +1326,16 @@ class RoadmapService {
         'Sinking Fund SIP: ${CurrencyFormatter.formatINR(r.milestoneMonthlySipNeeded)}/mo'
       ),
       (
+        'Net Corpus After Goals & Debt Drag',
+        CurrencyFormatter.formatCompactINR(r.netCorpusAfterGoalsAndLiabilities),
+        '${CurrencyFormatter.formatSurplusBadge(r.netSurplus30xAfterDrag)} vs 30x (Total Drag: -${CurrencyFormatter.formatCompactINR(r.totalAccumulationDrag)})'
+      ),
+      (
+        'Recommended Monthly SIP / Savings',
+        '${CurrencyFormatter.formatINR(r.recommendedTotalMonthlySip)}/mo',
+        'Current ${CurrencyFormatter.formatINR(r.monthlySipEngine)} + Goals SIP ${CurrencyFormatter.formatINR(r.dedicatedGoalsMonthlySip)} + FIRE Top-Up ${CurrencyFormatter.formatINR(r.extraFireMonthlySipFor30x)}'
+      ),
+      (
         'Desi Retirement Score',
         '${r.desiScore} / 100',
         r.desiTierTitle
@@ -1150,6 +1448,58 @@ class RoadmapService {
           xl.TextCellValue(action),
         ]);
       }
+    }
+
+    // -------------------------------------------------------------------------
+    // Sheet 4: Goals & SIP Adjustments
+    // -------------------------------------------------------------------------
+    final goalsSheet = workbook['Goals & SIP Adjustments'];
+    goalsSheet.appendRow([
+      xl.TextCellValue('Life Goal (Now -> Retirement)'),
+      xl.TextCellValue('Category'),
+      xl.TextCellValue('Target Date'),
+      xl.TextCellValue('Target Amount (INR)'),
+      xl.TextCellValue('Sinking-Fund SIP (INR/mo)'),
+      xl.TextCellValue('FIRE Corpus Impact at Exit (INR)'),
+    ]);
+    for (int col = 0; col < 6; col++) {
+      goalsSheet
+          .cell(xl.CellIndex.indexByColumnRow(columnIndex: col, rowIndex: 0))
+          .cellStyle = headerStyle;
+    }
+
+    if (r.preRetirementGoals.isEmpty) {
+      goalsSheet.appendRow([
+        xl.TextCellValue('No pre-retirement milestone goals entered'),
+        xl.TextCellValue('-'),
+        xl.TextCellValue('-'),
+        xl.DoubleCellValue(0),
+        xl.DoubleCellValue(0),
+        xl.DoubleCellValue(0),
+      ]);
+    } else {
+      for (final g in r.preRetirementGoals) {
+        goalsSheet.appendRow([
+          xl.TextCellValue(g.name),
+          xl.TextCellValue(g.categoryLabel),
+          xl.TextCellValue(g.dueLabel),
+          xl.DoubleCellValue(g.targetAmount),
+          xl.DoubleCellValue(g.monthlySipNeeded),
+          xl.DoubleCellValue(g.compoundedCorpusImpact),
+        ]);
+      }
+    }
+
+    goalsSheet.appendRow([xl.TextCellValue('')]);
+    goalsSheet.appendRow([
+      xl.TextCellValue('Planning & SIP Adjustment Guidance'),
+      xl.TextCellValue('Details'),
+    ]);
+    for (int i = 0; i < r.planningAdjustments.length; i++) {
+      goalsSheet.appendRow([
+        xl.TextCellValue('Adjustment ${i + 1}'),
+        xl.TextCellValue(r.planningAdjustments[i]),
+      ]);
     }
 
     final encoded = workbook.encode();

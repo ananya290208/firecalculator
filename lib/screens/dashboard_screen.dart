@@ -16,8 +16,8 @@ class DashboardScreen extends StatefulWidget {
   final VoidCallback onNavigateToCalculator;
   final VoidCallback onNavigateToLiabilities;
   final VoidCallback onNavigateToMilestones;
-  final VoidCallback onNavigateToSwpSip;
-  final VoidCallback onNavigateToDebtBucket;
+  final VoidCallback? onNavigateToSwpSip;
+  final VoidCallback? onNavigateToDebtBucket;
   final VoidCallback onNavigateToSchedule;
   final VoidCallback? onNavigateToInsurance;
   final VoidCallback? onNavigateToDrps;
@@ -29,8 +29,8 @@ class DashboardScreen extends StatefulWidget {
     required this.onNavigateToCalculator,
     required this.onNavigateToLiabilities,
     required this.onNavigateToMilestones,
-    required this.onNavigateToSwpSip,
-    required this.onNavigateToDebtBucket,
+    this.onNavigateToSwpSip,
+    this.onNavigateToDebtBucket,
     required this.onNavigateToSchedule,
     this.onNavigateToInsurance,
     this.onNavigateToDrps,
@@ -1362,16 +1362,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   onPressed: widget.onNavigateToMilestones,
                 ),
                 ActionChip(
-                  avatar: const Icon(Icons.swap_horiz_rounded, size: 16),
-                  label: const Text('SWP vs SIP Simulator'),
-                  onPressed: widget.onNavigateToSwpSip,
-                ),
-                ActionChip(
-                  avatar: const Icon(Icons.shield_rounded, size: 16),
-                  label: const Text('SIP Debt Bucket'),
-                  onPressed: widget.onNavigateToDebtBucket,
-                ),
-                ActionChip(
                   avatar: const Icon(Icons.calendar_month_rounded, size: 16),
                   label: const Text('Schedule & Matrix'),
                   onPressed: widget.onNavigateToSchedule,
@@ -1379,7 +1369,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 if (widget.onNavigateToInsurance != null)
                   ActionChip(
                     avatar: const Icon(Icons.health_and_safety_rounded, size: 16, color: Color(0xFF047857)),
-                    label: const Text('Insurance & Risk Stack'),
+                    label: const Text('Insurance Planner'),
                     onPressed: widget.onNavigateToInsurance,
                   ),
                 if (widget.onNavigateToDrps != null)

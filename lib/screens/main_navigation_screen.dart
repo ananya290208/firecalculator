@@ -8,14 +8,12 @@ import '../widgets/pinned_dashboard_header.dart';
 import 'calculator_screen.dart';
 import 'comparison_screen.dart';
 import 'dashboard_screen.dart';
-import 'debt_bucket_screen.dart';
 import 'drps_screen.dart';
 import 'insurance_screen.dart';
 import 'liabilities_emi_screen.dart';
 import 'milestone_expenses_screen.dart';
 import 'roadmap_screen.dart';
 import 'schedule_matrix_screen.dart';
-import 'swp_sip_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   final FireCalculatorController controller;
@@ -83,18 +81,14 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       case 3:
         return 'Milestones & Life Events';
       case 4:
-        return 'SWP vs SIP';
-      case 5:
-        return 'SIP Debt Bucket';
-      case 6:
         return 'Schedule & Matrix';
-      case 7:
+      case 5:
         return 'Saved Combinations';
-      case 8:
+      case 6:
         return 'Insurance Planner';
-      case 9:
+      case 7:
         return 'Desi Retirement';
-      case 10:
+      case 8:
         return 'One-Pager Roadmap';
       default:
         return 'Module';
@@ -169,7 +163,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             _buildLockedFeatureBullet('Executive Net Worth & Physical Asset Tracking'),
             _buildLockedFeatureBullet('Home Loans, EMI Amortization & PV Overhang Modeling'),
             _buildLockedFeatureBullet('Major Milestone Outlays with Sinking-Fund SIP Guidance'),
-            _buildLockedFeatureBullet('SWP-to-SIP Simulation & 3-Year Debt Transition Bucket'),
             _buildLockedFeatureBullet('10-Year Multi-Horizon Trajectory Matrix'),
             _buildLockedFeatureBullet('Scenario Comparison Engine (Save up to 5 Models)'),
             _buildLockedFeatureBullet('Insurance Protection Stack (Life, Health, Critical Illness)'),
@@ -241,7 +234,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   }
 
   void _openRoadmap(BuildContext context) {
-    _onDestinationSelected(10);
+    _onDestinationSelected(8);
   }
 
   @override
@@ -257,19 +250,17 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             onNavigateToCalculator: () => _onDestinationSelected(1),
             onNavigateToLiabilities: () => _onDestinationSelected(2),
             onNavigateToMilestones: () => _onDestinationSelected(3),
-            onNavigateToSwpSip: () => _onDestinationSelected(4),
-            onNavigateToDebtBucket: () => _onDestinationSelected(5),
-            onNavigateToSchedule: () => _onDestinationSelected(6),
-            onNavigateToInsurance: () => _onDestinationSelected(8),
-            onNavigateToDrps: () => _onDestinationSelected(9),
+            onNavigateToSchedule: () => _onDestinationSelected(4),
+            onNavigateToInsurance: () => _onDestinationSelected(6),
+            onNavigateToDrps: () => _onDestinationSelected(7),
             onOpenRoadmap: () => _openRoadmap(context),
           ),
           CalculatorScreen(
             controller: widget.controller,
-            onNavigateToComparison: () => _onDestinationSelected(7),
+            onNavigateToComparison: () => _onDestinationSelected(5),
             onNavigateToLiabilities: () => _onDestinationSelected(2),
             onNavigateToMilestones: () => _onDestinationSelected(3),
-            onNavigateToDrps: () => _onDestinationSelected(9),
+            onNavigateToDrps: () => _onDestinationSelected(7),
             authService: widget.authService,
           ),
           LiabilitiesEmiScreen(
@@ -278,12 +269,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           MilestoneExpensesScreen(
             controller: widget.controller,
             onNavigateToCalculator: () => _onDestinationSelected(1),
-          ),
-          SwpSipScreen(
-            controller: widget.controller,
-          ),
-          DebtBucketScreen(
-            controller: widget.controller,
           ),
           ScheduleMatrixScreen(
             controller: widget.controller,
@@ -372,24 +357,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                           ? const Icon(Icons.lock_rounded, color: Colors.grey)
                           : const Icon(Icons.celebration_rounded),
                       label: isDemo ? 'Milestones 🔒' : 'Milestones',
-                    ),
-                    NavigationDestination(
-                      icon: isDemo
-                          ? const Icon(Icons.lock_outline_rounded, color: Colors.grey)
-                          : const Icon(Icons.swap_horiz_outlined),
-                      selectedIcon: isDemo
-                          ? const Icon(Icons.lock_rounded, color: Colors.grey)
-                          : const Icon(Icons.swap_horiz_rounded),
-                      label: isDemo ? 'SWP/SIP 🔒' : 'SWP/SIP',
-                    ),
-                    NavigationDestination(
-                      icon: isDemo
-                          ? const Icon(Icons.lock_outline_rounded, color: Colors.grey)
-                          : const Icon(Icons.shield_outlined),
-                      selectedIcon: isDemo
-                          ? const Icon(Icons.lock_rounded, color: Colors.grey)
-                          : const Icon(Icons.shield_rounded),
-                      label: isDemo ? 'Debt Bucket 🔒' : 'Debt Bucket',
                     ),
                     NavigationDestination(
                       icon: isDemo
@@ -560,30 +527,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                             : const Icon(Icons.celebration_rounded),
                         label: Text(
                           isDemo ? 'Milestones & Life Events 🔒' : 'Milestones & Life Events',
-                          style: isDemo ? const TextStyle(color: Colors.grey) : null,
-                        ),
-                      ),
-                      NavigationRailDestination(
-                        icon: isDemo
-                            ? const Icon(Icons.lock_outline_rounded, color: Colors.grey)
-                            : const Icon(Icons.swap_horiz_outlined),
-                        selectedIcon: isDemo
-                            ? const Icon(Icons.lock_rounded, color: Colors.grey)
-                            : const Icon(Icons.swap_horiz_rounded),
-                        label: Text(
-                          isDemo ? 'SWP vs SIP 🔒' : 'SWP vs SIP',
-                          style: isDemo ? const TextStyle(color: Colors.grey) : null,
-                        ),
-                      ),
-                      NavigationRailDestination(
-                        icon: isDemo
-                            ? const Icon(Icons.lock_outline_rounded, color: Colors.grey)
-                            : const Icon(Icons.shield_outlined),
-                        selectedIcon: isDemo
-                            ? const Icon(Icons.lock_rounded, color: Colors.grey)
-                            : const Icon(Icons.shield_rounded),
-                        label: Text(
-                          isDemo ? 'SIP Debt Bucket 🔒' : 'SIP Debt Bucket',
                           style: isDemo ? const TextStyle(color: Colors.grey) : null,
                         ),
                       ),
