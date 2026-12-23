@@ -5,14 +5,12 @@ import '../../../theme/landing_tokens.dart';
 class LandingHeroSection extends StatelessWidget {
   final double viewportWidth;
   final VoidCallback onOpenFireTracker;
-  final VoidCallback onOpenHabitTracker;
   final VoidCallback onOpenDrpsScorecard;
 
   const LandingHeroSection({
     super.key,
     required this.viewportWidth,
     required this.onOpenFireTracker,
-    required this.onOpenHabitTracker,
     required this.onOpenDrpsScorecard,
   });
 
@@ -39,7 +37,6 @@ class LandingHeroSection extends StatelessWidget {
                   child: LandingHeroPreviewCard(
                     onOpenFireTracker: onOpenFireTracker,
                     onOpenDrpsScorecard: onOpenDrpsScorecard,
-                    onOpenHabitTracker: onOpenHabitTracker,
                   ),
                 ),
               ],
@@ -52,7 +49,6 @@ class LandingHeroSection extends StatelessWidget {
                 LandingHeroPreviewCard(
                   onOpenFireTracker: onOpenFireTracker,
                   onOpenDrpsScorecard: onOpenDrpsScorecard,
-                  onOpenHabitTracker: onOpenHabitTracker,
                 ),
               ],
             ),
@@ -85,7 +81,7 @@ class LandingHeroSection extends StatelessWidget {
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
-                  'PERSONAL INDEPENDENCE & DAILY EXECUTION',
+                  'INDIAN FINANCIAL INDEPENDENCE & READINESS',
                   style: LandingTokens.eyebrow(
                     color: LandingTokens.tealDark,
                   ).copyWith(fontSize: 11),
@@ -98,14 +94,14 @@ class LandingHeroSection extends StatelessWidget {
 
         // Display Headline
         Text(
-          'Plan financial independence.\nExecute every single day.',
+          'Plan financial independence.\nMeasure real readiness.',
           style: LandingTokens.displayLarge(viewportWidth),
         ),
         const SizedBox(height: 18),
 
         // Subcopy (1.6 line height)
         Text(
-          'aananya.in brings together Indian FIRE corpus modeling, holistic Desi Retirement readiness, and calm daily habit execution—so decade-long wealth targets translate cleanly into today’s routine.',
+          'aananya.in brings together Indian FIRE corpus modeling, a 6-dimension Desi Retirement check, a 2-step Insurance Planner, and downloadable One-Pager Roadmaps—built around INR household realities.',
           style: LandingTokens.bodyLarge(
             fontSize: isMobile ? 15.5 : 17.0,
             color: LandingTokens.slateSecondary,
@@ -139,7 +135,7 @@ class LandingHeroSection extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           OutlinedButton(
-            onPressed: onOpenHabitTracker,
+            onPressed: onOpenDrpsScorecard,
             style: OutlinedButton.styleFrom(
               foregroundColor: LandingTokens.navyPrimary,
               backgroundColor: LandingTokens.surface,
@@ -151,7 +147,7 @@ class LandingHeroSection extends StatelessWidget {
               ),
             ),
             child: Text(
-              'Explore Habit Tracker',
+              'Check Desi Retirement',
               style: LandingTokens.labelMedium(
                 color: LandingTokens.navyPrimary,
                 fontWeight: FontWeight.w700,
@@ -186,7 +182,7 @@ class LandingHeroSection extends StatelessWidget {
                 ),
               ),
               OutlinedButton(
-                onPressed: onOpenHabitTracker,
+                onPressed: onOpenDrpsScorecard,
                 style: OutlinedButton.styleFrom(
                   foregroundColor: LandingTokens.navyPrimary,
                   backgroundColor: LandingTokens.surface,
@@ -198,7 +194,7 @@ class LandingHeroSection extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  'Explore Habit Tracker',
+                  'Check Desi Retirement',
                   style: LandingTokens.labelMedium(
                     color: LandingTokens.navyPrimary,
                     fontWeight: FontWeight.w700,
@@ -265,17 +261,15 @@ class _HeroMetaItem extends StatelessWidget {
 }
 
 /// Editorial visual preview card illustrating FIRE corpus readiness,
-/// DRPS score, and daily habit consistency with tabular numerals.
+/// Desi Retirement index, and protection readiness with tabular numerals.
 class LandingHeroPreviewCard extends StatelessWidget {
   final VoidCallback onOpenFireTracker;
   final VoidCallback onOpenDrpsScorecard;
-  final VoidCallback onOpenHabitTracker;
 
   const LandingHeroPreviewCard({
     super.key,
     required this.onOpenFireTracker,
     required this.onOpenDrpsScorecard,
-    required this.onOpenHabitTracker,
   });
 
   @override
@@ -524,10 +518,10 @@ class LandingHeroPreviewCard extends StatelessWidget {
               ),
               const SizedBox(width: 12),
 
-              // Daily Habit Consistency Mini Card
+              // Insurance & One-Pager Roadmap Mini Card
               Expanded(
                 child: InkWell(
-                  onTap: onOpenHabitTracker,
+                  onTap: onOpenFireTracker,
                   borderRadius: BorderRadius.circular(12),
                   child: Container(
                     padding: const EdgeInsets.all(14),
@@ -540,7 +534,7 @@ class LandingHeroPreviewCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'HABIT CONSISTENCY',
+                          'ONE-PAGER ROADMAP',
                           style: LandingTokens.eyebrow(
                             color: LandingTokens.slateMuted,
                           ).copyWith(fontSize: 10),
@@ -554,14 +548,14 @@ class LandingHeroPreviewCard extends StatelessWidget {
                             textBaseline: TextBaseline.alphabetic,
                             children: [
                               Text(
-                                '21',
+                                '4',
                                 style: LandingTokens.tabularMetric(
                                   fontSize: 26,
                                   color: LandingTokens.navyPrimary,
                                 ),
                               ),
                               Text(
-                                ' day streak',
+                                ' phases ready',
                                 style: LandingTokens.tabularMetric(
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w600,
@@ -572,18 +566,20 @@ class LandingHeroPreviewCard extends StatelessWidget {
                             ],
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        // 7-Day Consistency Strip (responsive Expanded blocks)
-                        const _SevenDayStreakStrip(),
                         const SizedBox(height: 6),
                         Text(
-                          '92% weekly rhythm',
-                          style: LandingTokens.tabularMetric(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
-                            color: LandingTokens.tealPrimary,
-                            letterSpacing: 0,
-                          ),
+                          'PDF & Excel Export',
+                          style: LandingTokens.labelMedium(
+                            color: LandingTokens.slateInk,
+                            fontWeight: FontWeight.w700,
+                          ).copyWith(fontSize: 12),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Goals, SIP & cover gaps',
+                          style: LandingTokens.bodyMedium(
+                            color: LandingTokens.slateMuted,
+                          ).copyWith(fontSize: 11.5),
                         ),
                       ],
                     ),
@@ -594,30 +590,6 @@ class LandingHeroPreviewCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _SevenDayStreakStrip extends StatelessWidget {
-  const _SevenDayStreakStrip();
-
-  @override
-  Widget build(BuildContext context) {
-    const completed = [true, true, true, true, false, true, true];
-    return Row(
-      children: List.generate(completed.length, (i) {
-        final bool done = completed[i];
-        return Expanded(
-          child: Container(
-            height: 7,
-            margin: EdgeInsets.only(right: i == completed.length - 1 ? 0 : 4),
-            decoration: BoxDecoration(
-              color: done ? LandingTokens.tealPrimary : LandingTokens.border,
-              borderRadius: BorderRadius.circular(3),
-            ),
-          ),
-        );
-      }),
     );
   }
 }

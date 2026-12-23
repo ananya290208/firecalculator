@@ -7,18 +7,20 @@ import 'widgets/landing_how_it_works_section.dart';
 import 'widgets/landing_navbar.dart';
 import 'widgets/landing_pillars_section.dart';
 
-/// Refined, editorial landing page for aananya.in combining FIRE Tracker,
-/// Desi Retirement, and Habit Tracker across Web, Mobile, and Desktop.
+/// Refined, editorial landing page for aananya.in combining FIRE Tracker
+/// and Desi Retirement across Web, Mobile, and Desktop.
 class LandingPageScreen extends StatefulWidget {
   final VoidCallback onOpenFireTracker;
   final VoidCallback onOpenDrpsScorecard;
-  final VoidCallback onOpenHabitTracker;
+  final VoidCallback? onOpenHabitTracker;
+  final VoidCallback? onOpenAboutUs;
 
   const LandingPageScreen({
     super.key,
     required this.onOpenFireTracker,
     required this.onOpenDrpsScorecard,
-    required this.onOpenHabitTracker,
+    this.onOpenHabitTracker,
+    this.onOpenAboutUs,
   });
 
   @override
@@ -30,7 +32,6 @@ class _LandingPageScreenState extends State<LandingPageScreen> {
 
   final GlobalKey _firePillarKey = GlobalKey();
   final GlobalKey _drpsPillarKey = GlobalKey();
-  final GlobalKey _habitsPillarKey = GlobalKey();
   final GlobalKey _howItWorksKey = GlobalKey();
 
   @override
@@ -91,10 +92,9 @@ class _LandingPageScreenState extends State<LandingPageScreen> {
                     onScrollToTop: _scrollToTop,
                     onScrollToFire: () => _scrollToSection(_firePillarKey),
                     onScrollToDrps: () => _scrollToSection(_drpsPillarKey),
-                    onScrollToHabits: () => _scrollToSection(_habitsPillarKey),
                     onScrollToHowItWorks: () => _scrollToSection(_howItWorksKey),
+                    onOpenAboutUs: widget.onOpenAboutUs ?? _scrollToTop,
                     onPrimaryCta: widget.onOpenFireTracker,
-                    onOpenHabitsModule: widget.onOpenHabitTracker,
                   ),
 
                   // 2. Scrollable Editorial Body wrapped in SelectionArea for Web
@@ -109,7 +109,6 @@ class _LandingPageScreenState extends State<LandingPageScreen> {
                             LandingHeroSection(
                               viewportWidth: viewportWidth,
                               onOpenFireTracker: widget.onOpenFireTracker,
-                              onOpenHabitTracker: widget.onOpenHabitTracker,
                               onOpenDrpsScorecard: widget.onOpenDrpsScorecard,
                             ),
 
@@ -122,15 +121,13 @@ class _LandingPageScreenState extends State<LandingPageScreen> {
                               ),
                             ),
 
-                            // Three Flagship Pillars
+                            // Two Flagship Pillars (FIRE Tracker & Desi Retirement)
                             LandingPillarsSection(
                               viewportWidth: viewportWidth,
                               fireKey: _firePillarKey,
                               drpsKey: _drpsPillarKey,
-                              habitsKey: _habitsPillarKey,
                               onOpenFireTracker: widget.onOpenFireTracker,
                               onOpenDrpsScorecard: widget.onOpenDrpsScorecard,
-                              onOpenHabitTracker: widget.onOpenHabitTracker,
                             ),
 
                             // How It Works (3-Step Flow)
@@ -146,7 +143,8 @@ class _LandingPageScreenState extends State<LandingPageScreen> {
                               viewportWidth: viewportWidth,
                               onOpenFireTracker: widget.onOpenFireTracker,
                               onOpenDrpsScorecard: widget.onOpenDrpsScorecard,
-                              onOpenHabitTracker: widget.onOpenHabitTracker,
+                              onOpenAboutUs:
+                                  widget.onOpenAboutUs ?? _scrollToTop,
                               onScrollToHowItWorks: () =>
                                   _scrollToSection(_howItWorksKey),
                               onScrollToTop: _scrollToTop,

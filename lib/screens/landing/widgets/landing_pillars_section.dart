@@ -1,28 +1,23 @@
 import 'package:flutter/material.dart';
 import '../../../theme/landing_tokens.dart';
 
-/// Three Flagship Pillars section:
+/// Core Flagship Modules section:
 /// 1. FIRE Tracker
-/// 2. Desi Retirement (DRPS)
-/// 3. Habit Tracker
+/// 2. Desi Retirement
 class LandingPillarsSection extends StatelessWidget {
   final double viewportWidth;
   final GlobalKey fireKey;
   final GlobalKey drpsKey;
-  final GlobalKey habitsKey;
   final VoidCallback onOpenFireTracker;
   final VoidCallback onOpenDrpsScorecard;
-  final VoidCallback onOpenHabitTracker;
 
   const LandingPillarsSection({
     super.key,
     required this.viewportWidth,
     required this.fireKey,
     required this.drpsKey,
-    required this.habitsKey,
     required this.onOpenFireTracker,
     required this.onOpenDrpsScorecard,
-    required this.onOpenHabitTracker,
   });
 
   @override
@@ -39,11 +34,11 @@ class LandingPillarsSection extends StatelessWidget {
       icon: Icons.show_chart_rounded,
       title: 'FIRE Tracker',
       description:
-          'Model retirement timelines, inflation-adjusted expenses, corpus growth, and target milestones with clarity.',
+          'Model retirement timelines, inflation-adjusted expenses, corpus growth, life goals, and insurance cover gaps with clarity.',
       highlights: const [
         'Dual MF & EPF monthly compounding in ₹ Cr / ₹ L',
         '10-year multi-horizon trajectory matrix & saved scenario comparisons',
-        'Post-retirement EMI overhangs & milestone sinking funds',
+        'Post-retirement EMI overhangs, life goal sinking funds & One-Pager PDF/Excel',
       ],
       ctaLabel: 'Open FIRE Tracker',
       isFullWidthButton: isMobile,
@@ -68,24 +63,6 @@ class LandingPillarsSection extends StatelessWidget {
       onPressed: onOpenDrpsScorecard,
     );
 
-    final habitCard = _PillarCard(
-      key: habitsKey,
-      badgeLabel: '03 · DAILY EXECUTION',
-      metricPill: '12-Wk Rhythm',
-      icon: Icons.spa_outlined,
-      title: 'Habit Tracker',
-      description:
-          'Build daily consistency, track streaks, and turn long-term financial and personal goals into repeatable daily routines.',
-      highlights: const [
-        'Distraction-free Zen Mode with focus countdown timer',
-        '12-week consistency heatmap & gentle "never miss twice" nudges',
-        'Shared accountability teams & group challenges across aananya.in',
-      ],
-      ctaLabel: 'Launch Habit Tracker',
-      isFullWidthButton: isMobile,
-      onPressed: onOpenHabitTracker,
-    );
-
     return LandingSectionContainer(
       viewportWidth: viewportWidth,
       verticalPadding: EdgeInsets.symmetric(vertical: vPad),
@@ -93,14 +70,14 @@ class LandingPillarsSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'THREE FLAGSHIP PILLARS',
+            'CORE PLANNING MODULES',
             style: LandingTokens.eyebrow(),
           ),
           const SizedBox(height: 10),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),
             child: Text(
-              'Built as one system for Indian financial independence and daily discipline.',
+              'Built as one system for Indian financial independence and retirement readiness.',
               style: LandingTokens.headlineMedium(viewportWidth),
             ),
           ),
@@ -108,7 +85,7 @@ class LandingPillarsSection extends StatelessWidget {
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
             child: Text(
-              'Every pillar shares a unified profile and crisp INR-first architecture—eliminating scattered spreadsheets and noisy dashboards.',
+              'Every module shares a unified profile and crisp INR-first architecture—eliminating scattered spreadsheets and noisy dashboards.',
               style: LandingTokens.bodyLarge(
                 fontSize: isMobile ? 15 : 16,
               ),
@@ -116,31 +93,13 @@ class LandingPillarsSection extends StatelessWidget {
           ),
           SizedBox(height: isMobile ? 28 : 40),
 
-          if (isDesktop)
+          if (isDesktop || isTablet)
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(child: fireCard),
-                const SizedBox(width: 24),
+                SizedBox(width: isDesktop ? 24 : 20),
                 Expanded(child: drpsCard),
-                const SizedBox(width: 24),
-                Expanded(child: habitCard),
-              ],
-            )
-          else if (isTablet)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(child: fireCard),
-                    const SizedBox(width: 20),
-                    Expanded(child: drpsCard),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                habitCard,
               ],
             )
           else
@@ -150,8 +109,6 @@ class LandingPillarsSection extends StatelessWidget {
                 fireCard,
                 const SizedBox(height: 16),
                 drpsCard,
-                const SizedBox(height: 16),
-                habitCard,
               ],
             ),
         ],

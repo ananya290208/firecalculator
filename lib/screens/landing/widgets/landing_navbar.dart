@@ -8,10 +8,9 @@ class LandingNavbar extends StatelessWidget {
   final VoidCallback onScrollToTop;
   final VoidCallback onScrollToFire;
   final VoidCallback onScrollToDrps;
-  final VoidCallback onScrollToHabits;
   final VoidCallback onScrollToHowItWorks;
+  final VoidCallback onOpenAboutUs;
   final VoidCallback onPrimaryCta;
-  final VoidCallback onOpenHabitsModule;
 
   const LandingNavbar({
     super.key,
@@ -19,10 +18,9 @@ class LandingNavbar extends StatelessWidget {
     required this.onScrollToTop,
     required this.onScrollToFire,
     required this.onScrollToDrps,
-    required this.onScrollToHabits,
     required this.onScrollToHowItWorks,
+    required this.onOpenAboutUs,
     required this.onPrimaryCta,
-    required this.onOpenHabitsModule,
   });
 
   @override
@@ -90,13 +88,13 @@ class LandingNavbar extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         _NavSectionLink(
-                          label: 'Habit Tracker',
-                          onTap: onScrollToHabits,
+                          label: 'How It Works',
+                          onTap: onScrollToHowItWorks,
                         ),
                         const SizedBox(width: 4),
                         _NavSectionLink(
-                          label: 'How It Works',
-                          onTap: onScrollToHowItWorks,
+                          label: 'About Us',
+                          onTap: onOpenAboutUs,
                         ),
                       ],
                     ),
@@ -227,21 +225,21 @@ class LandingNavbar extends StatelessWidget {
                   },
                 ),
                 _SheetNavItem(
-                  icon: Icons.spa_outlined,
-                  label: 'Habit Tracker',
-                  subtitle: 'Calm daily execution & streak consistency',
-                  onTap: () {
-                    Navigator.of(sheetCtx).pop();
-                    onScrollToHabits();
-                  },
-                ),
-                _SheetNavItem(
                   icon: Icons.route_outlined,
                   label: 'How It Works',
-                  subtitle: 'Three deliberate steps from baseline to execution',
+                  subtitle: 'Three deliberate steps from baseline to roadmap',
                   onTap: () {
                     Navigator.of(sheetCtx).pop();
                     onScrollToHowItWorks();
+                  },
+                ),
+                _SheetNavItem(
+                  icon: Icons.feedback_outlined,
+                  label: 'About Us & Feedback',
+                  subtitle: 'Project story & share your feedback (up to 2,000 chars)',
+                  onTap: () {
+                    Navigator.of(sheetCtx).pop();
+                    onOpenAboutUs();
                   },
                 ),
                 const SizedBox(height: 16),
@@ -271,7 +269,7 @@ class LandingNavbar extends StatelessWidget {
                 OutlinedButton(
                   onPressed: () {
                     Navigator.of(sheetCtx).pop();
-                    onOpenHabitsModule();
+                    onOpenAboutUs();
                   },
                   style: OutlinedButton.styleFrom(
                     foregroundColor: LandingTokens.navyPrimary,
@@ -282,7 +280,7 @@ class LandingNavbar extends StatelessWidget {
                     ),
                   ),
                   child: Text(
-                    'Open Habit Tracker',
+                    'About Us & Feedback',
                     style: LandingTokens.labelMedium(
                       color: LandingTokens.navyPrimary,
                       fontWeight: FontWeight.w700,
@@ -369,7 +367,7 @@ class _NavSectionLink extends StatelessWidget {
       style: TextButton.styleFrom(
         foregroundColor: LandingTokens.slateSecondary,
         minimumSize: const Size(0, 44),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
       child: Text(

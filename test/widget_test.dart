@@ -292,8 +292,9 @@ void main() {
     expect(find.text('FIRE Calculator'), findsOneWidget);
     expect(find.text('Financial Planning'), findsOneWidget);
     expect(find.text('About Us'), findsOneWidget);
-    // Patent Filing tab is hidden for now per user request
+    // Patent Filing and Good Habits tabs are hidden for now per user request
     expect(find.text('Patent Filing'), findsNothing);
+    expect(find.text('Good Habits'), findsNothing);
 
     // Click Financial Planning tab -> triggers Under Construction popup
     await tester.tap(find.text('Financial Planning'));
@@ -309,22 +310,20 @@ void main() {
 
     expect(find.text('FIRE & Net Worth Dashboard'), findsOneWidget);
 
-    // Click About Us tab -> triggers Under Construction popup
+    // Click About Us tab -> opens dedicated About Us & Feedback screen directly
     await tester.tap(find.text('About Us'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Under Construction'), findsOneWidget);
-    expect(find.textContaining('The About Us module is currently under active construction'), findsOneWidget);
+    expect(find.text('Under Construction'), findsNothing);
+    expect(find.text('ABOUT AANANYA.IN'), findsOneWidget);
+    expect(find.text('SHARE FEEDBACK'), findsOneWidget);
+    expect(find.byKey(const ValueKey('feedback_message_field')), findsOneWidget);
 
-    // Dismiss dialog with Stay on this Page
-    await tester.tap(find.text('Stay on this Page'));
+    // Tap Open FIRE Calculator -> returns cleanly to FIRE dashboard
+    final openFireBtn = find.text('Open FIRE Calculator');
+    await tester.ensureVisible(openFireBtn);
     await tester.pumpAndSettle();
-
-    expect(find.text('MODULE IN DEVELOPMENT'), findsOneWidget);
-    expect(find.text('Return to FIRE Calculator'), findsOneWidget);
-
-    // Tap Return to FIRE Calculator on under construction screen
-    await tester.tap(find.text('Return to FIRE Calculator'));
+    await tester.tap(openFireBtn);
     await tester.pumpAndSettle();
 
     expect(find.text('FIRE & Net Worth Dashboard'), findsOneWidget);

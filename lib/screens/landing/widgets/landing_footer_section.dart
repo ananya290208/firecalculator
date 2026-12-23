@@ -6,7 +6,7 @@ class LandingFooterSection extends StatelessWidget {
   final double viewportWidth;
   final VoidCallback onOpenFireTracker;
   final VoidCallback onOpenDrpsScorecard;
-  final VoidCallback onOpenHabitTracker;
+  final VoidCallback onOpenAboutUs;
   final VoidCallback onScrollToHowItWorks;
   final VoidCallback onScrollToTop;
 
@@ -15,7 +15,7 @@ class LandingFooterSection extends StatelessWidget {
     required this.viewportWidth,
     required this.onOpenFireTracker,
     required this.onOpenDrpsScorecard,
-    required this.onOpenHabitTracker,
+    required this.onOpenAboutUs,
     required this.onScrollToHowItWorks,
     required this.onScrollToTop,
   });
@@ -112,7 +112,7 @@ class LandingFooterSection extends StatelessWidget {
                       AananyaBrandMark(onTap: onScrollToTop),
                       const SizedBox(height: 10),
                       Text(
-                        'Personal independence, Desi retirement readiness, and calm daily execution.',
+                        'Personal independence, Desi retirement readiness, and practical Indian wealth planning.',
                         style: LandingTokens.bodyMedium(
                           color: LandingTokens.slateMuted,
                         ).copyWith(fontSize: 13.5),
@@ -139,7 +139,7 @@ class LandingFooterSection extends StatelessWidget {
                             ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 380),
                               child: Text(
-                                'Personal independence, Desi retirement readiness, and calm daily execution.',
+                                'Personal independence, Desi retirement readiness, and practical Indian wealth planning.',
                                 style: LandingTokens.bodyMedium(
                                   color: LandingTokens.slateMuted,
                                 ).copyWith(fontSize: 13.5),
@@ -173,7 +173,7 @@ class LandingFooterSection extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
-                      '© 2026 aananya.in · Built for Indian households & daily focus',
+                      '© 2026 aananya.in · Built for Indian household financial independence',
                       style: LandingTokens.bodyMedium(
                         color: LandingTokens.slateMuted,
                       ).copyWith(fontSize: 12.5),
@@ -225,7 +225,7 @@ class LandingFooterSection extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Text(
-          'Align your long-term corpus with your daily habits.',
+          'Bring clarity to your corpus, goals, and protection plan.',
           style: LandingTokens.headlineMedium(
             viewportWidth,
             color: Colors.white,
@@ -233,7 +233,7 @@ class LandingFooterSection extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Text(
-          'Run your Indian FIRE numbers, check your 100-point Desi Retirement score, or step into a calm habit session—all in one place.',
+          'Run your Indian FIRE numbers, check your 100-point Desi Retirement index, and download your One-Pager Roadmap—all in one place.',
           style: LandingTokens.bodyLarge(
             color: const Color(0xFFCBD5E1),
             fontSize: 15.5,
@@ -268,7 +268,7 @@ class LandingFooterSection extends StatelessWidget {
         ),
       ),
       OutlinedButton(
-        onPressed: onOpenHabitTracker,
+        onPressed: onOpenAboutUs,
         style: OutlinedButton.styleFrom(
           foregroundColor: Colors.white,
           side: BorderSide(
@@ -282,7 +282,7 @@ class LandingFooterSection extends StatelessWidget {
           ),
         ),
         child: Text(
-          'Open Habit Tracker',
+          'Share Feedback',
           style: LandingTokens.labelMedium(
             color: Colors.white,
             fontWeight: FontWeight.w700,
@@ -296,8 +296,8 @@ class LandingFooterSection extends StatelessWidget {
     return [
       _FooterLink(label: 'FIRE Tracker', onTap: onOpenFireTracker),
       _FooterLink(label: 'Desi Retirement', onTap: onOpenDrpsScorecard),
-      _FooterLink(label: 'Habit Tracker', onTap: onOpenHabitTracker),
       _FooterLink(label: 'How It Works', onTap: onScrollToHowItWorks),
+      _FooterLink(label: 'About Us & Feedback', onTap: onOpenAboutUs),
     ];
   }
 }

@@ -344,3 +344,24 @@ end;
 $$;
 
 grant execute on function public.increment_site_visit(text) to anon, authenticated;
+
+
+-- -----------------------------------------------------------------------------
+-- 6. VISITOR FEEDBACK SUBMISSIONS (About Us -> Feedback Form, max 2000 chars)
+-- -----------------------------------------------------------------------------
+create table if not exists public.user_feedback (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  email text not null,
+  message text not null check (char_length(message) <= 2000),
+  created_at timestamptz not null default now()
+);
+
+alter table public.user_feedback enable row level security;
+
+drop policy if exists "Anyone can submit feedback" on public.user_feedback;
+create policy "Anyone can submit feedback"
+  on public.user_feedback
+  for insert
+  to anon, authenticated
+  with check (char_length(message) <= 2000);

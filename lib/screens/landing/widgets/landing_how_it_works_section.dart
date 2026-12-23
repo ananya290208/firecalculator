@@ -21,24 +21,24 @@ class LandingHowItWorksSection extends StatelessWidget {
       stepNumber: '01',
       title: 'Set your horizon & baseline',
       description:
-          'Capture your mutual funds, EPF, monthly household spend in ₹, inflation assumptions, and the daily habits that anchor your energy.',
+          'Capture your mutual funds, EPF, monthly household spend in ₹, inflation assumptions, active loans, and upcoming family milestones.',
       detailBadge: 'INR · 3 / 6 / 7+ Yr Horizons',
     );
 
     const step2 = _HowItWorksStepCard(
       stepNumber: '02',
-      title: 'Stress-test readiness & habits',
+      title: 'Stress-test readiness & protection',
       description:
-          'Check all 6 Desi Retirement dimensions—cashflow cushions, medical protection, family goals, and loan clearance—while validating daily rhythm in Zen Mode.',
+          'Check all 6 Desi Retirement dimensions—cashflow cushions, medical cover, family goals, and loan clearance—alongside your 2-step Insurance Planner.',
       detailBadge: '6-Dimension Check · Zero Guesswork',
     );
 
     const step3 = _HowItWorksStepCard(
       stepNumber: '03',
-      title: 'Track steady progress without clutter',
+      title: 'Export your One-Pager Roadmap',
       description:
-          'Watch corpus milestones, readiness scores, and consistency streaks compound quietly across web, mobile, and desktop with local-first privacy.',
-      detailBadge: 'Cross-Platform · Calm Cadence',
+          'Turn your live numbers into a clear 4-phase execution plan with SIP adjustments and downloadable PDF & Excel reports across web, mobile, and desktop.',
+      detailBadge: 'PDF & Excel · Calm Cadence',
     );
 
     return Container(

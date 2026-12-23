@@ -4,8 +4,8 @@ import '../controllers/fire_calculator_controller.dart';
 import '../services/auth_service.dart';
 import '../services/visit_counter_service.dart';
 import '../theme/app_theme.dart';
+import 'about_us_screen.dart';
 import 'auth_screen.dart';
-import 'habits/habits_main_screen.dart';
 import 'landing/landing_page_screen.dart';
 import 'main_navigation_screen.dart';
 import 'patent_filing_screen.dart';
@@ -24,8 +24,9 @@ extension WebsiteTabDetails on WebsiteTab {
   bool get isVisible {
     switch (this) {
       case WebsiteTab.home:
+      case WebsiteTab.habitTracker:
       case WebsiteTab.patentFiling:
-        return false; // Home is accessed via the dedicated Landing Page button & brand mark
+        return false; // Home via brand mark/button; Habit Tracker disabled for now
       default:
         return true;
     }
@@ -146,21 +147,19 @@ class _WebsiteShellState extends State<WebsiteShell> {
     if (!kIsWeb) return;
     try {
       final uri = Uri.base;
-      final host = uri.host.toLowerCase();
       final path = uri.path.toLowerCase();
       final fragment = uri.fragment.toLowerCase();
       final queryParam = uri.queryParameters['tab']?.toLowerCase() ??
           uri.queryParameters['module']?.toLowerCase() ??
           '';
 
-      if (host.contains('goodhabit') ||
-          path.contains('habit') ||
-          fragment.contains('habit') ||
-          queryParam == 'habits' ||
-          queryParam == 'habit' ||
-          queryParam == 'goodhabits' ||
-          queryParam == 'goodhabit') {
-        _activeTab = WebsiteTab.habitTracker;
+      if (path.contains('about') ||
+          path.contains('feedback') ||
+          fragment.contains('about') ||
+          fragment.contains('feedback') ||
+          queryParam == 'about' ||
+          queryParam == 'feedback') {
+        _activeTab = WebsiteTab.aboutUs;
       } else if (path.contains('insurance') ||
           fragment.contains('insurance') ||
           queryParam == 'insurance') {
@@ -191,7 +190,7 @@ class _WebsiteShellState extends State<WebsiteShell> {
   void _onTabSelected(WebsiteTab tab) {
     if (tab == WebsiteTab.home ||
         tab == WebsiteTab.fireCalculator ||
-        tab == WebsiteTab.habitTracker) {
+        tab == WebsiteTab.aboutUs) {
       setState(() {
         if (tab == WebsiteTab.fireCalculator) {
           _fireInitialTabIndex = 0;
@@ -363,7 +362,7 @@ class _WebsiteShellState extends State<WebsiteShell> {
       return LandingPageScreen(
         onOpenFireTracker: () => _openFireModule(initialIndex: 0),
         onOpenDrpsScorecard: () => _openFireModule(initialIndex: 7),
-        onOpenHabitTracker: () => _onTabSelected(WebsiteTab.habitTracker),
+        onOpenAboutUs: () => _onTabSelected(WebsiteTab.aboutUs),
       );
     }
 
@@ -643,50 +642,26 @@ class _WebsiteShellState extends State<WebsiteShell> {
   Widget _buildActiveTabContent() {
     switch (_activeTab) {
       case WebsiteTab.home:
+      case WebsiteTab.habitTracker:
         return LandingPageScreen(
           onOpenFireTracker: () => _openFireModule(initialIndex: 0),
           onOpenDrpsScorecard: () => _openFireModule(initialIndex: 7),
-          onOpenHabitTracker: () => _onTabSelected(WebsiteTab.habitTracker),
+          onOpenAboutUs: () => _onTabSelected(WebsiteTab.aboutUs),
         );
       case WebsiteTab.fireCalculator:
         return _buildFireCalculatorContent();
-      case WebsiteTab.habitTracker:
-        return _buildHabitTrackerContent();
+      case WebsiteTab.aboutUs:
+        return AboutUsScreen(
+          authService: widget.authService,
+          onOpenFireTracker: () => _openFireModule(initialIndex: 0),
+        );
       case WebsiteTab.patentFiling:
         return PatentFilingScreen(
           onNavigateToCalculator: () => _onTabSelected(WebsiteTab.fireCalculator),
         );
       case WebsiteTab.financialPlanning:
-      case WebsiteTab.aboutUs:
         return _buildUnderConstructionContent(_activeTab);
     }
-  }
-
-  Widget _buildHabitTrackerContent() {
-    final effectiveAuth = widget.authService;
-    if (effectiveAuth != null) {
-      return ListenableBuilder(
-        listenable: effectiveAuth,
-        builder: (context, _) {
-          if (effectiveAuth.isLoggedIn || effectiveAuth.isDemoMode) {
-            return HabitsMainScreen(
-              authService: effectiveAuth,
-              onNavigateToHome: () => _onTabSelected(WebsiteTab.home),
-            );
-          }
-          return AuthScreen(
-            authService: effectiveAuth,
-            destinationLabel: 'Habit Tracker',
-            onBackToLanding: () => _onTabSelected(WebsiteTab.home),
-          );
-        },
-      );
-    }
-
-    return HabitsMainScreen(
-      authService: effectiveAuth,
-      onNavigateToHome: () => _onTabSelected(WebsiteTab.home),
-    );
   }
 
   Widget _buildFireCalculatorContent() {

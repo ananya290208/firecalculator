@@ -51,23 +51,24 @@ void main() {
         expect(find.text('1 visit'), findsOneWidget);
         expect(find.text('FIRE Tracker'), findsAtLeastNWidgets(2));
         expect(find.text('Desi Retirement'), findsAtLeastNWidgets(1));
-        expect(find.text('Habit Tracker'), findsAtLeastNWidgets(2));
+        expect(find.text('Habit Tracker'), findsNothing);
         expect(find.text('How It Works'), findsAtLeastNWidgets(2));
+        expect(find.text('About Us'), findsOneWidget);
         expect(find.text('Login'), findsOneWidget);
 
         // 2. Hero & Visual Preview Card with Indian rupee formatting
         expect(
-          find.text('Plan financial independence.\nExecute every single day.'),
+          find.text('Plan financial independence.\nMeasure real readiness.'),
           findsOneWidget,
         );
         expect(find.text('₹8.42 Cr'), findsOneWidget);
         expect(find.text('Spend ₹1.25 L/mo'), findsOneWidget);
         expect(find.text('86'), findsOneWidget);
-        expect(find.text('21'), findsOneWidget);
-        expect(find.text('92% weekly rhythm'), findsOneWidget);
+        expect(find.text('4'), findsOneWidget);
+        expect(find.text('PDF & Excel Export'), findsOneWidget);
 
         // Verify tabular figures on key numeric metrics
-        for (final metricLabel in ['₹8.42 Cr', '86', '21', '01']) {
+        for (final metricLabel in ['₹8.42 Cr', '86', '4', '01']) {
           final textWidget = tester.widget<Text>(find.text(metricLabel).first);
           expect(
             textWidget.style?.fontFeatures,
@@ -76,8 +77,8 @@ void main() {
           );
         }
 
-        // 3. Three Flagship Pillars
-        expect(find.text('THREE FLAGSHIP PILLARS'), findsOneWidget);
+        // 3. Core Planning Modules (Habit Tracker disabled for now)
+        expect(find.text('CORE PLANNING MODULES'), findsOneWidget);
         expect(find.text('Desi Retirement'), findsAtLeastNWidgets(2));
         expect(find.text('Explore Desi Retirement'), findsOneWidget);
         expect(find.textContaining('DRPS'), findsNothing);
@@ -85,15 +86,15 @@ void main() {
         // 4. How It Works (3-Step Flow)
         expect(find.text('HOW IT WORKS'), findsOneWidget);
         expect(find.text('Set your horizon & baseline'), findsOneWidget);
-        expect(find.text('Stress-test readiness & habits'), findsOneWidget);
+        expect(find.text('Stress-test readiness & protection'), findsOneWidget);
         expect(
-          find.text('Track steady progress without clutter'),
+          find.text('Export your One-Pager Roadmap'),
           findsOneWidget,
         );
 
         // 5. Closing CTA & Footer
         expect(
-          find.text('Align your long-term corpus with your daily habits.'),
+          find.text('Bring clarity to your corpus, goals, and protection plan.'),
           findsOneWidget,
         );
         expect(
@@ -246,14 +247,14 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(LandingPageScreen), findsOneWidget);
 
-        // 3. Navigate directly to Habit Tracker from hero secondary CTA
-        final habitCta = find.text('Explore Habit Tracker');
-        await tester.ensureVisible(habitCta);
+        // 3. Navigate directly to About Us & Feedback from Share Feedback CTA
+        final feedbackCta = find.text('Share Feedback');
+        await tester.ensureVisible(feedbackCta);
         await tester.pumpAndSettle();
-        await tester.tap(habitCta);
+        await tester.tap(feedbackCta);
         await tester.pumpAndSettle();
-        expect(find.text('goodhabits'), findsOneWidget);
-        expect(find.text('Today’s Consistency'), findsOneWidget);
+        expect(find.text('ABOUT AANANYA.IN'), findsOneWidget);
+        expect(find.text('SHARE FEEDBACK'), findsOneWidget);
 
         // 4. Return to landing page via dedicated Landing Page button in top bar
         final backToLandingBtn =
@@ -300,7 +301,7 @@ void main() {
         expect(find.byType(IntrinsicHeight), findsNothing);
         expect(find.text('Desi Retirement'), findsAtLeastNWidgets(1));
         expect(
-          find.text('Track steady progress without clutter'),
+          find.text('Export your One-Pager Roadmap'),
           findsOneWidget,
         );
       },
@@ -352,15 +353,15 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(LandingPageScreen), findsOneWidget);
 
-        // Click Explore Habit Tracker while logged out -> also displays unified AuthScreen
-        final habitCta = find.text('Explore Habit Tracker');
-        await tester.ensureVisible(habitCta);
+        // Click Check Desi Retirement while logged out -> also displays unified AuthScreen
+        final drpsCta = find.text('Check Desi Retirement');
+        await tester.ensureVisible(drpsCta);
         await tester.pumpAndSettle();
-        await tester.tap(habitCta);
+        await tester.tap(drpsCta);
         await tester.pumpAndSettle();
 
         expect(find.text('Sign in to your account'), findsOneWidget);
-        expect(find.text('Continue to Habit Tracker'), findsOneWidget);
+        expect(find.text('Continue to Desi Retirement'), findsOneWidget);
 
         // Return cleanly to landing page
         await tester.tap(find.text('Back to aananya.in'));
