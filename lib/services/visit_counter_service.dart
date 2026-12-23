@@ -1,18 +1,22 @@
+import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../config/supabase_config.dart';
 
-/// Tracks and displays global site visits for aananya.in.
+/// Tracks and displays unique visitors for aananya.in.
 ///
-/// Uses an atomic PostgreSQL RPC (`public.increment_site_visit`) in Supabase
-/// when available so visit counts aggregate across all visitors & devices,
-/// with automatic local SharedPreferences fallback when offline or in tests.
+/// Generates a persistent anonymous visitor ID per browser/device and calls
+/// the atomic PostgreSQL RPC (`public.record_unique_visit`) in Supabase so
+/// unique visitor counts deduplicate across page reloads and aggregate across
+/// all devices, with automatic local fallback when offline or in tests.
 class VisitCounterService extends ChangeNotifier {
   static final VisitCounterService instance = VisitCounterService._();
   VisitCounterService._();
 
-  static const String _localKey = 'aananya_site_visit_count_v1';
+  static const String _localCountKey = 'aananya_unique_visitor_count_v1';
+  static const String _visitorIdKey = 'aananya_unique_visitor_id_v1';
+  static const String _visitorCountedKey = 'aananya_unique_visitor_counted_v1';
   static final NumberFormat _countFormat = NumberFormat.decimalPattern('en_IN');
 
   int _visitCount = 0;
@@ -24,18 +28,32 @@ class VisitCounterService extends ChangeNotifier {
 
   String get formattedCount => _countFormat.format(_visitCount);
 
-  String get label => _visitCount == 1 ? '1 visit' : '$formattedCount visits';
+  String get label =>
+      _visitCount == 1 ? '1 visitor' : '$formattedCount visitors';
 
-  /// Records a single visit for the current app session and updates [visitCount].
+  String _generateVisitorId() {
+    final rng = Random.secure();
+    final bytes = List<int>.generate(16, (_) => rng.nextInt(256));
+    return bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+  }
+
+  /// Records a unique visitor once per browser/device and refreshes [visitCount].
   Future<void> recordVisitIfNeeded() async {
     if (_hasRecordedThisSession) return;
     _hasRecordedThisSession = true;
 
     final prefs = await SharedPreferences.getInstance();
-    final cached = prefs.getInt(_localKey) ?? 0;
+    String? visitorId = prefs.getString(_visitorIdKey);
+    if (visitorId == null || visitorId.isEmpty) {
+      visitorId = _generateVisitorId();
+      await prefs.setString(_visitorIdKey, visitorId);
+    }
 
-    // Show cached count + 1 optimistically while cloud RPC resolves
-    _visitCount = cached + 1;
+    final bool alreadyCountedLocally = prefs.getBool(_visitorCountedKey) ?? false;
+    final int cached = prefs.getInt(_localCountKey) ?? 0;
+
+    // Optimistic count: only increment locally if this device hasn't been counted yet
+    _visitCount = alreadyCountedLocally ? max(1, cached) : cached + 1;
     _isLoaded = true;
     notifyListeners();
 
@@ -43,27 +61,64 @@ class VisitCounterService extends ChangeNotifier {
     if (supabase != null) {
       try {
         final dynamic result = await supabase.rpc(
-          'increment_site_visit',
-          params: {'metric_key': 'aananya_home'},
+          'record_unique_visit',
+          params: {
+            'metric_key': 'aananya_home',
+            'p_visitor_id': visitorId,
+          },
         );
-        final int? cloudCount = result is int
-            ? result
-            : (result is num
-                ? result.toInt()
-                : int.tryParse(result?.toString() ?? ''));
+        final int? cloudCount = _parseCount(result);
         if (cloudCount != null && cloudCount > 0) {
           _visitCount = cloudCount;
-          await prefs.setInt(_localKey, cloudCount);
+          await prefs.setInt(_localCountKey, cloudCount);
+          await prefs.setBool(_visitorCountedKey, true);
           notifyListeners();
           return;
         }
       } catch (e) {
-        debugPrint('VisitCounterService cloud RPC fallback to local: $e');
+        debugPrint('VisitCounterService unique RPC fallback: $e');
+        // Fallback to existing site_metrics read/increment if unique SQL not yet run
+        try {
+          if (!alreadyCountedLocally) {
+            final dynamic legacy = await supabase.rpc(
+              'increment_site_visit',
+              params: {'metric_key': 'aananya_home'},
+            );
+            final int? legacyCount = _parseCount(legacy);
+            if (legacyCount != null && legacyCount > 0) {
+              _visitCount = legacyCount;
+              await prefs.setInt(_localCountKey, legacyCount);
+              await prefs.setBool(_visitorCountedKey, true);
+              notifyListeners();
+              return;
+            }
+          } else {
+            final row = await supabase
+                .from('site_metrics')
+                .select('visit_count')
+                .eq('key', 'aananya_home')
+                .maybeSingle();
+            final int? existingCount = _parseCount(row?['visit_count']);
+            if (existingCount != null && existingCount > 0) {
+              _visitCount = existingCount;
+              await prefs.setInt(_localCountKey, existingCount);
+              notifyListeners();
+              return;
+            }
+          }
+        } catch (_) {}
       }
     }
 
-    await prefs.setInt(_localKey, _visitCount);
+    await prefs.setInt(_localCountKey, _visitCount);
+    await prefs.setBool(_visitorCountedKey, true);
     notifyListeners();
+  }
+
+  int? _parseCount(dynamic value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return int.tryParse(value?.toString() ?? '');
   }
 
   /// Resets in-memory state between unit tests.

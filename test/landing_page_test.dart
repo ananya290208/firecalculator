@@ -48,7 +48,7 @@ void main() {
           find.byKey(const ValueKey('top_left_visit_counter')),
           findsOneWidget,
         );
-        expect(find.text('1 visit'), findsOneWidget);
+        expect(find.text('1 visitor'), findsOneWidget);
         expect(find.text('FIRE Tracker'), findsAtLeastNWidgets(2));
         expect(find.text('Desi Retirement'), findsAtLeastNWidgets(1));
         expect(find.text('Habit Tracker'), findsNothing);

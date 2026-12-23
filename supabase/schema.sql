@@ -365,3 +365,46 @@ create policy "Anyone can submit feedback"
   for insert
   to anon, authenticated
   with check (char_length(message) <= 2000);
+
+
+-- -----------------------------------------------------------------------------
+-- 7. UNIQUE VISITOR DEDUPLICATION (Anonymous per-browser visitor_id)
+-- -----------------------------------------------------------------------------
+create table if not exists public.site_unique_visitors (
+  metric_key text not null default 'aananya_home',
+  visitor_id text not null,
+  first_seen_at timestamptz not null default now(),
+  last_seen_at timestamptz not null default now(),
+  primary key (metric_key, visitor_id)
+);
+
+alter table public.site_unique_visitors enable row level security;
+
+create or replace function public.record_unique_visit(
+  metric_key text default 'aananya_home',
+  p_visitor_id text default ''
+)
+returns bigint
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  unique_count bigint;
+begin
+  if p_visitor_id is not null and length(trim(p_visitor_id)) > 0 then
+    insert into public.site_unique_visitors (metric_key, visitor_id, first_seen_at, last_seen_at)
+    values (metric_key, trim(p_visitor_id), now(), now())
+    on conflict (metric_key, visitor_id) do update
+      set last_seen_at = now();
+  end if;
+
+  select count(*) into unique_count
+  from public.site_unique_visitors
+  where site_unique_visitors.metric_key = record_unique_visit.metric_key;
+
+  return unique_count;
+end;
+$$;
+
+grant execute on function public.record_unique_visit(text, text) to anon, authenticated;

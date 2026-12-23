@@ -561,7 +561,7 @@ class _WebsiteShellState extends State<WebsiteShell> {
                 final counter = VisitCounterService.instance;
                 if (!counter.isLoaded) return const SizedBox.shrink();
                 return Tooltip(
-                  message: 'Total visits to aananya.in',
+                  message: 'Unique visitors on aananya.in',
                   child: Container(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 6, vertical: 2),

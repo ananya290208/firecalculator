@@ -312,7 +312,7 @@ class _TopLeftVisitPill extends StatelessWidget {
             : '—';
 
         return Tooltip(
-          message: 'Total visits to aananya.in',
+          message: 'Unique visitors on aananya.in',
           child: Container(
             key: const ValueKey('top_left_visit_counter'),
             padding: EdgeInsets.symmetric(
