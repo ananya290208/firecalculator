@@ -34,12 +34,8 @@ class _AboutUsScreenState extends State<AboutUsScreen> {
   @override
   void initState() {
     super.initState();
-    _nameController = TextEditingController(
-      text: widget.authService?.userName ?? '',
-    );
-    _emailController = TextEditingController(
-      text: widget.authService?.userEmail ?? '',
-    );
+    _nameController = TextEditingController();
+    _emailController = TextEditingController();
     _messageController.addListener(_onMessageChanged);
   }
 
