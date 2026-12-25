@@ -144,10 +144,10 @@ class _PillarCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: LandingTokens.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: LandingTokens.border, width: 1),
       ),
       child: Column(
@@ -264,13 +264,13 @@ class _PillarCard extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: onPressed,
             style: OutlinedButton.styleFrom(
-              foregroundColor: LandingTokens.tealPrimary,
-              backgroundColor: LandingTokens.surface,
+              foregroundColor: LandingTokens.slateInk,
+              backgroundColor: LandingTokens.surfaceSubtle,
               side: const BorderSide(color: LandingTokens.borderStrong),
               minimumSize: Size(isFullWidthButton ? double.infinity : 0, 48),
               padding: const EdgeInsets.symmetric(horizontal: 16),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(4),
               ),
             ),
             icon: const Icon(Icons.arrow_forward_rounded, size: 16),
@@ -278,7 +278,7 @@ class _PillarCard extends StatelessWidget {
             label: Text(
               ctaLabel,
               style: LandingTokens.labelMedium(
-                color: LandingTokens.navyPrimary,
+                color: LandingTokens.slateInk,
                 fontWeight: FontWeight.w700,
               ),
             ),

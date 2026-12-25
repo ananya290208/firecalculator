@@ -30,14 +30,14 @@ class LandingNavbar extends StatelessWidget {
 
     return Container(
       decoration: const BoxDecoration(
-        color: LandingTokens.surface,
+        color: LandingTokens.surfaceSubtle, // Plain light-grey topbar (#E5E7EB)
         border: Border(
           bottom: BorderSide(color: LandingTokens.border, width: 1),
         ),
       ),
       child: LandingSectionContainer(
         viewportWidth: viewportWidth,
-        verticalPadding: EdgeInsets.symmetric(vertical: isMobile ? 10 : 12),
+        verticalPadding: EdgeInsets.symmetric(vertical: isMobile ? 8 : 10),
         child: Row(
           children: [
             if (isDesktop)
@@ -105,13 +105,13 @@ class LandingNavbar extends StatelessWidget {
               FilledButton(
                 onPressed: onPrimaryCta,
                 style: FilledButton.styleFrom(
-                  backgroundColor: LandingTokens.tealPrimary,
+                  backgroundColor: LandingTokens.navyPrimary,
                   foregroundColor: Colors.white,
                   elevation: 0,
-                  minimumSize: const Size(0, 44),
-                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  minimumSize: const Size(0, 40),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(4),
                   ),
                 ),
                 child: Text(
@@ -128,15 +128,15 @@ class LandingNavbar extends StatelessWidget {
               FilledButton(
                 onPressed: onPrimaryCta,
                 style: FilledButton.styleFrom(
-                  backgroundColor: LandingTokens.tealPrimary,
+                  backgroundColor: LandingTokens.navyPrimary,
                   foregroundColor: Colors.white,
                   elevation: 0,
-                  minimumSize: Size(0, isMobile ? 48 : 44),
+                  minimumSize: Size(0, isMobile ? 48 : 42),
                   padding: EdgeInsets.symmetric(
-                    horizontal: isMobile ? 14 : 18,
+                    horizontal: isMobile ? 14 : 16,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(4),
                   ),
                 ),
                 child: Text(
@@ -157,10 +157,11 @@ class LandingNavbar extends StatelessWidget {
                   minHeight: 48,
                 ),
                 style: IconButton.styleFrom(
-                  foregroundColor: LandingTokens.navyPrimary,
+                  foregroundColor: LandingTokens.slateInk,
+                  backgroundColor: LandingTokens.surface,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    side: const BorderSide(color: LandingTokens.border),
+                    borderRadius: BorderRadius.circular(4),
+                    side: const BorderSide(color: LandingTokens.borderStrong),
                   ),
                 ),
                 icon: const Icon(Icons.menu_rounded, size: 22),
@@ -320,8 +321,8 @@ class _TopLeftVisitPill extends StatelessWidget {
               vertical: 4,
             ),
             decoration: BoxDecoration(
-              color: LandingTokens.canvas,
-              borderRadius: BorderRadius.circular(20),
+              color: LandingTokens.surface,
+              borderRadius: BorderRadius.circular(4),
               border: Border.all(color: LandingTokens.border, width: 1),
             ),
             child: Row(

@@ -135,10 +135,10 @@ class _AboutUsScreenState extends State<AboutUsScreen> {
 
   Widget _buildAboutCard({required bool isMobile}) {
     return Container(
-      padding: EdgeInsets.all(isMobile ? 20 : 28),
+      padding: EdgeInsets.all(isMobile ? 18 : 24),
       decoration: BoxDecoration(
         color: LandingTokens.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: LandingTokens.border),
       ),
       child: Column(
@@ -287,10 +287,10 @@ class _AboutUsScreenState extends State<AboutUsScreen> {
     final bool nearLimit = charCount >= 1800;
 
     return Container(
-      padding: EdgeInsets.all(isMobile ? 20 : 28),
+      padding: EdgeInsets.all(isMobile ? 18 : 24),
       decoration: BoxDecoration(
         color: LandingTokens.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: LandingTokens.border),
       ),
       child: Column(
@@ -532,17 +532,17 @@ class _AboutUsScreenState extends State<AboutUsScreen> {
       fillColor: LandingTokens.canvas,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: LandingTokens.border),
+        borderRadius: BorderRadius.circular(4),
+        borderSide: const BorderSide(color: LandingTokens.borderStrong),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: LandingTokens.border),
+        borderRadius: BorderRadius.circular(4),
+        borderSide: const BorderSide(color: LandingTokens.borderStrong),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(4),
         borderSide: const BorderSide(
-          color: LandingTokens.tealPrimary,
+          color: LandingTokens.navyPrimary,
           width: 1.5,
         ),
       ),

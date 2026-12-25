@@ -29,17 +29,17 @@ class LandingFooterSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // 1. Closing Call-to-Action Banner
+        // 1. Plain Grey Project Callout Panel (matching Question Paper Allocation aesthetic)
         LandingSectionContainer(
           viewportWidth: viewportWidth,
           verticalPadding: EdgeInsets.symmetric(vertical: vPad),
           child: Container(
-            padding: EdgeInsets.all(isMobile ? 24 : (isDesktop ? 44 : 32)),
+            padding: EdgeInsets.all(isMobile ? 18 : (isDesktop ? 28 : 24)),
             decoration: BoxDecoration(
-              color: LandingTokens.navyPrimary,
-              borderRadius: BorderRadius.circular(18),
+              color: LandingTokens.surfaceSubtle,
+              borderRadius: BorderRadius.circular(4),
               border: Border.all(
-                color: LandingTokens.slateInk,
+                color: LandingTokens.border,
                 width: 1,
               ),
             ),
@@ -218,25 +218,25 @@ class LandingFooterSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'START WITH CLARITY',
+          'GET STARTED',
           style: LandingTokens.eyebrow(
-            color: const Color(0xFF5EEAD4),
+            color: LandingTokens.slateSecondary,
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 6),
         Text(
           'Bring clarity to your corpus, goals, and protection plan.',
           style: LandingTokens.headlineMedium(
             viewportWidth,
-            color: Colors.white,
+            color: LandingTokens.slateInk,
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         Text(
           'Run your Indian FIRE numbers, check your 100-point Desi Retirement index, and download your One-Pager Roadmap—all in one place.',
           style: LandingTokens.bodyLarge(
-            color: const Color(0xFFCBD5E1),
-            fontSize: 15.5,
+            color: LandingTokens.slateSecondary,
+            fontSize: 14.5,
           ),
         ),
       ],
@@ -248,45 +248,46 @@ class LandingFooterSection extends StatelessWidget {
       FilledButton.icon(
         onPressed: onOpenFireTracker,
         style: FilledButton.styleFrom(
-          backgroundColor: LandingTokens.tealPrimary,
+          backgroundColor: LandingTokens.navyPrimary,
           foregroundColor: Colors.white,
           elevation: 0,
-          minimumSize: Size(isMobile ? double.infinity : 0, 50),
-          padding: const EdgeInsets.symmetric(horizontal: 22),
+          minimumSize: Size(isMobile ? double.infinity : 0, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(4),
           ),
         ),
-        icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+        icon: const Icon(Icons.arrow_forward_rounded, size: 17),
         iconAlignment: IconAlignment.end,
         label: Text(
           'Launch FIRE Tracker',
           style: LandingTokens.labelMedium(
             color: Colors.white,
             fontWeight: FontWeight.w700,
-          ).copyWith(fontSize: 14.5),
+          ).copyWith(fontSize: 14),
         ),
       ),
       OutlinedButton(
         onPressed: onOpenAboutUs,
         style: OutlinedButton.styleFrom(
-          foregroundColor: Colors.white,
-          side: BorderSide(
-            color: Colors.white.withValues(alpha: 0.3),
+          foregroundColor: LandingTokens.slateInk,
+          backgroundColor: LandingTokens.surface,
+          side: const BorderSide(
+            color: LandingTokens.borderStrong,
             width: 1,
           ),
-          minimumSize: Size(isMobile ? double.infinity : 0, 50),
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          minimumSize: Size(isMobile ? double.infinity : 0, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 18),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(4),
           ),
         ),
         child: Text(
           'Share Feedback',
           style: LandingTokens.labelMedium(
-            color: Colors.white,
-            fontWeight: FontWeight.w700,
-          ).copyWith(fontSize: 14.5),
+            color: LandingTokens.slateInk,
+            fontWeight: FontWeight.w600,
+          ).copyWith(fontSize: 14),
         ),
       ),
     ];

@@ -1,29 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Editorial design tokens & responsive layout helpers for the aananya.in landing page.
+/// Clean, utilitarian grey design tokens inspired by the Question Paper
+/// Allocation project — straightforward college Data Science project aesthetic.
 class LandingTokens {
   LandingTokens._();
 
-  // Warm light canvas & crisp surfaces
-  static const Color canvas = Color(0xFFFAF9F6);
+  // Neutral grey canvas, plain topbar, and crisp bordered panels
+  static const Color canvas = Color(0xFFF4F4F5); // Zinc 100
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceSubtle = Color(0xFFF4F3EE);
-  static const Color border = Color(0xFFE2E8F0);
-  static const Color borderStrong = Color(0xFFCBD5E1);
+  static const Color surfaceSubtle = Color(0xFFE5E7EB); // Plain light grey bar
+  static const Color border = Color(0xFFD4D4D8); // 1px neutral grey border
+  static const Color borderStrong = Color(0xFFA1A1AA); // Input & button border
 
-  // Typography & primary ink
-  static const Color navyPrimary = Color(0xFF1B365D);
-  static const Color slateInk = Color(0xFF0F172A);
-  static const Color slateSecondary = Color(0xFF475569);
-  static const Color slateMuted = Color(0xFF64748B);
+  // Typography & charcoal ink
+  static const Color navyPrimary = Color(0xFF334155); // Primary slate-grey button/header
+  static const Color slateInk = Color(0xFF27272A); // Primary charcoal text
+  static const Color slateSecondary = Color(0xFF52525B); // Secondary grey text
+  static const Color slateMuted = Color(0xFF71717A); // Muted metadata text
 
-  // Strict CTA, active state, and readiness highlights
-  static const Color tealPrimary = Color(0xFF0F766E);
-  static const Color tealDark = Color(0xFF115E59);
-  static const Color tealSoft = Color(0xFFF0FDFA);
-  static const Color tealBorder = Color(0xFF99F6E4);
+  // Restrained neutral-grey accents (no flashy SaaS teal/cyan)
+  static const Color tealPrimary = Color(0xFF334155);
+  static const Color tealDark = Color(0xFF1E293B);
+  static const Color tealSoft = Color(0xFFE5E7EB);
+  static const Color tealBorder = Color(0xFFD4D4D8);
 
+  // Subtle status colors kept only for actual financial pass/surplus states
   static const Color emeraldReadiness = Color(0xFF166534);
   static const Color emeraldSoft = Color(0xFFF0FDF4);
   static const Color emeraldBorder = Color(0xFFBBF7D0);
@@ -38,88 +40,88 @@ class LandingTokens {
       width >= mobileBreakpoint && width < desktopBreakpoint;
   static bool isDesktop(double width) => width >= desktopBreakpoint;
 
-  /// Responsive horizontal padding: 20dp mobile, 32dp tablet, 40dp desktop.
+  /// Responsive horizontal padding: 16dp mobile, 24dp tablet, 32dp desktop.
   static double horizontalPadding(double width) {
-    if (width < mobileBreakpoint) return 20.0;
-    if (width < desktopBreakpoint) return 32.0;
-    return 40.0;
+    if (width < mobileBreakpoint) return 16.0;
+    if (width < desktopBreakpoint) return 24.0;
+    return 32.0;
   }
 
-  /// Responsive vertical section spacing.
+  /// Compact, practical vertical section spacing.
   static double sectionVerticalPadding(double width) {
-    if (width < mobileBreakpoint) return 44.0;
-    if (width < desktopBreakpoint) return 60.0;
-    return 76.0;
+    if (width < mobileBreakpoint) return 28.0;
+    if (width < desktopBreakpoint) return 36.0;
+    return 44.0;
   }
 
-  // Editorial Plus Jakarta Sans typography hierarchy
+  // Straightforward Inter sans-serif typography
   static TextStyle displayLarge(double viewportWidth, {Color? color}) {
     final double size = viewportWidth < mobileBreakpoint
-        ? 32.0
-        : (viewportWidth < desktopBreakpoint ? 40.0 : 48.0);
-    return GoogleFonts.plusJakartaSans(
+        ? 26.0
+        : (viewportWidth < desktopBreakpoint ? 30.0 : 34.0);
+    return GoogleFonts.inter(
       fontSize: size,
-      fontWeight: FontWeight.w800,
-      height: 1.12,
-      letterSpacing: -0.9,
+      fontWeight: FontWeight.w700,
+      height: 1.2,
+      letterSpacing: -0.3,
       color: color ?? slateInk,
     );
   }
 
   static TextStyle headlineMedium(double viewportWidth, {Color? color}) {
     final double size = viewportWidth < mobileBreakpoint
-        ? 24.0
-        : (viewportWidth < desktopBreakpoint ? 28.0 : 32.0);
-    return GoogleFonts.plusJakartaSans(
+        ? 20.0
+        : (viewportWidth < desktopBreakpoint ? 22.0 : 24.0);
+    return GoogleFonts.inter(
       fontSize: size,
-      fontWeight: FontWeight.w800,
-      height: 1.2,
-      letterSpacing: -0.5,
-      color: color ?? slateInk,
-    );
-  }
-
-  static TextStyle titleMedium({Color? color, FontWeight? fontWeight}) {
-    return GoogleFonts.plusJakartaSans(
-      fontSize: 18.0,
-      fontWeight: fontWeight ?? FontWeight.w700,
-      height: 1.35,
+      fontWeight: FontWeight.w700,
+      height: 1.25,
       letterSpacing: -0.2,
       color: color ?? slateInk,
     );
   }
 
-  static TextStyle bodyLarge({Color? color, double? fontSize}) {
-    return GoogleFonts.plusJakartaSans(
-      fontSize: fontSize ?? 16.0,
-      fontWeight: FontWeight.w400,
-      height: 1.6,
-      color: color ?? slateSecondary,
+  static TextStyle titleMedium({Color? color, FontWeight? fontWeight}) {
+    return GoogleFonts.inter(
+      fontSize: 16.0,
+      fontWeight: fontWeight ?? FontWeight.w700,
+      height: 1.35,
+      letterSpacing: 0.0,
+      color: color ?? slateInk,
     );
   }
 
-  static TextStyle bodyMedium({Color? color, FontWeight? fontWeight}) {
-    return GoogleFonts.plusJakartaSans(
-      fontSize: 14.5,
-      fontWeight: fontWeight ?? FontWeight.w400,
+  static TextStyle bodyLarge({Color? color, double? fontSize}) {
+    return GoogleFonts.inter(
+      fontSize: fontSize ?? 14.5,
+      fontWeight: FontWeight.w400,
       height: 1.55,
       color: color ?? slateSecondary,
     );
   }
 
+  static TextStyle bodyMedium({Color? color, FontWeight? fontWeight}) {
+    return GoogleFonts.inter(
+      fontSize: 13.5,
+      fontWeight: fontWeight ?? FontWeight.w400,
+      height: 1.5,
+      color: color ?? slateSecondary,
+    );
+  }
+
   static TextStyle eyebrow({Color? color}) {
-    return GoogleFonts.plusJakartaSans(
-      fontSize: 11.5,
+    return GoogleFonts.inter(
+      fontSize: 11.0,
       fontWeight: FontWeight.w700,
-      letterSpacing: 1.1,
+      letterSpacing: 0.7,
       height: 1.3,
-      color: color ?? tealPrimary,
+      color: color ?? slateSecondary,
     );
   }
 
   static TextStyle labelMedium({Color? color, FontWeight? fontWeight}) {
-    return GoogleFonts.plusJakartaSans(
-      fontSize: 13.5,
+    return GoogleFonts.inter(
+      fontSize: 13.0,
       fontWeight: fontWeight ?? FontWeight.w600,
       height: 1.35,
       color: color ?? slateInk,
@@ -127,15 +129,15 @@ class LandingTokens {
   }
 
   /// Tabular figures text style for all currency values (₹ Cr / ₹ L / ₹/mo),
-  /// DRPS scores, percentages, step numbers, and streak counts.
+  /// readiness scores, percentages, and step numbers.
   static TextStyle tabularMetric({
     required double fontSize,
-    FontWeight fontWeight = FontWeight.w800,
+    FontWeight fontWeight = FontWeight.w700,
     Color? color,
     double height = 1.15,
-    double letterSpacing = -0.3,
+    double letterSpacing = 0.0,
   }) {
-    return GoogleFonts.plusJakartaSans(
+    return GoogleFonts.inter(
       fontSize: fontSize,
       fontWeight: fontWeight,
       height: height,
@@ -184,7 +186,7 @@ class LandingSectionContainer extends StatelessWidget {
   }
 }
 
-/// Shared editorial brand mark for aananya.in.
+/// Plain, clean brand mark for aananya.in (no flashy accent dots).
 class AananyaBrandMark extends StatelessWidget {
   final VoidCallback? onTap;
   final bool inverted;
@@ -201,52 +203,34 @@ class AananyaBrandMark extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 32,
-          height: 32,
+          width: 28,
+          height: 28,
           decoration: BoxDecoration(
-            color: inverted ? LandingTokens.tealPrimary : LandingTokens.navyPrimary,
-            borderRadius: BorderRadius.circular(8),
+            color: inverted ? Colors.white : LandingTokens.navyPrimary,
+            borderRadius: BorderRadius.circular(4),
             border: Border.all(
-              color: inverted
-                  ? Colors.white.withValues(alpha: 0.18)
-                  : LandingTokens.navyPrimary,
+              color: inverted ? LandingTokens.border : LandingTokens.tealDark,
               width: 1,
             ),
           ),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Text(
-                'a',
-                style: GoogleFonts.plusJakartaSans(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  height: 1.0,
-                ),
-              ),
-              Positioned(
-                right: 5,
-                bottom: 5,
-                child: Container(
-                  width: 5,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: inverted ? Colors.white : const Color(0xFF2DD4BF),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-            ],
+          alignment: Alignment.center,
+          child: Text(
+            'A',
+            style: GoogleFonts.inter(
+              color: inverted ? LandingTokens.slateInk : Colors.white,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              height: 1.0,
+            ),
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 8),
         Text(
           'aananya.in',
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.4,
+          style: GoogleFonts.inter(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.2,
             color: inverted ? Colors.white : LandingTokens.slateInk,
           ),
         ),
@@ -257,7 +241,7 @@ class AananyaBrandMark extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(4),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
         child: content,

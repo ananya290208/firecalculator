@@ -389,10 +389,10 @@ class _WebsiteShellState extends State<WebsiteShell> {
 
         return Container(
           decoration: const BoxDecoration(
-            color: AppTheme.primaryNavy,
+            color: AppTheme.navyLight, // #E5E7EB plain light-grey topbar
             border: Border(
               bottom: BorderSide(
-                color: Color(0xFF1E293B),
+                color: AppTheme.borderLight, // #D4D4D8
                 width: 1,
               ),
             ),
@@ -476,25 +476,25 @@ class _WebsiteShellState extends State<WebsiteShell> {
       key: const ValueKey('back_to_landing_button'),
       onPressed: () => _onTabSelected(WebsiteTab.home),
       style: OutlinedButton.styleFrom(
-        foregroundColor: Colors.white,
-        backgroundColor: const Color(0xFF1E293B),
-        side: const BorderSide(color: Color(0xFF334155), width: 1),
-        minimumSize: Size(0, compact ? 36 : 36),
+        foregroundColor: AppTheme.textDark,
+        backgroundColor: Colors.white,
+        side: const BorderSide(color: Color(0xFFA1A1AA), width: 1),
+        minimumSize: Size(0, compact ? 34 : 34),
         padding: EdgeInsets.symmetric(
           horizontal: compact ? 10 : 12,
           vertical: 6,
         ),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(4),
         ),
       ),
-      icon: const Icon(Icons.arrow_back_rounded, size: 15),
+      icon: const Icon(Icons.arrow_back_rounded, size: 14),
       label: const Text(
         'Home',
         style: TextStyle(
           fontSize: 12,
-          fontWeight: FontWeight.w700,
-          color: Colors.white,
+          fontWeight: FontWeight.w600,
+          color: AppTheme.textDark,
         ),
       ),
     );
@@ -503,54 +503,54 @@ class _WebsiteShellState extends State<WebsiteShell> {
   Widget _buildBrandHeader() {
     return InkWell(
       onTap: () => _onTabSelected(WebsiteTab.home),
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(4),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 28,
-              height: 28,
+              width: 26,
+              height: 26,
               decoration: BoxDecoration(
-                color: AppTheme.primaryGreen,
-                borderRadius: BorderRadius.circular(6),
+                color: AppTheme.primaryNavy,
+                borderRadius: BorderRadius.circular(4),
               ),
               alignment: Alignment.center,
               child: const Text(
                 'A',
                 style: TextStyle(
                   color: Colors.white,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
                   height: 1.1,
                 ),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 8),
             const Text(
               "Ananya's",
               style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w800,
-                fontSize: 18,
-                letterSpacing: 0.3,
+                color: AppTheme.textDark,
+                fontWeight: FontWeight.w700,
+                fontSize: 16,
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 6),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
               decoration: BoxDecoration(
-                color: const Color(0xFF1E293B),
-                borderRadius: BorderRadius.circular(4),
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(3),
+                border: Border.all(color: AppTheme.borderLight),
               ),
               child: const Text(
                 'PORTAL',
                 style: TextStyle(
-                  color: Color(0xFF94A3B8),
+                  color: AppTheme.textMuted,
                   fontSize: 9,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 0.6,
+                  letterSpacing: 0.5,
                 ),
               ),
             ),
@@ -566,9 +566,9 @@ class _WebsiteShellState extends State<WebsiteShell> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E293B),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xFF334155)),
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(3),
+                      border: Border.all(color: AppTheme.borderLight),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -576,15 +576,15 @@ class _WebsiteShellState extends State<WebsiteShell> {
                         const Icon(
                           Icons.visibility_outlined,
                           size: 11,
-                          color: Color(0xFF5EEAD4),
+                          color: AppTheme.textMuted,
                         ),
                         const SizedBox(width: 4),
                         Text(
                           counter.formattedCount,
                           style: const TextStyle(
-                            color: Color(0xFFE2E8F0),
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
+                            color: AppTheme.textDark,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w600,
                             fontFeatures: [FontFeature.tabularFigures()],
                           ),
                         ),
@@ -605,15 +605,15 @@ class _WebsiteShellState extends State<WebsiteShell> {
 
     return InkWell(
       onTap: () => _onTabSelected(tab),
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(3),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+        margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
         decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: isSelected ? AppTheme.primaryGreen : Colors.transparent,
-              width: 3,
-            ),
+          color: isSelected ? Colors.white : Colors.transparent,
+          borderRadius: BorderRadius.circular(3),
+          border: Border.all(
+            color: isSelected ? AppTheme.borderLight : Colors.transparent,
           ),
         ),
         child: Row(
@@ -621,16 +621,16 @@ class _WebsiteShellState extends State<WebsiteShell> {
           children: [
             Icon(
               tab.icon,
-              size: 15,
-              color: isSelected ? Colors.white : const Color(0xFF94A3B8),
+              size: 14,
+              color: isSelected ? AppTheme.primaryNavy : AppTheme.textMuted,
             ),
-            const SizedBox(width: 7),
+            const SizedBox(width: 6),
             Text(
               tab.title,
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected ? Colors.white : const Color(0xFF94A3B8),
+                color: isSelected ? AppTheme.textDark : AppTheme.textMuted,
               ),
             ),
           ],

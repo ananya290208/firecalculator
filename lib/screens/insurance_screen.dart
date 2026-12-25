@@ -180,8 +180,9 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
     return Container(
       padding: EdgeInsets.all(isMobile ? 16 : 20),
       decoration: BoxDecoration(
-        color: AppTheme.primaryNavy,
-        borderRadius: BorderRadius.circular(12),
+        color: LandingTokens.surfaceSubtle,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: LandingTokens.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -199,9 +200,9 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
                     'INSURANCE PLANNER',
                     style: TextStyle(
                       fontSize: 10.5,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF94A3B8),
-                      letterSpacing: 0.9,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.textMuted,
+                      letterSpacing: 0.8,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -209,8 +210,8 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
                     'Step 1: What You Need  →  Step 2: Net Gap / Surplus',
                     style: TextStyle(
                       fontSize: isMobile ? 15.5 : 18,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.textDark,
                     ),
                   ),
                 ],
@@ -266,10 +267,10 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
             ],
           ),
           const SizedBox(height: 14),
-          const Divider(color: Color(0xFF334155), height: 1),
+          const Divider(color: AppTheme.borderLight, height: 1),
           const SizedBox(height: 12),
           Wrap(
-            spacing: 10,
+            spacing: 8,
             runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
@@ -299,11 +300,11 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
               ),
               // 25x / 30x Target Switcher
               Container(
-                padding: const EdgeInsets.all(3),
+                padding: const EdgeInsets.all(2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xFF334155)),
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(4),
+                  border: Border.all(color: AppTheme.borderLight),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -332,11 +333,11 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
 
   Widget _headerContextChip(String label, String value) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFF334155)),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: AppTheme.borderLight),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -345,7 +346,7 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
             '$label: ',
             style: const TextStyle(
               fontSize: 11,
-              color: Color(0xFF94A3B8),
+              color: AppTheme.textMuted,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -353,8 +354,8 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
             value,
             style: LandingTokens.tabularMetric(
               fontSize: 11.5,
-              fontWeight: FontWeight.w800,
-              color: Colors.white,
+              fontWeight: FontWeight.w700,
+              color: AppTheme.textDark,
               letterSpacing: 0,
             ),
           ),
@@ -370,19 +371,19 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(3),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: selected ? LandingTokens.tealPrimary : Colors.transparent,
-          borderRadius: BorderRadius.circular(6),
+          color: selected ? LandingTokens.navyPrimary : Colors.transparent,
+          borderRadius: BorderRadius.circular(3),
         ),
         child: Text(
           label,
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w700,
-            color: selected ? Colors.white : const Color(0xFF94A3B8),
+            color: selected ? Colors.white : AppTheme.textMuted,
           ),
         ),
       ),

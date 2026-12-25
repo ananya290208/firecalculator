@@ -236,12 +236,12 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
                             // Top Download / Export Action Strip
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 18,
-                                vertical: 14,
+                                horizontal: 16,
+                                vertical: 12,
                               ),
                               decoration: BoxDecoration(
                                 color: LandingTokens.surface,
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: BorderRadius.circular(4),
                                 border: Border.all(color: LandingTokens.border),
                               ),
                               child: Wrap(
@@ -279,10 +279,10 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
 
                             // Main Executive One-Pager Document Card
                             Container(
-                              padding: EdgeInsets.all(isMobile ? 20 : 32),
+                              padding: EdgeInsets.all(isMobile ? 16 : 24),
                               decoration: BoxDecoration(
                                 color: LandingTokens.surface,
-                                borderRadius: BorderRadius.circular(16),
+                                borderRadius: BorderRadius.circular(4),
                                 border: Border.all(color: LandingTokens.border),
                               ),
                               child: Column(

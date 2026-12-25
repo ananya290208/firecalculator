@@ -59,38 +59,22 @@ class LandingHeroSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Editorial Eyebrow Badge
+        // Plain Academic Project Label (no glossy AI dot pill)
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
-            color: LandingTokens.tealSoft,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: LandingTokens.tealBorder, width: 1),
+            color: LandingTokens.surfaceSubtle,
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(color: LandingTokens.border, width: 1),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 6,
-                height: 6,
-                decoration: const BoxDecoration(
-                  color: LandingTokens.tealPrimary,
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  'INDIAN FINANCIAL INDEPENDENCE & READINESS',
-                  style: LandingTokens.eyebrow(
-                    color: LandingTokens.tealDark,
-                  ).copyWith(fontSize: 11),
-                ),
-              ),
-            ],
+          child: Text(
+            'INDIAN FINANCIAL INDEPENDENCE & READINESS',
+            style: LandingTokens.eyebrow(
+              color: LandingTokens.slateInk,
+            ).copyWith(fontSize: 10.5),
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
 
         // Display Headline
         Text(
@@ -109,96 +93,96 @@ class LandingHeroSection extends StatelessWidget {
         ),
         const SizedBox(height: 28),
 
-        // Primary & Secondary CTAs (>= 48dp tap targets, full-width on mobile)
+        // Primary & Secondary CTAs (>= 48dp tap targets, crisp 4px corners)
         if (isMobile) ...[
           FilledButton.icon(
             onPressed: onOpenFireTracker,
             style: FilledButton.styleFrom(
-              backgroundColor: LandingTokens.tealPrimary,
+              backgroundColor: LandingTokens.navyPrimary,
               foregroundColor: Colors.white,
               elevation: 0,
-              minimumSize: const Size(double.infinity, 50),
-              padding: const EdgeInsets.symmetric(horizontal: 22),
+              minimumSize: const Size(double.infinity, 48),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(4),
               ),
             ),
-            icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+            icon: const Icon(Icons.arrow_forward_rounded, size: 17),
             iconAlignment: IconAlignment.end,
             label: Text(
               'Open FIRE Tracker',
               style: LandingTokens.labelMedium(
                 color: Colors.white,
                 fontWeight: FontWeight.w700,
-              ).copyWith(fontSize: 14.5),
+              ).copyWith(fontSize: 14),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           OutlinedButton(
             onPressed: onOpenDrpsScorecard,
             style: OutlinedButton.styleFrom(
-              foregroundColor: LandingTokens.navyPrimary,
-              backgroundColor: LandingTokens.surface,
+              foregroundColor: LandingTokens.slateInk,
+              backgroundColor: LandingTokens.surfaceSubtle,
               side: const BorderSide(color: LandingTokens.borderStrong),
-              minimumSize: const Size(double.infinity, 50),
-              padding: const EdgeInsets.symmetric(horizontal: 22),
+              minimumSize: const Size(double.infinity, 48),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(4),
               ),
             ),
             child: Text(
               'Check Desi Retirement',
               style: LandingTokens.labelMedium(
-                color: LandingTokens.navyPrimary,
-                fontWeight: FontWeight.w700,
-              ).copyWith(fontSize: 14.5),
+                color: LandingTokens.slateInk,
+                fontWeight: FontWeight.w600,
+              ).copyWith(fontSize: 14),
             ),
           ),
         ] else ...[
           Wrap(
-            spacing: 12,
-            runSpacing: 12,
+            spacing: 10,
+            runSpacing: 10,
             children: [
               FilledButton.icon(
                 onPressed: onOpenFireTracker,
                 style: FilledButton.styleFrom(
-                  backgroundColor: LandingTokens.tealPrimary,
+                  backgroundColor: LandingTokens.navyPrimary,
                   foregroundColor: Colors.white,
                   elevation: 0,
-                  minimumSize: const Size(0, 50),
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  minimumSize: const Size(0, 48),
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(4),
                   ),
                 ),
-                icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+                icon: const Icon(Icons.arrow_forward_rounded, size: 17),
                 iconAlignment: IconAlignment.end,
                 label: Text(
                   'Open FIRE Tracker',
                   style: LandingTokens.labelMedium(
                     color: Colors.white,
                     fontWeight: FontWeight.w700,
-                  ).copyWith(fontSize: 14.5),
+                  ).copyWith(fontSize: 14),
                 ),
               ),
               OutlinedButton(
                 onPressed: onOpenDrpsScorecard,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: LandingTokens.navyPrimary,
-                  backgroundColor: LandingTokens.surface,
+                  foregroundColor: LandingTokens.slateInk,
+                  backgroundColor: LandingTokens.surfaceSubtle,
                   side: const BorderSide(color: LandingTokens.borderStrong),
-                  minimumSize: const Size(0, 50),
-                  padding: const EdgeInsets.symmetric(horizontal: 22),
+                  minimumSize: const Size(0, 48),
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(4),
                   ),
                 ),
                 child: Text(
                   'Check Desi Retirement',
                   style: LandingTokens.labelMedium(
-                    color: LandingTokens.navyPrimary,
-                    fontWeight: FontWeight.w700,
-                  ).copyWith(fontSize: 14.5),
+                    color: LandingTokens.slateInk,
+                    fontWeight: FontWeight.w600,
+                  ).copyWith(fontSize: 14),
                 ),
               ),
             ],
@@ -275,10 +259,10 @@ class LandingHeroPreviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: LandingTokens.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: LandingTokens.border, width: 1),
       ),
       child: Column(

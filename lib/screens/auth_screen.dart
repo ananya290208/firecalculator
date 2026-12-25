@@ -172,10 +172,10 @@ class _AuthScreenState extends State<AuthScreen> {
     final destination = widget.destinationLabel;
 
     return Container(
-      padding: const EdgeInsets.all(28),
+      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: LandingTokens.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: LandingTokens.border, width: 1),
       ),
       child: Form(
@@ -186,23 +186,23 @@ class _AuthScreenState extends State<AuthScreen> {
           children: [
             // Unified aananya.in Brand Header
             const Center(child: AananyaBrandMark()),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
 
             if (destination != null && destination.isNotEmpty) ...[
               Center(
                 child: Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: LandingTokens.tealSoft,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: LandingTokens.tealBorder),
+                    color: LandingTokens.surfaceSubtle,
+                    borderRadius: BorderRadius.circular(4),
+                    border: Border.all(color: LandingTokens.border),
                   ),
                   child: Text(
                     'Continue to $destination',
                     style: LandingTokens.labelMedium(
-                      color: LandingTokens.tealDark,
-                      fontWeight: FontWeight.w700,
+                      color: LandingTokens.slateInk,
+                      fontWeight: FontWeight.w600,
                     ).copyWith(fontSize: 12),
                   ),
                 ),
@@ -217,25 +217,25 @@ class _AuthScreenState extends State<AuthScreen> {
               textAlign: TextAlign.center,
               style: LandingTokens.titleMedium(
                 color: LandingTokens.slateInk,
-                fontWeight: FontWeight.w800,
-              ).copyWith(fontSize: 21),
+                fontWeight: FontWeight.w700,
+              ).copyWith(fontSize: 19),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             Text(
               'One account synced across Web, Mobile, and Desktop.',
               textAlign: TextAlign.center,
               style: LandingTokens.bodyMedium(
                 color: LandingTokens.slateMuted,
-              ).copyWith(fontSize: 13.5),
+              ).copyWith(fontSize: 13),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 18),
 
             // Segmented Sign In / Create Account Switcher
             Container(
-              padding: const EdgeInsets.all(4),
+              padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(
                 color: LandingTokens.canvas,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(4),
                 border: Border.all(color: LandingTokens.border),
               ),
               child: Row(
