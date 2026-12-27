@@ -11,6 +11,10 @@ class LandingNavbar extends StatelessWidget {
   final VoidCallback onScrollToHowItWorks;
   final VoidCallback onOpenAboutUs;
   final VoidCallback onPrimaryCta;
+  final bool isLoggedIn;
+  final bool isDemoMode;
+  final String userName;
+  final VoidCallback? onLogout;
 
   const LandingNavbar({
     super.key,
@@ -21,7 +25,20 @@ class LandingNavbar extends StatelessWidget {
     required this.onScrollToHowItWorks,
     required this.onOpenAboutUs,
     required this.onPrimaryCta,
+    this.isLoggedIn = false,
+    this.isDemoMode = false,
+    this.userName = '',
+    this.onLogout,
   });
+
+  bool get _hasActiveSession => isLoggedIn || isDemoMode;
+
+  String get _shortDisplayName {
+    if (isDemoMode) return 'Demo';
+    final trimmed = userName.trim();
+    if (trimmed.isEmpty) return 'Account';
+    return trimmed.split(RegExp(r'\s+')).first;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -102,6 +119,41 @@ class LandingNavbar extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 14),
+              if (_hasActiveSession) ...[
+                Container(
+                  constraints: const BoxConstraints(maxWidth: 120),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: LandingTokens.surface,
+                    borderRadius: BorderRadius.circular(4),
+                    border: Border.all(color: LandingTokens.border),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.person_outline_rounded,
+                        size: 14,
+                        color: LandingTokens.navyPrimary,
+                      ),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          _shortDisplayName,
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                          style: LandingTokens.labelMedium(
+                            color: LandingTokens.slateInk,
+                            fontWeight: FontWeight.w600,
+                          ).copyWith(fontSize: 12),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+              ],
               FilledButton(
                 onPressed: onPrimaryCta,
                 style: FilledButton.styleFrom(
@@ -115,13 +167,37 @@ class LandingNavbar extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  'Login',
+                  _hasActiveSession ? 'Open App' : 'Login',
                   style: LandingTokens.labelMedium(
                     color: Colors.white,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
+              if (_hasActiveSession && onLogout != null) ...[
+                const SizedBox(width: 8),
+                OutlinedButton(
+                  key: const ValueKey('landing_logout_button'),
+                  onPressed: onLogout,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: LandingTokens.slateInk,
+                    backgroundColor: LandingTokens.surface,
+                    side: const BorderSide(color: LandingTokens.borderStrong),
+                    minimumSize: const Size(0, 40),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                  child: Text(
+                    isDemoMode ? 'Exit Demo' : 'Log Out',
+                    style: LandingTokens.labelMedium(
+                      color: LandingTokens.slateInk,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
             ] else ...[
               const SizedBox(width: 12),
               // Tablet & Mobile compact actions with >= 48dp tap targets
@@ -140,13 +216,37 @@ class LandingNavbar extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  'Login',
+                  _hasActiveSession ? 'Open App' : 'Login',
                   style: LandingTokens.labelMedium(
                     color: Colors.white,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
+              if (!isMobile && _hasActiveSession && onLogout != null) ...[
+                const SizedBox(width: 8),
+                OutlinedButton(
+                  key: const ValueKey('landing_logout_button'),
+                  onPressed: onLogout,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: LandingTokens.slateInk,
+                    backgroundColor: LandingTokens.surface,
+                    side: const BorderSide(color: LandingTokens.borderStrong),
+                    minimumSize: const Size(0, 42),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                  child: Text(
+                    isDemoMode ? 'Exit Demo' : 'Log Out',
+                    style: LandingTokens.labelMedium(
+                      color: LandingTokens.slateInk,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(width: 8),
               IconButton(
                 key: const ValueKey('landing_mobile_menu_button'),
@@ -207,6 +307,42 @@ class LandingNavbar extends StatelessWidget {
                   ],
                 ),
                 const Divider(color: LandingTokens.border, height: 20),
+                if (_hasActiveSession) ...[
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: LandingTokens.canvas,
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(color: LandingTokens.border),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.person_outline_rounded,
+                          size: 18,
+                          color: LandingTokens.navyPrimary,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            isDemoMode
+                                ? 'Previewing in Demo Mode'
+                                : 'Signed in as ${userName.trim().isNotEmpty ? userName.trim() : 'Account'}',
+                            style: LandingTokens.labelMedium(
+                              color: LandingTokens.slateInk,
+                              fontWeight: FontWeight.w600,
+                            ).copyWith(fontSize: 13),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
                 _SheetNavItem(
                   icon: Icons.trending_up_rounded,
                   label: 'FIRE Tracker',
@@ -255,7 +391,7 @@ class LandingNavbar extends StatelessWidget {
                     elevation: 0,
                     minimumSize: const Size(double.infinity, 48),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(4),
                     ),
                   ),
                   child: Text(
@@ -277,7 +413,7 @@ class LandingNavbar extends StatelessWidget {
                     side: const BorderSide(color: LandingTokens.borderStrong),
                     minimumSize: const Size(double.infinity, 48),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(4),
                     ),
                   ),
                   child: Text(
@@ -288,6 +424,32 @@ class LandingNavbar extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (_hasActiveSession && onLogout != null) ...[
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    key: const ValueKey('landing_sheet_logout_button'),
+                    onPressed: () {
+                      Navigator.of(sheetCtx).pop();
+                      onLogout!();
+                    },
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: LandingTokens.slateInk,
+                      side: const BorderSide(color: LandingTokens.borderStrong),
+                      minimumSize: const Size(double.infinity, 48),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                    icon: const Icon(Icons.logout_rounded, size: 16),
+                    label: Text(
+                      isDemoMode ? 'Exit Demo Mode' : 'Log Out',
+                      style: LandingTokens.labelMedium(
+                        color: LandingTokens.slateInk,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

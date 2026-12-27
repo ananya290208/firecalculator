@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../services/auth_service.dart';
 import '../../services/visit_counter_service.dart';
 import '../../theme/landing_tokens.dart';
 import 'widgets/landing_footer_section.dart';
@@ -14,6 +15,7 @@ class LandingPageScreen extends StatefulWidget {
   final VoidCallback onOpenDrpsScorecard;
   final VoidCallback? onOpenHabitTracker;
   final VoidCallback? onOpenAboutUs;
+  final AuthService? authService;
 
   const LandingPageScreen({
     super.key,
@@ -21,6 +23,7 @@ class LandingPageScreen extends StatefulWidget {
     required this.onOpenDrpsScorecard,
     this.onOpenHabitTracker,
     this.onOpenAboutUs,
+    this.authService,
   });
 
   @override
@@ -66,6 +69,84 @@ class _LandingPageScreenState extends State<LandingPageScreen> {
     );
   }
 
+  void _handleLogout(BuildContext context) {
+    final auth = widget.authService;
+    if (auth == null) return;
+    if (auth.isDemoMode) {
+      auth.exitDemoMode();
+      return;
+    }
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+        title: const Row(
+          children: [
+            Icon(Icons.logout_rounded, color: LandingTokens.navyPrimary, size: 20),
+            SizedBox(width: 8),
+            Text('Log Out'),
+          ],
+        ),
+        content: Text(
+          'Log out of "${auth.userName.isNotEmpty ? auth.userName : auth.userEmail}" on this browser?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: LandingTokens.navyPrimary,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+            onPressed: () {
+              Navigator.pop(ctx);
+              auth.logout();
+            },
+            child: const Text('Log Out'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNavbar(BuildContext context, double viewportWidth) {
+    final auth = widget.authService;
+    if (auth == null) {
+      return LandingNavbar(
+        viewportWidth: viewportWidth,
+        onScrollToTop: _scrollToTop,
+        onScrollToFire: () => _scrollToSection(_firePillarKey),
+        onScrollToDrps: () => _scrollToSection(_drpsPillarKey),
+        onScrollToHowItWorks: () => _scrollToSection(_howItWorksKey),
+        onOpenAboutUs: widget.onOpenAboutUs ?? _scrollToTop,
+        onPrimaryCta: widget.onOpenFireTracker,
+      );
+    }
+
+    return ListenableBuilder(
+      listenable: auth,
+      builder: (context, _) {
+        return LandingNavbar(
+          viewportWidth: viewportWidth,
+          onScrollToTop: _scrollToTop,
+          onScrollToFire: () => _scrollToSection(_firePillarKey),
+          onScrollToDrps: () => _scrollToSection(_drpsPillarKey),
+          onScrollToHowItWorks: () => _scrollToSection(_howItWorksKey),
+          onOpenAboutUs: widget.onOpenAboutUs ?? _scrollToTop,
+          onPrimaryCta: widget.onOpenFireTracker,
+          isLoggedIn: auth.isLoggedIn,
+          isDemoMode: auth.isDemoMode,
+          userName: auth.userName,
+          onLogout: () => _handleLogout(context),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final clampedMedia = MediaQuery.of(context).copyWith(
@@ -87,15 +168,7 @@ class _LandingPageScreenState extends State<LandingPageScreen> {
               return Column(
                 children: [
                   // 1. Sticky Top Navigation Bar
-                  LandingNavbar(
-                    viewportWidth: viewportWidth,
-                    onScrollToTop: _scrollToTop,
-                    onScrollToFire: () => _scrollToSection(_firePillarKey),
-                    onScrollToDrps: () => _scrollToSection(_drpsPillarKey),
-                    onScrollToHowItWorks: () => _scrollToSection(_howItWorksKey),
-                    onOpenAboutUs: widget.onOpenAboutUs ?? _scrollToTop,
-                    onPrimaryCta: widget.onOpenFireTracker,
-                  ),
+                  _buildNavbar(context, viewportWidth),
 
                   // 2. Scrollable Editorial Body wrapped in SelectionArea for Web
                   Expanded(

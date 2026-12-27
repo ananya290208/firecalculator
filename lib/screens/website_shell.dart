@@ -360,6 +360,7 @@ class _WebsiteShellState extends State<WebsiteShell> {
     // Dedicated editorial landing page renders with its own sticky top bar
     if (_activeTab == WebsiteTab.home) {
       return LandingPageScreen(
+        authService: widget.authService,
         onOpenFireTracker: () => _openFireModule(initialIndex: 0),
         onOpenDrpsScorecard: () => _openFireModule(initialIndex: 7),
         onOpenAboutUs: () => _onTabSelected(WebsiteTab.aboutUs),
@@ -382,28 +383,40 @@ class _WebsiteShellState extends State<WebsiteShell> {
   }
 
   Widget _buildTopBanner(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final double width = constraints.maxWidth;
-        final bool isCompact = width < 920;
+    final auth = widget.authService;
+    Widget buildBannerBody() {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final double width = constraints.maxWidth;
+          final bool isCompact = width < 920;
 
-        return Container(
-          decoration: const BoxDecoration(
-            color: AppTheme.navyLight, // #E5E7EB plain light-grey topbar
-            border: Border(
-              bottom: BorderSide(
-                color: AppTheme.borderLight, // #D4D4D8
-                width: 1,
+          return Container(
+            decoration: const BoxDecoration(
+              color: AppTheme.navyLight, // #E5E7EB plain light-grey topbar
+              border: Border(
+                bottom: BorderSide(
+                  color: AppTheme.borderLight, // #D4D4D8
+                  width: 1,
+                ),
               ),
             ),
-          ),
-          child: isCompact ? _buildCompactBanner() : _buildDesktopBanner(),
-        );
-      },
+            child: isCompact
+                ? _buildCompactBanner(context)
+                : _buildDesktopBanner(context),
+          );
+        },
+      );
+    }
+
+    if (auth == null) return buildBannerBody();
+
+    return ListenableBuilder(
+      listenable: auth,
+      builder: (context, _) => buildBannerBody(),
     );
   }
 
-  Widget _buildDesktopBanner() {
+  Widget _buildDesktopBanner(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
@@ -426,13 +439,14 @@ class _WebsiteShellState extends State<WebsiteShell> {
             ),
           ),
           const SizedBox(width: 12),
+          _buildAccountBannerControls(context, compact: false),
           _buildBackToLandingButton(),
         ],
       ),
     );
   }
 
-  Widget _buildCompactBanner() {
+  Widget _buildCompactBanner(BuildContext context) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -452,6 +466,7 @@ class _WebsiteShellState extends State<WebsiteShell> {
                 ),
               ),
               const SizedBox(width: 8),
+              _buildAccountBannerControls(context, compact: true),
               _buildBackToLandingButton(compact: true),
             ],
           ),
@@ -468,6 +483,154 @@ class _WebsiteShellState extends State<WebsiteShell> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildAccountBannerControls(
+    BuildContext context, {
+    required bool compact,
+  }) {
+    final auth = widget.authService;
+    if (auth == null || (!auth.isLoggedIn && !auth.isDemoMode)) {
+      return const SizedBox.shrink();
+    }
+
+    if (auth.isDemoMode) {
+      return Padding(
+        padding: EdgeInsets.only(right: compact ? 6 : 8),
+        child: FilledButton(
+          key: const ValueKey('portal_signin_button'),
+          onPressed: () => auth.exitDemoMode(),
+          style: FilledButton.styleFrom(
+            backgroundColor: AppTheme.primaryNavy,
+            foregroundColor: Colors.white,
+            elevation: 0,
+            minimumSize: const Size(0, 34),
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 10 : 12,
+              vertical: 6,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(4),
+            ),
+          ),
+          child: const Text(
+            'Sign In',
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+          ),
+        ),
+      );
+    }
+
+    final trimmedName = auth.userName.trim();
+    final shortName = trimmedName.isNotEmpty
+        ? trimmedName.split(RegExp(r'\s+')).first
+        : 'Account';
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (!compact) ...[
+          Container(
+            constraints: const BoxConstraints(maxWidth: 130),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(4),
+              border: Border.all(color: AppTheme.borderLight),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.person_outline_rounded,
+                  size: 13,
+                  color: AppTheme.primaryNavy,
+                ),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    shortName,
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.textDark,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+        ],
+        OutlinedButton.icon(
+          key: const ValueKey('portal_logout_button'),
+          onPressed: () => _confirmPortalLogout(context, auth),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppTheme.textDark,
+            backgroundColor: Colors.white,
+            side: const BorderSide(color: Color(0xFFA1A1AA), width: 1),
+            minimumSize: const Size(0, 34),
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 8 : 10,
+              vertical: 6,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(4),
+            ),
+          ),
+          icon: const Icon(Icons.logout_rounded, size: 13),
+          label: const Text(
+            'Log Out',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: AppTheme.textDark,
+            ),
+          ),
+        ),
+        SizedBox(width: compact ? 6 : 8),
+      ],
+    );
+  }
+
+  void _confirmPortalLogout(BuildContext context, AuthService auth) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+        title: const Row(
+          children: [
+            Icon(Icons.logout_rounded, color: AppTheme.primaryNavy, size: 20),
+            SizedBox(width: 8),
+            Text('Log Out'),
+          ],
+        ),
+        content: Text(
+          'Log out of "${auth.userName.isNotEmpty ? auth.userName : auth.userEmail}" on this browser?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppTheme.primaryNavy,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+            onPressed: () {
+              Navigator.pop(ctx);
+              auth.logout();
+            },
+            child: const Text('Log Out'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -644,6 +807,7 @@ class _WebsiteShellState extends State<WebsiteShell> {
       case WebsiteTab.home:
       case WebsiteTab.habitTracker:
         return LandingPageScreen(
+          authService: widget.authService,
           onOpenFireTracker: () => _openFireModule(initialIndex: 0),
           onOpenDrpsScorecard: () => _openFireModule(initialIndex: 7),
           onOpenAboutUs: () => _onTabSelected(WebsiteTab.aboutUs),

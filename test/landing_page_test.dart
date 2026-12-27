@@ -369,5 +369,155 @@ void main() {
         expect(find.byType(LandingPageScreen), findsOneWidget);
       },
     );
+
+    testWidgets(
+      'Signed-in user sees Open App + Log Out on landing page and top portal bar (Desktop & Mobile), and logout re-gates behind AuthScreen',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(1280, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        SharedPreferences.setMockInitialValues({});
+        final historyService = HistoryService();
+        await historyService.loadHistory();
+        final authService = AuthService();
+        await authService.init();
+        final loginError = await authService.login(
+          email: AuthService.demoEmail,
+          password: AuthService.demoPassword,
+          rememberMe: false,
+        );
+        expect(loginError, isNull);
+        expect(authService.isLoggedIn, isTrue);
+
+        final controller = FireCalculatorController(
+          historyService: historyService,
+        );
+
+        await tester.pumpWidget(FireCalculatorApp(
+          controller: controller,
+          authService: authService,
+        ));
+        await tester.pumpAndSettle();
+
+        // Landing navbar reflects signed-in state instead of showing Login
+        expect(find.text('Open App'), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('landing_logout_button')),
+          findsOneWidget,
+        );
+        expect(find.text('Login'), findsNothing);
+
+        // Open App enters FIRE Tracker with top-bar Log Out button
+        await tester.tap(find.text('Open App'));
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('portal_logout_button')),
+          findsOneWidget,
+        );
+
+        // Tap Log Out in portal top bar -> confirm dialog -> immediately shows AuthScreen
+        await tester.tap(find.byKey(const ValueKey('portal_logout_button')));
+        await tester.pumpAndSettle();
+        expect(find.text('Log Out'), findsAtLeastNWidgets(2));
+        await tester.tap(find.widgetWithText(FilledButton, 'Log Out'));
+        await tester.pumpAndSettle();
+
+        expect(authService.isLoggedIn, isFalse);
+        expect(find.text('Sign in to your account'), findsOneWidget);
+
+        // Returning to landing page shows Login button again
+        await tester.tap(find.byKey(const ValueKey('back_to_landing_button')));
+        await tester.pumpAndSettle();
+        expect(find.text('Login'), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('landing_logout_button')),
+          findsNothing,
+        );
+      },
+    );
+
+    testWidgets(
+      'Mobile (390x844) signed-in view renders Open App, mobile sheet Log Out, and compact portal bar Log Out without overflow',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        SharedPreferences.setMockInitialValues({});
+        final historyService = HistoryService();
+        await historyService.loadHistory();
+        final authService = AuthService();
+        await authService.init();
+        await authService.login(
+          email: AuthService.demoEmail,
+          password: AuthService.demoPassword,
+          rememberMe: true,
+        );
+        final controller = FireCalculatorController(
+          historyService: historyService,
+        );
+
+        await tester.pumpWidget(FireCalculatorApp(
+          controller: controller,
+          authService: authService,
+        ));
+        await tester.pumpAndSettle();
+
+        // Mobile landing navbar shows Open App instead of Login
+        expect(find.text('Open App'), findsOneWidget);
+        expect(find.text('Login'), findsNothing);
+
+        // Mobile menu sheet shows signed-in banner and Log Out button
+        await tester.tap(find.byKey(const ValueKey('landing_mobile_menu_button')));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Signed in as'), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('landing_sheet_logout_button')),
+          findsOneWidget,
+        );
+
+        // Navigate to About Us to inspect compact mobile portal top bar with Log Out
+        final aboutUsInSheet = find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.text('About Us & Feedback'),
+        ).first;
+        await tester.ensureVisible(aboutUsInSheet);
+        await tester.pumpAndSettle();
+        await tester.tap(aboutUsInSheet);
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('portal_logout_button')),
+          findsOneWidget,
+        );
+      },
+    );
+
+    test(
+      'AuthService does not auto-login on re-init when rememberMe is false',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final auth1 = AuthService();
+        await auth1.init();
+        final err = await auth1.login(
+          email: AuthService.demoEmail,
+          password: AuthService.demoPassword,
+          rememberMe: false,
+        );
+        expect(err, isNull);
+        expect(auth1.isLoggedIn, isTrue);
+
+        // Fresh instance simulates page reload / app restart
+        final auth2 = AuthService();
+        await auth2.init();
+        expect(auth2.isLoggedIn, isFalse);
+      },
+    );
   });
 }

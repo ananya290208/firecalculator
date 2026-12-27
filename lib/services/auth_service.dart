@@ -147,6 +147,22 @@ class AuthService extends ChangeNotifier {
     SupabaseClient supabase,
     SharedPreferences prefs,
   ) async {
+    final currentSession = supabase.auth.currentSession;
+
+    // Respect the user's "Keep me signed in on this device" preference.
+    // Supabase persists sessions in localStorage automatically, so if the user
+    // unchecked "Keep me signed in", clear any stale persisted session on boot.
+    if (currentSession != null && !_rememberMe) {
+      try {
+        await supabase.auth.signOut();
+      } catch (e) {
+        debugPrint('Supabase signOut on non-remembered session warning: $e');
+      }
+      await prefs.setBool(_keyIsLoggedIn, false);
+      _isLoggedIn = false;
+      _currentUser = null;
+    }
+
     _authSub?.cancel();
     _authSub = supabase.auth.onAuthStateChange.listen((data) async {
       final event = data.event;
@@ -163,9 +179,9 @@ class AuthService extends ChangeNotifier {
       }
     });
 
-    final currentSession = supabase.auth.currentSession;
-    if (currentSession != null) {
-      await _hydrateCloudUser(supabase, currentSession.user, prefs);
+    final activeSession = supabase.auth.currentSession;
+    if (activeSession != null && _rememberMe) {
+      await _hydrateCloudUser(supabase, activeSession.user, prefs);
     } else {
       _isLoggedIn = false;
       _currentUser = null;
@@ -342,6 +358,9 @@ class AuthService extends ChangeNotifier {
     final supabase = SupabaseConfig.client;
     if (supabase != null) {
       try {
+        _rememberMe = rememberMe;
+        await prefs.setBool(_keyRememberMe, rememberMe);
+
         final response = await supabase.auth.signUp(
           email: cleanEmail,
           password: password,
@@ -373,8 +392,6 @@ class AuthService extends ChangeNotifier {
             debugPrint('Profile upsert after signup warning: $e');
           }
 
-          _rememberMe = rememberMe;
-          await prefs.setBool(_keyRememberMe, rememberMe);
           await _hydrateCloudUser(supabase, authUser, prefs);
           return null;
         }
@@ -556,6 +573,9 @@ class AuthService extends ChangeNotifier {
     if (supabase != null) {
       final resolvedEmail = cleanEmail == 'ananya' ? demoEmail : cleanEmail;
       try {
+        _rememberMe = rememberMe;
+        await prefs.setBool(_keyRememberMe, rememberMe);
+
         final response = await supabase.auth.signInWithPassword(
           email: resolvedEmail,
           password: password,
@@ -566,8 +586,6 @@ class AuthService extends ChangeNotifier {
           return 'Unable to sign in. Please verify your email and password.';
         }
 
-        _rememberMe = rememberMe;
-        await prefs.setBool(_keyRememberMe, rememberMe);
         await _hydrateCloudUser(supabase, authUser, prefs);
         return null;
       } on AuthException catch (e) {
