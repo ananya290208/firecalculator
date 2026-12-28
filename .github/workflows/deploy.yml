@@ -52,6 +52,15 @@ jobs:
             echo "enabled=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Ensure Cloudflare Pages Project Exists
+        if: steps.cf_check.outputs.enabled == 'true'
+        continue-on-error: true
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages project create ${{ vars.CLOUDFLARE_PAGES_PROJECT || 'aananya-mfcompare' }} --production-branch=main
+
       - name: Deploy to Cloudflare Pages (mfcompare.aananya.in)
         if: steps.cf_check.outputs.enabled == 'true'
         uses: cloudflare/wrangler-action@v3
