@@ -70,3 +70,5 @@ order by normalized_scheme_name, as_of_month desc;
 
 grant select on public.mf_scheme_portfolios to anon, authenticated;
 grant select on public.mf_scheme_portfolios_latest to anon, authenticated;
+grant select, insert, update, delete on public.mf_scheme_portfolios to service_role;
+grant select on public.mf_scheme_portfolios_latest to service_role;
