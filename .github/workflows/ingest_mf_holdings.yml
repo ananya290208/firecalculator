@@ -1,0 +1,65 @@
+name: Monthly MF Holdings Ingestion to Supabase
+
+on:
+  # Runs on the 12th of every month at 04:15 UTC (09:45 IST), after SEBI's
+  # 10th-of-month AMC monthly portfolio disclosure deadline.
+  schedule:
+    - cron: '15 4 12 * *'
+  workflow_dispatch:
+    inputs:
+      seed_sample:
+        description: 'Seed bundled sample_mf_holdings.json into Supabase'
+        type: boolean
+        default: false
+      as_of_month:
+        description: 'Optional fallback disclosure month (YYYY-MM)'
+        type: string
+        default: ''
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Ingestion Dependencies
+        run: pip install -r scripts/mf_ingestion/requirements.txt
+
+      - name: Run Python Parser Unit Tests
+        run: python -m unittest discover -s scripts/mf_ingestion -p "test_*.py" -v
+
+      - name: Seed Sample Holdings (Optional)
+        if: ${{ inputs.seed_sample == true }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          python scripts/mf_ingestion/ingest_mf_holdings.py \
+            --seed-sample assets/sample_mf_holdings.json \
+            --upsert-supabase
+
+      - name: Ingest AMC Monthly Excel Disclosures from Manifest
+        if: ${{ inputs.seed_sample != true }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [ -f scripts/mf_ingestion/amc_sources.json ]; then
+            EXTRA_ARGS=""
+            if [ -n "${{ inputs.as_of_month }}" ]; then
+              EXTRA_ARGS="--as-of-month ${{ inputs.as_of_month }}"
+            fi
+            python scripts/mf_ingestion/ingest_mf_holdings.py \
+              --manifest scripts/mf_ingestion/amc_sources.json \
+              $EXTRA_ARGS \
+              --upsert-supabase
+          else
+            echo "scripts/mf_ingestion/amc_sources.json not found yet — skipping live AMC download."
+            echo "Copy scripts/mf_ingestion/amc_sources.example.json to amc_sources.json with monthly AMC Excel URLs."
+          fi

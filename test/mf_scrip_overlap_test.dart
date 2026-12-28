@@ -3,8 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fire_calculator/models/mf_scrip_holding.dart';
 import 'package:fire_calculator/services/mf_holdings_repository.dart';
 import 'package:fire_calculator/services/scrip_overlap_service.dart';
+import 'package:fire_calculator/services/supabase_mf_holdings_client.dart';
 
-class _FakeRemoteClient implements MfHoldingsRemoteClient {
+class _FakeRemoteClient extends MfHoldingsRemoteClient {
   int fetchCallCount = 0;
   final Map<String, SchemePortfolioSnapshot> _remoteCatalog;
 
@@ -21,6 +22,12 @@ class _FakeRemoteClient implements MfHoldingsRemoteClient {
     fetchCallCount++;
     return _remoteCatalog[normalizedSchemeName];
   }
+
+  @override
+  Future<List<SchemePortfolioSnapshot>> fetchAvailableSchemes({
+    required MfHoldingsApiConfig config,
+  }) async =>
+      _remoteCatalog.values.toList(growable: false);
 }
 
 void main() {
@@ -190,6 +197,46 @@ void main() {
       expect(second.status, HoldingsLoadStatus.loadedFromCache);
       expect(second.snapshot, equals(liveSnapshot));
       expect(fakeRemote.fetchCallCount, 1);
+
+      // listAvailableSchemes includes live catalog entries
+      final allSchemes = await repo.listAvailableSchemes();
+      expect(
+        allSchemes.any((s) => s.schemeCodeOrId == '999001'),
+        isTrue,
+      );
+    });
+
+    test('SupabaseMfHoldingsClient.snapshotFromSupabaseRow parses Supabase table row accurately', () {
+      final row = <String, dynamic>{
+        'normalized_scheme_name': 'parag parikh flexi cap fund',
+        'as_of_month': '2026-11',
+        'scheme_code_or_id': '122639',
+        'scheme_name': 'Parag Parikh Flexi Cap Fund',
+        'amc_name': 'PPFAS Mutual Fund',
+        'category': 'Flexi Cap',
+        'equity_pct': 82.4,
+        'cash_or_debt_pct': 17.6,
+        'scheme_isins': ['INF879O01027', 'INF879O01019'],
+        'holdings_json': [
+          {
+            'isin': 'INE040A01034',
+            'ticker': 'HDFCBANK',
+            'companyName': 'HDFC Bank Ltd.',
+            'sector': 'Financial Services',
+            'weightPct': 8.1,
+            'isEquity': true,
+          },
+        ],
+      };
+
+      final parsed = SupabaseMfHoldingsClient.snapshotFromSupabaseRow(row);
+      expect(parsed, isNotNull);
+      expect(parsed!.schemeCodeOrId, '122639');
+      expect(parsed.schemeName, 'Parag Parikh Flexi Cap Fund');
+      expect(parsed.schemeIsins, ['INF879O01027', 'INF879O01019']);
+      expect(parsed.holdings.length, 1);
+      expect(parsed.holdings.first.ticker, 'HDFCBANK');
+      expect(parsed.holdings.first.weightPct, closeTo(8.1, 1e-9));
     });
   });
 

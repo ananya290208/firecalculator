@@ -1,0 +1,56 @@
+{
+  "note": "Copy to amc_sources.json and populate direct monthly SEBI portfolio .xlsx URLs published by AMCs after the 10th of each month.",
+  "asOfMonth": "2026-11",
+  "sources": [
+    {
+      "amcName": "PPFAS Mutual Fund",
+      "disclosurePortal": "https://amc.ppfas.com/downloads/portfolio-disclosure/",
+      "excelUrl": ""
+    },
+    {
+      "amcName": "HDFC Mutual Fund",
+      "disclosurePortal": "https://www.hdfcfund.com/statutory-disclosure/portfolio/monthly-portfolio",
+      "excelUrl": ""
+    },
+    {
+      "amcName": "ICICI Prudential Mutual Fund",
+      "disclosurePortal": "https://www.icicipruamc.com/media-center/downloads?currentTabFilter=MonthlyPortfolioDisclosures",
+      "excelUrl": ""
+    },
+    {
+      "amcName": "SBI Mutual Fund",
+      "disclosurePortal": "https://www.sbimf.com/portfolios",
+      "excelUrl": ""
+    },
+    {
+      "amcName": "Nippon India Mutual Fund",
+      "disclosurePortal": "https://mf.nipponindiaim.com/investor-service/downloads/factsheet-portfolio-and-other-disclosures",
+      "excelUrl": ""
+    },
+    {
+      "amcName": "UTI Mutual Fund",
+      "disclosurePortal": "https://www.utimf.com/downloads/monthly-portfolio-disclosure",
+      "excelUrl": ""
+    },
+    {
+      "amcName": "Mirae Asset Mutual Fund",
+      "disclosurePortal": "https://www.miraeassetmf.co.in/downloads/portfolio",
+      "excelUrl": ""
+    },
+    {
+      "amcName": "Axis Mutual Fund",
+      "disclosurePortal": "https://www.axismf.com/statutory-disclosures",
+      "excelUrl": ""
+    },
+    {
+      "amcName": "Kotak Mahindra Mutual Fund",
+      "disclosurePortal": "https://www.kotakmf.com/Information/statutory-disclosure/information",
+      "excelUrl": ""
+    },
+    {
+      "amcName": "Quant Mutual Fund",
+      "disclosurePortal": "https://quantmutual.com/statutory-disclosures",
+      "excelUrl": ""
+    }
+  ]
+}

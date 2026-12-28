@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:shared_preferences/shared_preferences.dart';
+import '../config/supabase_config.dart';
 import 'mf_holdings_repository.dart';
+import 'supabase_mf_holdings_client.dart';
 
 /// Flutter-compatible persistent [MfHoldingsCacheStore] backed by
 /// [SharedPreferences], working across iOS, Android, Web, and Windows.
@@ -39,16 +41,31 @@ class SharedPreferencesMfHoldingsCacheStore implements MfHoldingsCacheStore {
 }
 
 /// Creates a Flutter-wired [MfHoldingsRepository] using [SharedPreferences]
-/// caching and the bundled `assets/sample_mf_holdings.json` fallback loader.
+/// caching, live Supabase portfolio lookup (when [SupabaseConfig.isInitialized]),
+/// and the bundled `assets/sample_mf_holdings.json` offline fallback loader.
 MfHoldingsRepository createFlutterMfHoldingsRepository({
   MfHoldingsApiConfig? apiConfig,
   MfHoldingsRemoteClient? remoteClient,
   MfHoldingsCacheStore? cacheStore,
 }) {
+  final envConfig = apiConfig ?? MfHoldingsApiConfig.fromEnvironment();
+  final bool useSupabase =
+      remoteClient == null && !envConfig.isConfigured && SupabaseConfig.isInitialized;
+
+  final effectiveConfig = useSupabase
+      ? const MfHoldingsApiConfig(
+          apiBaseUrl: SupabaseConfig.projectUrl,
+          apiKey: SupabaseConfig.publishableKey,
+        )
+      : envConfig;
+
+  final effectiveRemoteClient =
+      remoteClient ?? (useSupabase ? SupabaseMfHoldingsClient() : null);
+
   return MfHoldingsRepository(
     cacheStore: cacheStore ?? SharedPreferencesMfHoldingsCacheStore(),
-    apiConfig: apiConfig ?? MfHoldingsApiConfig.fromEnvironment(),
-    remoteClient: remoteClient,
+    apiConfig: effectiveConfig,
+    remoteClient: effectiveRemoteClient,
     sampleJsonLoader: () async {
       try {
         return await rootBundle.loadString(

@@ -201,6 +201,12 @@ abstract class MfHoldingsRemoteClient {
     String? asOfMonth,
     required MfHoldingsApiConfig config,
   });
+
+  /// Optionally fetches the catalog of latest available schemes from the backend.
+  Future<List<SchemePortfolioSnapshot>> fetchAvailableSchemes({
+    required MfHoldingsApiConfig config,
+  }) async =>
+      const <SchemePortfolioSnapshot>[];
 }
 
 /// Callback that loads raw JSON text for bundled fallback/sample holdings
@@ -431,6 +437,24 @@ class MfHoldingsRepository implements MfHoldingsDataSource {
       if (parsed != null) {
         final norm = SchemeNameNormalizer.normalize(parsed.snapshot.schemeName);
         byId[norm] = parsed.snapshot;
+      }
+    }
+
+    // Overlay live remote catalog when configured (e.g. Supabase mf_scheme_portfolios_latest).
+    final client = remoteClient;
+    if (client != null && apiConfig.isConfigured) {
+      try {
+        final remoteSchemes = await client.fetchAvailableSchemes(
+          config: apiConfig,
+        );
+        for (final scheme in remoteSchemes) {
+          final norm = SchemeNameNormalizer.normalize(scheme.schemeName);
+          if (norm.isNotEmpty) {
+            byId[norm] = scheme;
+          }
+        }
+      } catch (_) {
+        // Keep local cache and bundled samples when offline or remote fails.
       }
     }
 
