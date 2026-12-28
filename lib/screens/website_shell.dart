@@ -8,11 +8,13 @@ import 'about_us_screen.dart';
 import 'auth_screen.dart';
 import 'landing/landing_page_screen.dart';
 import 'main_navigation_screen.dart';
+import 'mf_compare_screen.dart';
 import 'patent_filing_screen.dart';
 
 enum WebsiteTab {
   home,
   fireCalculator,
+  mfCompare,
   habitTracker,
   financialPlanning,
   patentFiling,
@@ -38,6 +40,8 @@ extension WebsiteTabDetails on WebsiteTab {
         return 'Home';
       case WebsiteTab.fireCalculator:
         return 'FIRE Calculator';
+      case WebsiteTab.mfCompare:
+        return 'MF Compare';
       case WebsiteTab.habitTracker:
         return 'Good Habits';
       case WebsiteTab.financialPlanning:
@@ -55,6 +59,8 @@ extension WebsiteTabDetails on WebsiteTab {
         return Icons.home_outlined;
       case WebsiteTab.fireCalculator:
         return Icons.calculate_rounded;
+      case WebsiteTab.mfCompare:
+        return Icons.compare_arrows_rounded;
       case WebsiteTab.habitTracker:
         return Icons.spa_rounded;
       case WebsiteTab.financialPlanning:
@@ -72,6 +78,8 @@ extension WebsiteTabDetails on WebsiteTab {
         return 'aananya.in personal independence, Desi retirement readiness, and daily habit execution platform.';
       case WebsiteTab.fireCalculator:
         return 'Institutional financial independence and early retirement simulator for Indian HNIs and professionals.';
+      case WebsiteTab.mfCompare:
+        return 'Compare Indian mutual fund portfolios side by side for common equity holdings, overlap %, and scrip uniqueness (mfcompare.aananya.in).';
       case WebsiteTab.habitTracker:
         return 'Calm, distraction-free habit tracker and team accountability platform for running, walking, gym, yoga, reading, and custom routines.';
       case WebsiteTab.financialPlanning:
@@ -87,6 +95,7 @@ extension WebsiteTabDetails on WebsiteTab {
     switch (this) {
       case WebsiteTab.home:
       case WebsiteTab.fireCalculator:
+      case WebsiteTab.mfCompare:
       case WebsiteTab.habitTracker:
         return [];
       case WebsiteTab.financialPlanning:
@@ -147,13 +156,22 @@ class _WebsiteShellState extends State<WebsiteShell> {
     if (!kIsWeb) return;
     try {
       final uri = Uri.base;
+      final host = uri.host.toLowerCase();
       final path = uri.path.toLowerCase();
       final fragment = uri.fragment.toLowerCase();
       final queryParam = uri.queryParameters['tab']?.toLowerCase() ??
           uri.queryParameters['module']?.toLowerCase() ??
           '';
 
-      if (path.contains('about') ||
+      if (host.contains('mfcompare') ||
+          path.contains('mfcompare') ||
+          path.contains('mf-compare') ||
+          fragment.contains('mfcompare') ||
+          fragment.contains('mf-compare') ||
+          queryParam == 'mfcompare' ||
+          queryParam == 'mf-compare') {
+        _activeTab = WebsiteTab.mfCompare;
+      } else if (path.contains('about') ||
           path.contains('feedback') ||
           fragment.contains('about') ||
           fragment.contains('feedback') ||
@@ -190,6 +208,7 @@ class _WebsiteShellState extends State<WebsiteShell> {
   void _onTabSelected(WebsiteTab tab) {
     if (tab == WebsiteTab.home ||
         tab == WebsiteTab.fireCalculator ||
+        tab == WebsiteTab.mfCompare ||
         tab == WebsiteTab.aboutUs) {
       setState(() {
         if (tab == WebsiteTab.fireCalculator) {
@@ -814,6 +833,8 @@ class _WebsiteShellState extends State<WebsiteShell> {
         );
       case WebsiteTab.fireCalculator:
         return _buildFireCalculatorContent();
+      case WebsiteTab.mfCompare:
+        return const MfCompareScreen();
       case WebsiteTab.aboutUs:
         return AboutUsScreen(
           authService: widget.authService,

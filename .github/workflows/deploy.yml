@@ -39,7 +39,29 @@ jobs:
       - name: Build Web
         run: |
           flutter build web --release --base-href "/"
-          echo "www.aananya.in" > build/web/CNAME
+
+      - name: Check Cloudflare Pages Secrets
+        id: cf_check
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CF_TOKEN" ] && [ -n "$CF_ACCOUNT" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy to Cloudflare Pages (mfcompare.aananya.in)
+        if: steps.cf_check.outputs.enabled == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy build/web --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT || 'aananya-mfcompare' }} --branch=main
+
+      - name: Write GitHub Pages CNAME
+        run: echo "www.aananya.in" > build/web/CNAME
 
       - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v3

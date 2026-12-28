@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'config/supabase_config.dart';
@@ -55,8 +56,13 @@ class FireCalculatorApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final effectiveAuth = authService;
 
+    final bool isMfCompareHost =
+        kIsWeb && Uri.base.host.toLowerCase().contains('mfcompare');
+
     return MaterialApp(
-      title: 'aananya.in — Personal Independence & Daily Execution',
+      title: isMfCompareHost
+          ? 'MF Compare — aananya.in'
+          : 'aananya.in — Personal Independence & Daily Execution',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
